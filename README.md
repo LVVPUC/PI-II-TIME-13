@@ -3,8 +3,6 @@ O **Sistema de Acompanhamento de Demandas de Desenvolvimento** é uma aplicaçã
 
 O sistema organiza o fluxo de trabalho por meio de diferentes níveis de acesso (Administrador, Líder de Projeto e Membro da Equipe), permitindo atribuir responsáveis, definir prioridades e prazos, além de manter um histórico detalhado de alterações e comentários para apoiar o acompanhamento e a produtividade da equipe.
 
-***
-
 ## Nome dos Integrantes:
 1. Arthur de Souza Gimenes Antiqueira;
 2. Felipe Piva Silva;
@@ -12,18 +10,14 @@ O sistema organiza o fluxo de trabalho por meio de diferentes níveis de acesso 
 4. Leonardo Varela Vacari;
 5. Vinicius Hegues Baiocco.
 
-*** 
 
 ## Curso: Engenharia de Software 
 
-***
 
 ## Componente Curricular: Projeto Integrador II
 
-***
 
 ## Semestre / Ano: 2° Semestre 1° Ano
 
-***
 
 ## Professora Orientadora: Renata Antonia Tadeu Arantes
