@@ -1,0 +1,111 @@
+/* style.css - base visual do PI-II */
+/* Autor: Vinicius Hegues Baiocco */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: #1e2530;
+    background-color: #f4f6f8;
+    margin: 0;
+}
+
+.container {
+    width: 992px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #ffffff;
+    border-bottom: 1px solid #dce1e6;
+    padding: 10px 30px;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+}
+
+.marca-simbolo {
+    width: 26px;
+    height: 26px;
+    background-color: #2d5f8a;
+    border-radius: 6px;
+}
+
+.menu {
+    display: flex;
+    gap: 25px;
+}
+
+.menu a {
+    color: #5b6572;
+    text-decoration: none;
+}
+
+.menu a.ativo {
+    color: #2d5f8a;
+    font-weight: bold;
+}
+
+.usuario {
+    color: #5b6572;
+}
+
+.button {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button-primario {
+    background-color: #2d5f8a;
+    color: #ffffff;
+}
+
+.button-primario:hover {
+    background-color: #244d71;
+}
+
+.button-secundario {
+    background-color: #ffffff;
+    border-color: #dce1e6;
+    color: #1e2530;
+}
+
+.button-perigo {
+    background-color: #fbeaea;
+    color: #c0504d;
+}
+
+.entrada {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #dce1e6;
+    border-radius: 6px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+}
+
+.rotulo {
+    display: block;
+    color: #5b6572;
+    margin-bottom: 6px;
+}
+
+.card {
+    background-color: #ffffff;
+    border: 1px solid #dce1e6;
+    border-radius: 8px;
+    padding: 20px;
+}
