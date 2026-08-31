@@ -1,0 +1,169 @@
+/*
+style.css - base visual do PI-II
+Autor: Vinicius Hegues Baiocco
+
+Contem apenas o que se repete nas cinco telas:
+cores, fonte, cabecalho, botoes, campos e card.
+O que for especifico de cada tela vai no .css da propria
+tela (login.css, dashboard.css, ...), carregado depois:
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="login.css">
+
+Paleta combinada (copie estes valores nos seus arquivos):
+azul principal ...... #2d5f8a
+azul escuro (hover) . #244d71
+fundo da pagina ..... #f4f6f8
+branco (caixas) ..... #ffffff
+borda ............... #dce1e6
+texto ............... #1e2530
+texto secundario .... #5b6572
+vermelho (perigo) ... #c0504d
+*/
+
+
+/* base: ----------------------------------- */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: #1e2530;
+    background-color: #f4f6f8;
+    margin: 0;
+}
+
+/* centraliza o conteudo da pagina com a mesma largura em todas as telas */
+.container {
+    width: 992px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+
+/* 
+cabeçalho: -----------------------------------------
+barra branca do topo: marca a esquerda, menu no meio,
+usuario a direita, aparece em todas as telas menos o login.
+*/
+
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #ffffff;
+    border-bottom: 1px solid #dce1e6;
+    padding: 10px 30px;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+}
+
+/* quadrado azul ao lado do nome do sistema */
+.marca-simbolo {
+    width: 26px;
+    height: 26px;
+    background-color: #2d5f8a;
+    border-radius: 6px;
+}
+
+.menu {
+    display: flex;
+    gap: 25px;
+}
+
+.menu a {
+    color: #5b6572;
+    text-decoration: none;
+}
+
+/* colocar class="ativo" no link da tela em que o usuario esta */
+.menu a.ativo {
+    color: #2d5f8a;
+    font-weight: bold;
+}
+
+.usuario {
+    color: #5b6572;
+}
+
+
+/* 
+botoes: -------------------------------------------------
+use sempre duas classes: class="button button-primario"
+2 classes juntas somam os seus estilos de css, quem ganha se tiver
+2 propriedades iguais -> a classe que for colocada por ultimo.
+*/
+
+.button {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* acao principal: entrar, salvar demanda, nova demanda, comentar */
+.button-primario {
+    background-color: #2d5f8a;
+    color: #ffffff;
+}
+
+/* :hover é para quando o mouse passar por cima do botão */
+.button-primario:hover {
+    background-color: #244d71;
+}
+
+/* acao secundaria: Cancelar, Editar */
+.button-secundario {
+    background-color: #ffffff;
+    border-color: #dce1e6;
+    color: #1e2530;
+}
+
+/* acao destrutiva: Cancelar demanda */
+.button-perigo {
+    background-color: #fbeaea;
+    color: #c0504d;
+}
+
+
+/* 
+formularios: ----------------------------------
+use class="entrada" em input, select e textarea 
+*/
+
+.entrada {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #dce1e6;
+    border-radius: 6px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+}
+
+/* texto acima do campo */
+.rotulo {
+    display: block;
+    color: #5b6572;
+    margin-bottom: 6px;
+}
+
+
+/* caixa branca (card): --------------------------------------
+usada no formulario, na tabela, nos numeros do dashboard
+e nos blocos da tela de detalhes.
+*/
+
+.card {
+    background-color: #ffffff;
+    border: 1px solid #dce1e6;
+    border-radius: 8px;
+    padding: 20px;
+}
