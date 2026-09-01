@@ -1,0 +1,32 @@
+<!-- Autor: Vinicius Hegues Baiocco -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <main class="login">
+        <div class="card">
+            <!-- Quadrado azul da marca -->
+            <div class="marca-simbolo login-simbolo"></div>
+            <h1 class="login-titulo">Gerenciamento de demandas</h1>
+            <p class="login-subtitulo">Entre com sua conta</p>
+            <form>
+                <!-- O "for" do label aponta para o "id" do input: clicar no texto foca o campo, e o leitor de tela sabe o par -->
+                <label class="rotulo" for="usuario">Usuário</label>
+                <input class="entrada" type="email" id="usuario" name="usuario" placeholder="usuario@equipe.com" required>
+                <label class="rotulo" for="senha">Senha</label>
+                <input class="entrada" type="password" id="senha" name="senha" placeholder="Senha" required>
+                <p class="login-esqueci"><a href="#">Esqueci minha senha</a></p>
+                <button class="btn btn-primario" type="submit">Entrar</button>
+            </form>
+            <p class="login-aviso">Contas são cadastradas pelo administrador do sistema.</p>
+        </div>
+    </main>
+</body>
+
+</html>

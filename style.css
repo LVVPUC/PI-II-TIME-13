@@ -21,6 +21,17 @@ texto secundario .... #5b6572
 vermelho (perigo) ... #c0504d
 */
 
+/* 
+o * pega todo elemento da pagina. O border-box faz o padding e a 
+borda entrarem dentro da largura, em vez de serem somados por fora,
+sem isso, uma caixa com width: 100% e padding: 12px ocupa 100% + 24px
+e vaza para fora do elemento pai.
+*/
+
+* {
+    box-sizing: border-box;
+}
+
 
 /* base: ----------------------------------- */
 
