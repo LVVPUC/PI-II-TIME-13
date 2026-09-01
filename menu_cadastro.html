@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h2>Cadastro e Edição de Demandas</h2>
+
+    <h3>Cadastro de Demandas</h3>
+
+    <div class="bloco_pergunta">
+        <label for="titulo">Título:</label><br>
+        <input type="text" id="titulo" name="titulo_demanda" required maxlength="50">
+    </div>
+    <br>
+
+    <div class="bloco_pergunta">
+        <label for="descricao">Descrição:</label><br>
+        <input type="text" id="descricao" name="descricao_demanda" required maxlength="100">
+    </div>
+    <br>
+
+    <form>
+    <div class="bloco_pergunta">
+        <label for="p1">Tipo:</label><br>
+        <select id="p1" name="tipo_demanda" required>
+            <option value="" disabled selected>Selecione um tipo</option>
+            <option value="tarefa">Tarefa</option>
+            <option value="defeito">Defeito</option>
+            <option value="melhoria">Melhoria</option>
+            <option value="revisao">Revisão</option>
+        </select>
+    </div>
+    <br>    
+
+    <div class="bloco_pergunta">
+        <label for="p2">Prioridade:</label><br>
+        <select id="p2" name="prioridade_demanda" required>
+            <option value="" disabled selected>Selecione uma prioridade</option>
+            <option value="critica">Crítica</option>
+            <option value="alta">Alta</option>
+            <option value="media">Média</option>
+            <option value="baixa">Baixa</option>
+        </select>
+    </div>
+    <br>
+
+    <div class="bloco_pergunta">
+        <label for="p3">Status:</label><br>
+        <select id="p3" name="status_demanda" required>
+            <option value="" disabled selected>Selecione um status</option>
+            <option value="aberta">Aberta</option>
+            <option value="andamento">Em andamento</option>
+            <option value="revisao">Em revisão</option>
+            <option value="concluida">Concluída</option>
+            <option value="cancelada">Cancelada</option>
+        </select>
+    </div>
+    <br>
+
+    <button type="submit">Cadastrar demanda</button>
+
+    </form>
+
+    
+</body>
+</html>
