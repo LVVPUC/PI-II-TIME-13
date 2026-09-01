@@ -1,0 +1,66 @@
+/* autor: Vinicius Hegues Baiocco */
+
+/* Centraliza o bloco na horizontal (margin auto) e afasta do
+topo. como o card e o unico conteudo, a largura fica aqui. */
+
+a:link{text-decoration: none;}
+a:visited{text-decoration: none;}
+
+.login {
+    width: 340px;
+    max-width: 100%;
+    margin: 80px auto;
+}
+
+.login .card {
+    padding: 30px;
+}
+
+/* O .marca-simbolo da base tem 26px; no login ele e maior e
+fica centralizado, entao margin auto nas laterais. */
+
+.login-simbolo {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 16px;
+}
+
+.login-titulo {
+    font-size: 18px;
+    text-align: center;
+    margin: 0 0 4px 0;
+}
+
+.login-subtitulo {
+    text-align: center;
+    color: #5b6572;
+    margin: 0 0 20px 0;
+}
+
+/* espaco entre um campo e o rotulo do campo seguinte */
+.login .entrada {
+    margin-bottom: 14px;
+}
+
+.login-esqueci {
+    text-align: right;
+    font-size: 14px;
+    margin: 0 0 14px 0;
+}
+
+.login-esqueci a {
+    color: #2d5f8a;
+}
+
+/* O botao da base e inline-block; aqui ele ocupa a largura toda */
+.login .btn {
+    display: block;
+    width: 100%;
+}
+
+.login-aviso {
+    text-align: center;
+    color: #8a93a0;
+    font-size: 13px;
+    margin: 16px 0 0 0;
+}
