@@ -105,12 +105,12 @@ usuario a direita, aparece em todas as telas menos o login.
 
 /* 
 botoes: -------------------------------------------------
-use sempre duas classes: class="button button-primario"
+use sempre duas classes: class="btn btn-primario"
 2 classes juntas somam os seus estilos de css, quem ganha se tiver
 2 propriedades iguais -> a classe que for colocada por ultimo.
 */
 
-.button {
+.btn {
     display: inline-block;
     padding: 8px 16px;
     border: 1px solid transparent;
@@ -121,25 +121,25 @@ use sempre duas classes: class="button button-primario"
 }
 
 /* acao principal: entrar, salvar demanda, nova demanda, comentar */
-.button-primario {
+.btn-primario {
     background-color: #2d5f8a;
     color: #ffffff;
 }
 
 /* :hover é para quando o mouse passar por cima do botão */
-.button-primario:hover {
+.btn-primario:hover {
     background-color: #244d71;
 }
 
 /* acao secundaria: Cancelar, Editar */
-.button-secundario {
+.btn-secundario {
     background-color: #ffffff;
     border-color: #dce1e6;
     color: #1e2530;
 }
 
 /* acao destrutiva: Cancelar demanda */
-.button-perigo {
+.btn-perigo {
     background-color: #fbeaea;
     color: #c0504d;
 }
