@@ -1,3 +1,7 @@
+.cards {
+   display: flex;
+}
+
 .card-principal {
     background-color: white;
     border-radius: 8px;
@@ -5,6 +9,13 @@
     padding: 15px;
 }
 
+.card-secundario {
+    margin-left: 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    padding: 15px;
+}
 .rotulo-demanda {
     font-size: small;
     color: #5b6572;
@@ -19,7 +30,9 @@
 .titulo-com-status h1 {
     margin: 0;
 }
-
+#descricao-demanda {
+    font-size: medium;
+}
 .status-demanda-andamento {
     padding-left: 10px;
     padding-right: 10px;
@@ -84,6 +97,20 @@ section h2 {
     display: flex;
     justify-content: flex-end;
     margin-top: 10px;
+}
+
+.secao-botoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.secao-botoes button {
+    width: 100%;
+}
+
+#prioridade-demanda {
+    color: #A3312B;
 }
 
 hr {

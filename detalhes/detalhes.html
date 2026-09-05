@@ -24,40 +24,84 @@
     </header>
 
     <div class="container">
-        <div class="card-principal">
-            <p class="rotulo-demanda" id="numero-demanda">Demanda #12</p>
-            <div class="titulo-com-status">
-                <h1 id="titulo-demanda">Corrigir login expirando antes da hora</h1>
-                <span class="status-demanda-andamento" id="status-demanda">Em andamento</span>
+        <div class="cards">
+            <div class="card-principal">
+                <p class="rotulo-demanda" id="numero-demanda">Demanda #12</p>
+                <div class="titulo-com-status">
+                    <h1 id="titulo-demanda">Corrigir login expirando antes da hora</h1>
+                    <span class="status-demanda-andamento" id="status-demanda">Em andamento</span>
+                </div>
+                <hr>
+    
+                <section>
+                    <h2 class="rotulo-secao">Descrição</h2>
+                    <p id="descricao-demanda">Usuários estão sendo deslogados poucos minutos após o login, mesmo com sessão válida.</p>
+                </section>
+                <hr>
+    
+                <section>
+                    <h2 class="rotulo-secao">Histórico de alterações</h2>
+                    <ul class="lista-alteracoes">
+                        <li class="item-alteracao" id="alteracao-1">Ana alterou o status de <strong>Aberta</strong> para <strong>Em andamento</strong> -- 12/08</li>
+                        <li class="item-alteracao" id="alteracao-2">Bruno atribuiu o responsável para <strong>Ana Souza</strong> -- 13/08</li>
+                    </ul>
+                </section>
+                <hr>
+    
+                <section>
+                    <h2 class="rotulo-secao">Comentários</h2>
+                    <article id="secao-comentarios">
+                        <p class="metadado-comentario">Ana Souza - 13/08 14:20</p>
+                        <p>Reproduzido em produção. Investigando o tempo de expiração do token.</p>
+                    </article>
+                </section>
+    
+                <textarea id="adicionar-comentario" class="campo-comentario" placeholder="Adicionar um comentário"></textarea>
+                <div class="btn-comentar">
+                    <button class="btn btn-primario" type="button">Comentar</button>
+                </div>
             </div>
-            <hr>
+            <div class="card-secundario">
+                <section>
+                    <h2 class="rotulo-secao">Tipo</h2>
+                    <p id="tipo-demanda">Defeito</p>
+                </section>
+    
+                <section>
+                    <h2 class="rotulo-secao">Prioridade</h2>
+                    <p id="prioridade-demanda">Crítica</p>
+                </section>
+    
+                <section>
+                    <h2 class="rotulo-secao">Projeto</h2>
+                    <p id="projeto-demanda">Sistema PI-II</p>
+                </section>
 
-            <section>
-                <h2 class="rotulo-secao">Descrição</h2>
-                <p id="descricao-demanda">Usuários estão sendo deslogados poucos minutos após o login, mesmo com sessão válida</p>
-            </section>
-            <hr>
+                <section>
+                    <h2 class="rotulo-secao">Responsável</h2>
+                    <p id="responsavel-demanda">Ana Souza</p>
+                </section>
 
-            <section>
-                <h2 class="rotulo-secao">Histórico de alterações</h2>
-                <ul class="lista-alteracoes">
-                    <li class="item-alteracao" id="alteracao-1">Ana alterou o status de <strong>Aberta</strong> para <strong>Em andamento</strong> -- 12/08</li>
-                    <li class="item-alteracao" id="alteracao-2">Bruno atribuiu o responsável para <strong>Ana Souza</strong> -- 13/08</li>
-                </ul>
-            </section>
-            <hr>
+                <section>
+                    <h2 class="rotulo-secao">Criada em</h2>
+                    <p id="data-criacao">10/08/2026</p>
+                </section>
 
-            <section>
-                <h2 class="rotulo-secao">Comentários</h2>
-                <article id="secao-comentarios">
-                    <p class="metadado-comentario">Ana Souza - 13/08 14:20</p>
-                    <p>Reproduzido em produção. Investigando o tempo de expiração do token</p>
-                </article>
-            </section>
+                <section>
+                    <h2 class="rotulo-secao">Última atualização</h2>
+                    <p id="ultima-atualizacao">13/08/2026</p>
+                </section>
 
-            <textarea id="adicionar-comentario" class="campo-comentario" placeholder="Adicionar um comentário"></textarea>
-            <div class="btn-comentar">
-                <button class="btn btn-primario" type="button">Comentar</button>
+                <section>
+                    <h2 class="rotulo-secao">Prazo de finalização</h2>
+                    <p id="prazo-finalizacao">14/09/2026</p>
+                </section>
+                <hr>
+    
+                <section class="secao-botoes">
+                    <button class="btn btn-secundario" type="button">Editar demanda</button>
+                    <button class="btn btn-secundario btn-perigo" type="button">Cancelar demanda</button>
+                </section>
             </div>
         </div>
     </div>
