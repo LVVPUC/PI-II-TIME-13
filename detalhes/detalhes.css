@@ -1,11 +1,93 @@
-.caixa-principal {
+.card-principal {
     background-color: white;
-    border: solid 1px #1e2530;
     border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    padding: 15px;
 }
 
-.caixa-secundaria {
-    background-color: white;
-    border: solid 1px #1e2530;
+.rotulo-demanda {
+    font-size: small;
+    color: #5b6572;
+}
+
+.titulo-com-status {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.titulo-com-status h1 {
+    margin: 0;
+}
+
+.status-demanda-andamento {
+    padding-left: 10px;
+    padding-right: 10px;
+    background-color: #fdf1e1;
     border-radius: 8px;
+    color: #9a6412;
+}
+
+section {
+    margin: 15px 0;
+}
+
+section h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-weight: normal;
+}
+
+.rotulo-secao {
+    font-size: small;
+    color: #5b6572;
+}
+
+.lista-alteracoes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.item-alteracao {
+    color: #333;
+    margin-bottom: 8px;
+}
+
+#secao-comentarios {
+    background-color: #f4f6f8;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.metadado-comentario {
+    font-size: x-small;
+    color: #999;
+    margin-bottom: 5px;
+}
+
+.campo-comentario {
+    width: 100%;
+    min-height: 100px;
+    padding: 10px;
+    border: 1px solid #b8c3d1;
+    border-radius: 8px;
+    font-family: inherit;
+    box-sizing: border-box;
+    color: #5b6572;
+    margin-bottom: 10px;
+}
+
+.btn-comentar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background-color: #b8c3d1;
 }
