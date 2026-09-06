@@ -1,0 +1,180 @@
+<!-- Autor: Guilherme Luis da Silveira -->
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Gerenciamento de Demandas</title>
+
+    <!-- 1. Bootstrap: usado so para grid (row/col) e utilitarios de espacamento -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 2. Padrao visual do grupo: cores, fonte, cabecalho, botoes, card -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- 3. Regras exclusivas desta tela -->
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <div class="marca">
+            <span class="marca-simbolo"></span>
+            Gerenciamento de demandas
+        </div>
+
+        <nav class="menu">
+            <a href="dashboard.html" class="ativo">Dashboard</a>
+            <a href="demandas.html">Demandas</a>
+        </nav>
+
+        <div class="usuario">Ana Souza</div>
+    </header>
+
+    <main class="container">
+
+        <h1>Visão geral das demandas</h1>
+
+        <!-- Numeros principais -->
+        <section class="mb-5">
+            <div class="row g-3">
+
+                <div class="col-12 col-md-4">
+                    <dl class="card card-numero">
+                        <dt class="rotulo">Total de demandas</dt>
+                        <dd class="numero-grande">42</dd>
+                    </dl>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <dl class="card card-numero">
+                        <dt class="rotulo">Críticas em aberto</dt>
+                        <dd class="numero-grande numero-critico">3</dd>
+                    </dl>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <dl class="card card-numero">
+                        <dt class="rotulo">Próximas do prazo</dt>
+                        <dd class="numero-grande numero-alerta">5</dd>
+                    </dl>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Demandas por status -->
+        <section class="mb-5">
+            <h2>Demandas por status</h2>
+
+            <div class="row g-3">
+
+                <div class="col-6 col-md">
+                    <dl class="card card-numero">
+                        <dt class="rotulo">Aberta</dt>
+                        <dd class="numero-grande">12</dd>
+                    </dl>
+                </div>
+
+                <div class="col-6 col-md">
+                    <dl class="card card-numero">
+                        <dt class="rotulo">Em andamento</dt>
+                        <dd class="numero-grande">14</dd>
+                    </dl>
+                </div>
+
+                <div class="col-6 col-md">
+                    <dl class="card card-numero">
+                        <dt class="rotulo">Em revisão</dt>
+                        <dd class="numero-grande">6</dd>
+                    </dl>
+                </div>
+
+                <div class="col-6 col-md">
+                    <dl class="card card-numero">
+                        <dt class="rotulo">Concluída</dt>
+                        <dd class="numero-grande">8</dd>
+                    </dl>
+                </div>
+
+                <div class="col-6 col-md">
+                    <dl class="card card-numero">
+                        <dt class="rotulo">Cancelada</dt>
+                        <dd class="numero-grande">2</dd>
+                    </dl>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Por prioridade e por tipo -->
+        <section class="row g-4">
+
+            <div class="col-12 col-md-6">
+                <h2>Por prioridade</h2>
+                <ul class="lista-distribuicao">
+                    <li>
+                        <span class="lista-distribuicao-rotulo">Crítica</span>
+                        <span class="barra"><span class="barra-preenchida barra-critica"
+                                style="width: 15%;"></span></span>
+                        <span class="lista-distribuicao-valor">3</span>
+                    </li>
+                    <li>
+                        <span class="lista-distribuicao-rotulo">Alta</span>
+                        <span class="barra"><span class="barra-preenchida barra-alta" style="width: 65%;"></span></span>
+                        <span class="lista-distribuicao-valor">14</span>
+                    </li>
+                    <li>
+                        <span class="lista-distribuicao-rotulo">Média</span>
+                        <span class="barra"><span class="barra-preenchida barra-media"
+                                style="width: 80%;"></span></span>
+                        <span class="lista-distribuicao-valor">17</span>
+                    </li>
+                    <li>
+                        <span class="lista-distribuicao-rotulo">Baixa</span>
+                        <span class="barra"><span class="barra-preenchida barra-baixa"
+                                style="width: 40%;"></span></span>
+                        <span class="lista-distribuicao-valor">8</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <h2>Por tipo</h2>
+                <ul class="lista-distribuicao">
+                    <li>
+                        <span class="lista-distribuicao-rotulo">Tarefa</span>
+                        <span class="barra"><span class="barra-preenchida barra-media"
+                                style="width: 95%;"></span></span>
+                        <span class="lista-distribuicao-valor">20</span>
+                    </li>
+                    <li>
+                        <span class="lista-distribuicao-rotulo">Defeito</span>
+                        <span class="barra"><span class="barra-preenchida barra-critica"
+                                style="width: 55%;"></span></span>
+                        <span class="lista-distribuicao-valor">11</span>
+                    </li>
+                    <li>
+                        <span class="lista-distribuicao-rotulo">Melhoria</span>
+                        <span class="barra"><span class="barra-preenchida barra-alta" style="width: 40%;"></span></span>
+                        <span class="lista-distribuicao-valor">8</span>
+                    </li>
+                    <li>
+                        <span class="lista-distribuicao-rotulo">Documentação</span>
+                        <span class="barra"><span class="barra-preenchida barra-baixa"
+                                style="width: 15%;"></span></span>
+                        <span class="lista-distribuicao-valor">3</span>
+                    </li>
+                </ul>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
