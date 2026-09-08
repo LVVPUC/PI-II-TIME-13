@@ -23,10 +23,14 @@
         <span class="usuario">Ana Souza</span>
     </header>
 
+    
     <div class="container"> <!--Div container para centralizar os cards-->
         <div class="cards"> <!--Div que agrupa os dois cards e utiliza display flex para alinhá-los em linha-->
             <div class="card-principal">
-                <p class="rotulo-demanda" id="numero-demanda">Demanda #12</p>
+                <div class="linha-rotulo-botao">
+                    <p class="rotulo-demanda" id="numero-demanda">Demanda #12</p>
+                    <button class="btn-voltar" title="Voltar" type="button">←</button>
+                </div>
                 <div class="titulo-com-status">
                     <h1 id="titulo-demanda">Corrigir login expirando antes da hora</h1>
                     <span class="status-demanda-andamento" id="status-demanda">Em andamento</span>
@@ -99,6 +103,7 @@
                 <hr>
     
                 <section class="secao-botoes">
+                    <button class="btn btn-secundario btn-concluir" type="button">Concluir Demanda</button>
                     <button class="btn btn-secundario" type="button">Editar demanda</button>
                     <button class="btn btn-secundario btn-perigo" type="button">Cancelar demanda</button>
                 </section>
