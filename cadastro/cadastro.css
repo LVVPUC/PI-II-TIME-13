@@ -1,0 +1,8 @@
+
+.card-principal {
+    background-color: white;
+    border-radius: 8px;
+    border-color:#5b6572;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    padding: 15px;
+}

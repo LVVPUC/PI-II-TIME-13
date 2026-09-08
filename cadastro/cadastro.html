@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Demandas</title>
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="cadastro.css">
+</head>
+
+<body>
+
+    <section>
+        <!--Section Cabecalho-->
+        <header class="cabecalho">
+            <a href="dashboard.html" class="marca">
+                <span class="marca-simbolo"></span>
+                Gerenciamento de demandas
+            </a>
+
+            <nav class="menu">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="demandas.html">Demandas</a>
+            </nav>
+
+            <span class="usuario">Ana Souza</span>
+        </header>
+    </section>
+
+    <div class="container">
+        <div class="card-principal">
+            <p class="usuario">Demanda #12</p>
+            <h2 id="titulo-demanda">Cadastrar Demanda</h2>
+
+            <section>
+                <!--Section Título e Descrição-->
+                <form>
+                    <p class="usuario">Título</p>
+                    <input class="linha-completa" name="titulo" type="text">
+                    <p class="usuario">Descrição</p>
+                    <input class="linha-completa" name="descricao" type="text">
+                </form>
+            </section>
+
+            <section>
+                <!--Section Tipo e Prioridade-->
+
+                <div class="dois-mesma-linha">
+                    <form>
+                        <p class="usuario">Tipo</p>
+                        <select name="select-tipo"class="caixa-select">
+                            <option value="">Escolha uma opção</option>
+                            <option value="defeito">Defeito</option>
+                            <option value="melhoria">Melhoria</option>
+                            <option value="tarefa">Tarefa</option>
+                        </select>
+
+                        <p class="usuario">Prioridade</p>
+
+                        <select name="select-prioridade" class="caixa-select">
+                            <option value="">Escolha uma opção</option>
+                            <option value="defeito">Defeito</option>
+                            <option value="melhoria">Melhoria</option>
+                            <option value="tarefa">Tarefa</option>
+                        </select>
+                    </form>
+                </div>
+            </section>
+
+
+            <section>
+                <!--Section Projeto e Responsável-->
+                <div class="dois-mesma-linha">
+                    <form>
+                        <p class="usuario">Projeto</p>
+                        <select name="select-projeto" class="caixa-select">
+                            <option value="">Escolha uma opção</option>
+                            <option value="defeito">Defeito</option>
+                            <option value="melhoria">Melhoria</option>
+                            <option value="tarefa">Tarefa</option>
+                        </select>
+
+                        <p class="usuario">Responsável (opcional)</p>
+
+                        <select name="select-responsavel" class="caixa-select">
+                            <option value="">Escolha uma opção</option>
+                            <option value="defeito">Defeito</option>
+                            <option value="melhoria">Melhoria</option>
+                            <option value="tarefa">Tarefa</option>
+                        </select>
+                    </form>
+                </div>
+            </section>
+
+            <section>
+            <!--Section Prazo e Status-->
+                <p class="usuario">Prazo de Finalização (opcional)</p>
+                <input class="linha-completa" name="prazo-finalizacao" type="date">
+                <p class="frase-pequena">datas em feriados nacionais serão bloqueadas nessa etapa.</p>
+
+            <p class="usuario">Status</p>
+            <select name="status" class="caixa-select">
+                <option value="">Escolha uma opção</option>
+                <option value="defeito">Defeito</option>
+                <option value="melhoria">Melhoria</option>
+                <option value="tarefa">Tarefa</option>
+            </select>
+        </section>
+            
+        </div>
+    </div>
+
+</body>
+
+</html>
