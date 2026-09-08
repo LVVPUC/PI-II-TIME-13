@@ -3,7 +3,7 @@
    display: flex;
 }
 
-.card-principal {
+.card-principal { /* Borda sombreada e espaçamento da borda*/
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
@@ -17,6 +17,7 @@
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
     padding: 15px;
 }
+
 .rotulo-demanda {
     font-size: small;
     color: #5b6572;
@@ -31,10 +32,12 @@
 .titulo-com-status h1 {
     margin: 0;
 }
+
 #descricao-demanda {
     font-size: medium;
 }
-.status-demanda-andamento {
+
+.status-demanda-andamento { /* Cor da barra de status da demanda em andamento, necessário produzir os demais status */
     padding-left: 10px;
     padding-right: 10px;
     background-color: #fdf1e1;
@@ -84,7 +87,7 @@ section h2 {
 
 .campo-comentario {
     width: 100%;
-    min-height: 100px;
+    min-height: 100px; /* Altura mínima do campo de comentário, usuário consegue aumentar, mas não diminuir */
     padding: 10px;
     border: 1px solid #b8c3d1;
     border-radius: 8px;
@@ -106,15 +109,15 @@ section h2 {
     gap: 10px;
 }
 
-.secao-botoes button {
+.secao-botoes button { 
     width: 100%;
 }
 
-#prioridade-demanda {
+#prioridade-demanda { /* Cor da demanda cŕitica, necessário adicionar cores para os outros tipos de demanda */
     color: #A3312B;
 }
 
-hr {
+hr { /* Estilização da linha */
     border: none;
     height: 1px;
     background-color: #b8c3d1;
