@@ -1,11 +1,20 @@
+/* CARD PRINCIPAL */
 .card-principal {
     background-color: white;
     border-radius: 8px;
-    border-color:#5b6572;
+    border-color: #5b6572;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
     padding: 20px;
     max-width: 600px;
-    margin: 0 auto; 
+    margin: 0 auto;
+}
+
+/* HEADER */
+.organizar-botao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: -5px;
 }
 
 .btn-voltar {
@@ -16,18 +25,7 @@
     color: #5b6572;
 }
 
-.organizar-botao{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: -5px;
-}
-
-.linha-completa{
-    width: 100%;
-    box-sizing: border-box;
-}
-
+/* TÍTULOS E TEXTOS */
 h2 {
     color: #2c3e50;
     font-size: 20px;
@@ -49,6 +47,7 @@ h2 {
     margin: 4px 0 16px 0;
 }
 
+/* INPUTS E SELECTS */
 input[type="text"],
 input[type="date"],
 select {
@@ -61,11 +60,30 @@ select {
     color: #2c3e50;
     margin-bottom: 10px;
     box-sizing: border-box;
-}
-
-.caixa-select {
     background-color: white;
     cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+select:focus {
+    outline: none;
+    border-color: #2d5f8a;
+    box-shadow: 0 0 0 3px rgba(45, 95, 138, 0.1);
+}
+
+select:disabled {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* LAYOUT */
+.linha-completa {
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .dois-mesma-linha {
@@ -97,6 +115,7 @@ section form {
     width: 100%;
 }
 
+/* BOTÕES */
 .btn-container {
     display: flex;
     gap: 12px;
@@ -128,10 +147,98 @@ section form {
 }
 
 .btn-salvar {
-    background-color: #3b5998;
+    background-color: #2d5f8a;
     color: white;
 }
 
 .btn-salvar:hover {
-    background-color: #2d4373;
+    background-color: #244d71;
+}
+
+/* ========== RESPONSIVIDADE ========== */
+
+/* TABLETS E CELULARES (até 768px) */
+@media (max-width: 768px) {
+    .card-principal {
+        padding: 15px;
+        max-width: 100%;
+    }
+
+    h2 {
+        font-size: 18px;
+    }
+
+    .usuario {
+        font-size: 12px;
+    }
+
+    .frase-pequena {
+        font-size: 11px;
+    }
+
+    .dois-mesma-linha {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+        font-size: 12px;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+    }
+
+    .btn-cancelar,
+    .btn-salvar {
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+}
+
+/* CELULARES PEQUENOS (até 480px) */
+@media (max-width: 480px) {
+    .card-principal {
+        padding: 10px;
+        max-width: 100%;
+    }
+
+    h2 {
+        font-size: 16px;
+        margin: 0 0 15px 0;
+    }
+
+    .usuario {
+        font-size: 11px;
+    }
+
+    .organizar-botao {
+        margin-bottom: -8px;
+    }
+
+    .btn-voltar {
+        font-size: 20px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+        font-size: 11px;
+        padding: 8px 8px;
+        margin-bottom: 8px;
+    }
+
+    .btn-container {
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 20px;
+        padding-top: 15px;
+    }
+
+    .btn-cancelar,
+    .btn-salvar {
+        width: 100%;
+        padding: 10px 16px;
+    }
 }
