@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="detalhes.css">
 </head>
 <body>
+    <!--Cabeçalho Padrão-->
     <header class="cabecalho">
         <a href="dashboard.html" class="marca">
             <span class="marca-simbolo"></span>
@@ -22,10 +23,11 @@
 
         <span class="usuario">Ana Souza</span>
     </header>
-
     
-    <div class="container"> <!--Div container para centralizar os cards-->
-        <div class="cards"> <!--Div que agrupa os dois cards e utiliza display flex para alinhá-los em linha-->
+    <!--Div container que centraliza os cards-->
+    <div class="container">
+        <!--Div cards que alinha os dois cards em linha-->
+        <div class="cards">
             <div class="card-principal">
                 <div class="linha-rotulo-botao">
                     <p class="rotulo-demanda" id="numero-demanda">Demanda #12</p>
@@ -36,8 +38,8 @@
                     <span class="status-demanda-andamento" id="status-demanda">Em andamento</span>
                 </div>
                 <hr>
-    
-                <section> <!--Utilização da tag section para agrupar os conteúdos relacionados-->
+                
+                <section>
                     <h2 class="rotulo-secao">Descrição</h2>
                     <p id="descricao-demanda">Usuários estão sendo deslogados poucos minutos após o login, mesmo com sessão válida.</p>
                 </section>
@@ -54,7 +56,8 @@
     
                 <section>
                     <h2 class="rotulo-secao">Comentários</h2>
-                    <article id="secao-comentarios"><!--Utilização da tag article para representar uma porção de conteúdo independente, boa prática na utilização de  campos comentários-->
+                    <!--Utilização da tag article para representar uma porção de conteúdo independente, boa prática na utilização de  campos comentários-->
+                    <article id="secao-comentarios">
                         <p class="metadado-comentario">Ana Souza - 13/08 14:20</p>
                         <p>Reproduzido em produção. Investigando o tempo de expiração do token.</p>
                     </article>
@@ -105,6 +108,7 @@
                 <section class="secao-botoes">
                     <button class="btn btn-secundario btn-concluir" type="button">Concluir Demanda</button>
                     <button class="btn btn-secundario" type="button">Editar demanda</button>
+                    <!-- TODO: Implementar pop-up de confirmação para cancelar demanda -->
                     <button class="btn btn-secundario btn-perigo" type="button">Cancelar demanda</button>
                 </section>
             </div>
