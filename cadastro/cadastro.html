@@ -31,7 +31,11 @@
 
     <div class="container">
         <div class="card-principal">
-            <p class="usuario">Demanda #12</p>
+            <div class="organizar-botao">
+                <p class="usuario">Demanda #12</p>
+                <button class="btn-voltar" title="Voltar" type="button">←</button>
+            </div>
+
             <h2 id="titulo-demanda">Cadastrar Demanda</h2>
 
             <section>
@@ -48,24 +52,27 @@
                 <!--Section Tipo e Prioridade-->
 
                 <div class="dois-mesma-linha">
-                    <form>
+                    <div>
                         <p class="usuario">Tipo</p>
-                        <select name="select-tipo"class="caixa-select">
+                        <select name="select-tipo" class="caixa-select">
                             <option value="">Escolha uma opção</option>
+                            <option value="tarefa">Tarefa</option>
                             <option value="defeito">Defeito</option>
                             <option value="melhoria">Melhoria</option>
-                            <option value="tarefa">Tarefa</option>
+                            <option value="documentacao">Documentação</option>
                         </select>
+                    </div>
 
+                    <div>
                         <p class="usuario">Prioridade</p>
-
                         <select name="select-prioridade" class="caixa-select">
                             <option value="">Escolha uma opção</option>
-                            <option value="defeito">Defeito</option>
-                            <option value="melhoria">Melhoria</option>
-                            <option value="tarefa">Tarefa</option>
+                            <option value="baixa">Baixa</option>
+                            <option value="media">Média</option>
+                            <option value="alta">Alta</option>
+                            <option value="critica">Crítica</option>
                         </select>
-                    </form>
+                    </div>
                 </div>
             </section>
 
@@ -73,45 +80,55 @@
             <section>
                 <!--Section Projeto e Responsável-->
                 <div class="dois-mesma-linha">
-                    <form>
+                    <div>
                         <p class="usuario">Projeto</p>
                         <select name="select-projeto" class="caixa-select">
                             <option value="">Escolha uma opção</option>
-                            <option value="defeito">Defeito</option>
-                            <option value="melhoria">Melhoria</option>
-                            <option value="tarefa">Tarefa</option>
+                            <option value="projeto1">Sistema PI-II</option>
+                            <option value="projeto2">App Mobile</option>
+                            <option value="projeto3">API REST</option>
                         </select>
+                    </div>
 
+                    <div>
                         <p class="usuario">Responsável (opcional)</p>
-
                         <select name="select-responsavel" class="caixa-select">
-                            <option value="">Escolha uma opção</option>
-                            <option value="defeito">Defeito</option>
-                            <option value="melhoria">Melhoria</option>
-                            <option value="tarefa">Tarefa</option>
+                            <option value="">Sem responsável</option>
+                            <option value="pessoa1">João Silva</option>
+                            <option value="pessoa2">Maria Santos</option>
+                            <option value="pessoa3">Pedro Costa</option>
                         </select>
-                    </form>
+                    </div>
                 </div>
             </section>
 
             <section>
-            <!--Section Prazo e Status-->
+                <!--Section Prazo e Status-->
                 <p class="usuario">Prazo de Finalização (opcional)</p>
                 <input class="linha-completa" name="prazo-finalizacao" type="date">
-                <p class="frase-pequena">datas em feriados nacionais serão bloqueadas nessa etapa.</p>
+                <p class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
 
-            <p class="usuario">Status</p>
-            <select name="status" class="caixa-select">
-                <option value="">Escolha uma opção</option>
-                <option value="defeito">Defeito</option>
-                <option value="melhoria">Melhoria</option>
-                <option value="tarefa">Tarefa</option>
-            </select>
-        </section>
-            
+                <p class="usuario">Status</p>
+                <select name="status" class="caixa-select" disabled>
+                    <option value="aberta" selected>Aberta</option>
+                </select>
+                <p class="frase-pequena">Status é alterado pela tela de Detalhes, respeitando o fluxo permitido.</p>
+            </section>
+
+            <div class="btn-container">
+                <button class="btn-cancelar" type="button">Cancelar</button>
+                <button class="btn-salvar" type="button">Salvar demanda</button>
+            </div>
         </div>
     </div>
 
 </body>
 
 </html>
+
+<!--NEXT STEPS
+- Adicionar a validação para feriados nacionais no campo de prazo de finalização (usando APIs)
+- Após aprender javascript adicionar as cores nos SELECTS
+- Deixar responsivo
+- Perguntar pro leo quais eram as coisas a mais que eu preciso botar
+-->

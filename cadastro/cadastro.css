@@ -1,8 +1,137 @@
-
 .card-principal {
     background-color: white;
     border-radius: 8px;
     border-color:#5b6572;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-    padding: 15px;
+    padding: 20px;
+    max-width: 600px;
+    margin: 0 auto; 
+}
+
+.btn-voltar {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 25px;
+    color: #5b6572;
+}
+
+.organizar-botao{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: -5px;
+}
+
+.linha-completa{
+    width: 100%;
+    box-sizing: border-box;
+}
+
+h2 {
+    color: #2c3e50;
+    font-size: 20px;
+    margin: 0 0 20px 0;
+    font-weight: 600;
+}
+
+.usuario {
+    color: #5b6572;
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0 0 4px 0;
+    display: block;
+}
+
+.frase-pequena {
+    color: #9ca3af;
+    font-size: 12px;
+    margin: 4px 0 16px 0;
+}
+
+input[type="text"],
+input[type="date"],
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+.caixa-select {
+    background-color: white;
+    cursor: pointer;
+}
+
+.dois-mesma-linha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+.dois-mesma-linha > div {
+    width: 100%;
+}
+
+.dois-mesma-linha input[type="text"],
+.dois-mesma-linha input[type="date"],
+.dois-mesma-linha select {
+    margin-bottom: 0;
+}
+
+.dois-mesma-linha .usuario {
+    margin-bottom: 4px;
+}
+
+section {
+    margin-bottom: 5px;
+}
+
+section form {
+    width: 100%;
+}
+
+.btn-container {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn-cancelar,
+.btn-salvar {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-cancelar {
+    background-color: white;
+    color: #5b6572;
+    border: 1px solid #d1d5db;
+}
+
+.btn-cancelar:hover {
+    background-color: #f9fafb;
+}
+
+.btn-salvar {
+    background-color: #3b5998;
+    color: white;
+}
+
+.btn-salvar:hover {
+    background-color: #2d4373;
 }
