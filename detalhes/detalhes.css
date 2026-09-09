@@ -1,21 +1,13 @@
 /* Autor: Leonardo Varela Vacari* /
 
 /* Deixar os cards em linha e no topo para serem independentes na altura */
-.cards {
+.posicionamento-cards {
    display: flex;
    align-items: flex-start; 
 }
 
 /* Estilo base para cards - sombra e espaçamento interno */
-.card-principal {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-    padding: 15px;
-}
-
-.card-secundario {
-    margin-left: 20px;
+.estilizacao-cards {
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
