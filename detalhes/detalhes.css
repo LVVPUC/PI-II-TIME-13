@@ -1,22 +1,24 @@
 /* Autor: Leonardo Varela Vacari */
 
-/* card branco com sombra, padding vem das classes do bootstrap no html. overflow-wrap quebra palavra grande demais pra caber na largura do card */
-.estilizacao-cards {
-    overflow-wrap: break-word;
+/*
+card dos detalhes: fundo branco, cantos arredondados e overflow-wrap quebra
+palavra grande demais pra caber na largura do card. 
+*/
+.detalhes-card {
     background-color: white;
     border-radius: 8px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    overflow-wrap: break-word;
     height: fit-content;
 }
 
 /* número da demanda e botão voltar lado a lado, um em cada ponta e alinhados na mesma altura */
-.linha-rotulo-botao {
+.detalhes-topo-demanda {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-/* botão voltar sem fundo, só a seta. Flex + line-height:1 centraliza a seta na própria caixa, porque a fonte desenha ela meio deslocada pra baixo */
+/* botão voltar sem fundo, só a seta.*/
 .btn-voltar {
     background-color: transparent;
     border: none;
@@ -25,53 +27,63 @@
     color: #5b6572;
 }
 
-/* texto cinza e pequeno pro rótulo. margin:0 tira o espaço embaixo que o bootstrap coloca em todo p (isso desalinhava a seta ao lado) */
-.rotulo-demanda {
+/* texto cinza e pequeno pro número da demanda. margin:0 tira o espaço embaixo que o bootstrap coloca em todo p (isso desalinhava a seta ao lado) */
+.detalhes-numero-demanda {
     font-size: small;
     color: #5b6572;
     margin: 0;
 }
 
-#descricao-demanda {
+/* texto da descrição da demanda */
+.detalhes-descricao {
     font-size: medium;
 }
 
-/* fundo laranja pro status "em andamento". TODO: criar classes para os outros status (concluída, aberta, cancelada) */
-.status-demanda-andamento {
+/* selo de status: só o formato (padding + cantos). A cor de cada status fica numa classe modificadora, ex: .detalhes-status-andamento */
+.detalhes-status {
     padding-left: 4px;
     padding-right: 4px;
-    background-color: #fdf1e1;
     border-radius: 8px;
+}
+
+/* TODO: criar as cores dos outros status (.detalhes-status-concluida, .detalhes-status-aberta, .detalhes-status-cancelada) */
+.detalhes-status-andamento {
+    background-color: #fdf1e1;
     color: #9a6412;
 }
 
+/* espaçamento padrão entre cada seção (Descrição, Histórico, Comentários, etc.) */
 section {
     margin: 15px 0;
 }
 
+/* título de cada seção, sem negrito pra não competir com o h1 */
 section h2 {
     margin-top: 0;
     margin-bottom: 10px;
     font-weight: normal;
 }
-/* mesmo estilo do rótulo-demanda, só com outro nome pra fazer sentido em cada seção */
-.rotulo-secao {
+
+/* mesmo estilo do número da demanda, só com outro nome pra fazer sentido em cada seção */
+.detalhes-titulo-secao {
     font-size: small;
     color: #5b6572;
 }
 
-.lista-alteracoes {
+/* lista do histórico de alterações, sem bolinha e sem o padding padrão de lista */
+.detalhes-lista-alteracoes {
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
-.item-alteracao {
+.detalhes-item-alteracao {
     color: #333;
     margin-bottom: 8px;
 }
 
-#secao-comentarios {
+/* um comentário (pode existir mais de um na página, por isso é classe e não id) */
+.detalhes-comentario {
     background-color: #f4f6f8;
     border-radius: 8px;
     padding: 10px;
@@ -79,51 +91,48 @@ section h2 {
     margin-bottom: 10px;
 }
 
-.metadado-comentario {
+.detalhes-comentario-metadado {
     font-size: x-small;
     color: #999;
     margin-bottom: 5px;
 }
 
-/* altura mínima da caixa de comentário, dá pra aumentar mas não diminuir */
-.campo-comentario {
-    width: 100%;
+/* ajusta a .entrada da base pro campo de comentário: aumenta a altura mínima (pode crescer, não diminuir) e dá espaço antes do botão */
+.detalhes-campo-comentario {
     min-height: 100px;
-    padding: 10px;
-    border: 1px solid #b8c3d1;
-    border-radius: 8px;
-    font-family: inherit;
-    box-sizing: border-box;
-    color: #5b6572;
     margin-bottom: 10px;
 }
 
-.btn-comentar {
+/* empurra o botão "Comentar" pra direita, embaixo do campo de texto */
+.detalhes-comentar-acao {
     display: flex;
     justify-content: flex-end;
     margin-top: 10px;
 }
 
+/* verde pro botão de concluir, diferenciando das outras ações secundárias */
 .btn-concluir {
     background-color: #e9f5ec;
     color: #1f7a3d;
 }
 
-.secao-botoes {
+/* botões de ação da demanda empilhados, um embaixo do outro */
+.detalhes-acoes-demanda {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-.secao-botoes button {
+.detalhes-acoes-demanda button {
     width: 100%;
 }
 
-/* texto vermelho pra prioridade crítica. TODO: criar classes para as outras prioridades (alta, média, baixa) */
-#prioridade-demanda {
+/* TODO: criar as cores dos outros níveis (.detalhes-prioridade-alta, .detalhes-prioridade-media, .detalhes-prioridade-baixa), igual ao .detalhes-status-* */
+.detalhes-prioridade-critica {
     color: #A3312B;
 }
 
+/* linha fina cinza separando as seções (sobrescreve a borda padrão do navegador) */
 hr {
     border: none;
     height: 1px;

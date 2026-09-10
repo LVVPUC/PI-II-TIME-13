@@ -31,98 +31,102 @@
         <div class="row g-3 g-md-4">
             <!--coluna do card 1, só organiza o grid-->
             <div class="col-12 col-md-8">
-              <!--card 1: fundo branco com sombra-->
-              <div class="estilizacao-cards p-2 p-sm-3 p-md-4">
-                <div class="linha-rotulo-botao">
-                    <p class="rotulo-demanda" id="numero-demanda">Demanda #12</p>
-                    <button class="btn-voltar" title="Voltar" type="button">←</button>
-                </div>
+                <!--card 1: fundo branco com sombra-->
+                <div class="detalhes-card shadow p-2 p-sm-3 p-md-4">
+                    <div class="detalhes-topo-demanda">
+                        <p class="detalhes-numero-demanda" id="numero-demanda">Demanda #12</p>
+                        <button class="btn-voltar" title="Voltar" aria-label="Voltar" type="button">←</button>
+                    </div>
+                    <!--título da demanda-->
                     <h1 id="titulo-demanda">Corrigir login expirando antes da hora</h1>
-                <hr>
+                    <hr>
 
-                <section>
-                    <h2 class="rotulo-secao">Descrição</h2>
-                    <p id="descricao-demanda">Usuários estão sendo deslogados poucos minutos após o login, mesmo com sessão válida.</p>
-                </section>
-                <hr>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Descrição</h2>
+                        <p class="detalhes-descricao" id="descricao-demanda">Usuários estão sendo deslogados poucos minutos após o login, mesmo com sessão válida.</p>
+                    </section>
+                    <hr>
 
-                <section>
-                    <h2 class="rotulo-secao">Histórico de alterações</h2>
-                    <ul class="lista-alteracoes">
-                        <li class="item-alteracao" id="alteracao-1">Ana alterou o status de <strong>Aberta</strong> para <strong>Em andamento</strong> -- 12/08</li>
-                        <li class="item-alteracao" id="alteracao-2">Bruno atribuiu o responsável para <strong>Ana Souza</strong> -- 13/08</li>
-                    </ul>
-                </section>
-                <hr>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Histórico de alterações</h2>
+                        <ul class="detalhes-lista-alteracoes">
+                            <li class="detalhes-item-alteracao" id="alteracao-1">Ana alterou o status de <strong>Aberta</strong> para <strong>Em andamento</strong> -- 12/08</li>
+                            <li class="detalhes-item-alteracao" id="alteracao-2">Bruno atribuiu o responsável para <strong>Ana Souza</strong> -- 13/08</li>
+                        </ul>
+                    </section>
+                    <hr>
 
-                <section>
-                    <h2 class="rotulo-secao">Comentários</h2>
-                    <!--article pra cada comentário virar um bloco próprio-->
-                    <article id="secao-comentarios">
-                        <p class="metadado-comentario">Ana Souza - 13/08 14:20</p>
-                        <p>Reproduzido em produção. Investigando o tempo de expiração do token.</p>
-                    </article>
-                </section>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Comentários</h2>
+                        <!--article pra cada comentário virar um bloco próprio-->
+                        <article class="detalhes-comentario">
+                            <p class="detalhes-comentario-metadado">Ana Souza - 13/08 14:20</p>
+                            <p>Reproduzido em produção. Investigando o tempo de expiração do token.</p>
+                        </article>
+                    </section>
 
-                <textarea id="adicionar-comentario" class="campo-comentario" placeholder="Adicionar um comentário"></textarea>
-                <div class="btn-comentar">
-                    <button class="btn btn-primario" type="button">Comentar</button>
+                    <!--campo pra escrever e enviar um novo comentário-->
+                    <textarea class="entrada detalhes-campo-comentario" id="adicionar-comentario" placeholder="Adicionar um comentário"></textarea>
+                    <div class="detalhes-comentar-acao">
+                        <button class="btn btn-primario" type="button">Comentar</button>
+                    </div>
                 </div>
-              </div>
             </div>
             <!--coluna do card 2, só organiza o grid-->
             <div class="col-12 col-md-4">
-              <!--card 2: fundo branco com sombra-->
-              <div class="estilizacao-cards p-2 p-sm-3 p-md-4">
-                <section>
-                    <h2 class="rotulo-secao">Projeto</h2>
-                    <p id="projeto-demanda">Sistema PI-II</p>
-                </section>
+                <!--card 2: fundo branco com sombra-->
+                <div class="detalhes-card shadow p-2 p-sm-3 p-md-4">
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Projeto</h2>
+                        <p id="projeto-demanda">Sistema PI-II</p>
+                    </section>
 
-                <section>
-                    <h2 class="rotulo-secao">Responsável</h2>
-                    <p id="responsavel-demanda">Ana Souza</p>
-                </section>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Responsável</h2>
+                        <p id="responsavel-demanda">Ana Souza</p>
+                    </section>
 
-                <section>
-                    <h2 class="rotulo-secao">Tipo</h2>
-                    <p id="tipo-demanda">Defeito</p>
-                </section>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Tipo</h2>
+                        <p id="tipo-demanda">Defeito</p>
+                    </section>
 
-                <section>
-                    <h2 class="rotulo-secao">Status</h2>
-                    <span class="status-demanda-andamento" id="status-demanda">Em andamento</span>
-                </section>
-                
-                <section>
-                    <h2 class="rotulo-secao">Prioridade</h2>
-                    <p id="prioridade-demanda">Crítica</p>
-                </section>
+                    <!--o status atual vira um selo colorido (cor definida no css)-->
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Status</h2>
+                        <span class="detalhes-status detalhes-status-andamento" id="status-demanda">Em andamento</span>
+                    </section>
 
-                <section>
-                    <h2 class="rotulo-secao">Criada em</h2>
-                    <p id="data-criacao">10/08/2026</p>
-                </section>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Prioridade</h2>
+                        <p class="detalhes-prioridade-critica" id="prioridade-demanda">Crítica</p>
+                    </section>
 
-                <section>
-                    <h2 class="rotulo-secao">Última atualização</h2>
-                    <p id="ultima-atualizacao">13/08/2026</p>
-                </section>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Criada em</h2>
+                        <p id="data-criacao">10/08/2026</p>
+                    </section>
 
-                <section>
-                    <h2 class="rotulo-secao">Prazo de finalização</h2>
-                    <p id="prazo-finalizacao">14/09/2026</p>
-                </section>
-                <hr>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Última atualização</h2>
+                        <p id="ultima-atualizacao">13/08/2026</p>
+                    </section>
 
-                <section class="secao-botoes">
-                    <!-- TODO: Implementar pop-up de confirmação para concluir demanda -->
-                    <button class="btn btn-secundario btn-concluir" type="button">Concluir Demanda</button>
-                    <button class="btn btn-secundario" type="button">Editar demanda</button>
-                    <!-- TODO: Implementar pop-up de confirmação para cancelar demanda -->
-                    <button class="btn btn-secundario btn-perigo" type="button">Cancelar demanda</button>
-                </section>
-              </div>
+                    <section>
+                        <h2 class="detalhes-titulo-secao">Prazo de finalização</h2>
+                        <p id="prazo-finalizacao">14/09/2026</p>
+                    </section>
+                    <hr>
+
+                    <!--ações que mudam o estado da demanda-->
+                    <section class="detalhes-acoes-demanda">
+                        <!-- TODO: Implementar pop-up de confirmação para concluir demanda -->
+                        <button class="btn btn-secundario btn-concluir" type="button">Concluir Demanda</button>
+                        <button class="btn btn-secundario" type="button">Editar demanda</button>
+                        <!-- TODO: Implementar pop-up de confirmação para cancelar demanda -->
+                        <button class="btn btn-secundario btn-perigo" type="button">Cancelar demanda</button>
+                    </section>
+                </div>
             </div>
         </div>
     </div>
