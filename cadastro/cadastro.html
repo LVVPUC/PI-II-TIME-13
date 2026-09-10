@@ -8,6 +8,7 @@
 
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="cadastro.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 </head>
 
 <body>
@@ -30,7 +31,7 @@
     </section>
 
     <div class="container">
-        <div class="card-principal">
+        <div class="card-principal shadow">
             <div class="organizar-botao">
                 <p class="usuario">Demanda #12</p>
                 <button class="btn-voltar" title="Voltar" type="button">←</button>
@@ -41,10 +42,12 @@
             <section>
                 <!--Section Título e Descrição-->
                 <form>
-                    <p class="usuario">Título</p>
-                    <input class="linha-completa" name="titulo" type="text">
-                    <p class="usuario">Descrição</p>
-                    <input class="linha-completa" name="descricao" type="text">
+                    <label for="titulo" class="usuario">Título</label>
+                    <input id="titulo" class="linha-completa" name="titulo" type="text">
+                    <p class="mostrarErro d-none">Título inválido, digite novamente.</p>
+                    <label for="descricao" class="usuario">Descrição</label>
+                    <input id="descricao" class="linha-completa" name="descricao" type="text">
+                    <p class="mostrarErro d-none">Descrição inválida, digite novamente.</p>
                 </form>
             </section>
 
@@ -53,25 +56,27 @@
 
                 <div class="dois-mesma-linha">
                     <div>
-                        <p class="usuario">Tipo</p>
-                        <select name="select-tipo" class="caixa-select">
-                            <option value="">Escolha uma opção</option>
+                        <label for="select-tipo" class="usuario">Tipo</label>
+                        <select id="select-tipo" name="select-tipo" class="caixa-select">
+                            <option value="">Escolha um tipo</option>
                             <option value="tarefa">Tarefa</option>
                             <option value="defeito">Defeito</option>
                             <option value="melhoria">Melhoria</option>
                             <option value="documentacao">Documentação</option>
                         </select>
+                        <p class="mostrarErro d-none">Campo obrigatório, selecione um tipo.</p>
                     </div>
 
                     <div>
-                        <p class="usuario">Prioridade</p>
-                        <select name="select-prioridade" class="caixa-select">
-                            <option value="">Escolha uma opção</option>
+                        <label for="select-prioridade" class="usuario">Prioridade</label>
+                        <select id="select-prioridade" name="select-prioridade" class="caixa-select">
+                            <option value="">Escolha uma prioridade</option>
                             <option value="baixa">Baixa</option>
                             <option value="media">Média</option>
                             <option value="alta">Alta</option>
                             <option value="critica">Crítica</option>
                         </select>
+                        <p class="mostrarErro d-none">Campo obrigatório, selecione uma prioridade.</p>
                     </div>
                 </div>
             </section>
@@ -81,18 +86,19 @@
                 <!--Section Projeto e Responsável-->
                 <div class="dois-mesma-linha">
                     <div>
-                        <p class="usuario">Projeto</p>
-                        <select name="select-projeto" class="caixa-select">
-                            <option value="">Escolha uma opção</option>
+                        <label for="select-projeto" class="usuario">Projeto</label>
+                        <select id="select-projeto" name="select-projeto" class="caixa-select">
+                            <option value="">Escolha um projeto</option>
                             <option value="projeto1">Sistema PI-II</option>
                             <option value="projeto2">App Mobile</option>
                             <option value="projeto3">API REST</option>
                         </select>
+                        <p class="mostrarErro d-none">Campo obrigatório, selecione um projeto associado.</p>
                     </div>
 
                     <div>
-                        <p class="usuario">Responsável (opcional)</p>
-                        <select name="select-responsavel" class="caixa-select">
+                        <label for="select-responsavel" class="usuario">Responsável (opcional)</label>
+                        <select id="select-responsavel" name="select-responsavel" class="caixa-select">
                             <option value="">Sem responsável</option>
                             <option value="pessoa1">João Silva</option>
                             <option value="pessoa2">Maria Santos</option>
@@ -104,16 +110,15 @@
 
             <section>
                 <!--Section Prazo e Status-->
-                <p class="usuario">Prazo de Finalização (opcional)</p>
-                <input class="linha-completa" name="prazo-finalizacao" type="date">
+                <label for="prazo-finalizacao" class="usuario">Prazo de Finalização (opcional)</label>
+                <input id="prazo-finalizacao" class="linha-completa" name="prazo-finalizacao" type="date">
                 <p class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
 
-                <p class="usuario">Status</p>
-                <select name="status" class="caixa-select" disabled>
+                <label for="status" class="usuario">Status</label>
+                <select id="status" name="status" class="caixa-select" disabled>
                     <option value="aberta" selected>Aberta</option>
                 </select>
-                <p class="frase-pequena">Status é alterado pela tela de Editar Demandas, respeitando o fluxo permitido.</p>
-            </section>
+                
 
             <div class="btn-container">
                 <button class="btn-cancelar" type="button">Cancelar</button>
@@ -130,4 +135,5 @@
 - Adicionar a validação para feriados nacionais no campo de prazo de finalização (usando APIs)
 - Após aprender javascript adicionar as cores nos SELECTS
 - Adicionar verificação de campo preenchido (required)
+- Arrumar as caixas de erros nos selects (provavelmente criar outra div)
 -->
