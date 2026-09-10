@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="detalhes.css">
 </head>
 <body>
-    <!--Cabeçalho Padrão-->
+    <!--cabeçalho padrão-->
     <header class="cabecalho">
         <a href="dashboard.html" class="marca">
             <span class="marca-simbolo"></span>
@@ -24,28 +24,28 @@
 
         <span class="usuario">Ana Souza</span>
     </header>
-    
-    <!--Div container que centraliza os cards-->
+
+    <!--container centraliza tudo na tela-->
     <div class="container">
-        <!--Div cards que alinha os dois cards em linha-->
-        <div class="posicionamento-cards">
-            <div class="estilizacao-cards">
+        <!--linha com gutter pra dar espaçamento horizontal e vertical entre os cards-->
+        <div class="row g-3 g-md-4">
+            <!--coluna do card 1, só organiza o grid-->
+            <div class="col-12 col-md-8">
+              <!--card 1: fundo branco com sombra-->
+              <div class="estilizacao-cards p-2 p-sm-3 p-md-4">
                 <div class="linha-rotulo-botao">
                     <p class="rotulo-demanda" id="numero-demanda">Demanda #12</p>
                     <button class="btn-voltar" title="Voltar" type="button">←</button>
                 </div>
-                <div class="titulo-com-status">
                     <h1 id="titulo-demanda">Corrigir login expirando antes da hora</h1>
-                    <span class="status-demanda-andamento" id="status-demanda">Em andamento</span>
-                </div>
                 <hr>
-                
+
                 <section>
                     <h2 class="rotulo-secao">Descrição</h2>
                     <p id="descricao-demanda">Usuários estão sendo deslogados poucos minutos após o login, mesmo com sessão válida.</p>
                 </section>
                 <hr>
-    
+
                 <section>
                     <h2 class="rotulo-secao">Histórico de alterações</h2>
                     <ul class="lista-alteracoes">
@@ -54,32 +54,26 @@
                     </ul>
                 </section>
                 <hr>
-    
+
                 <section>
                     <h2 class="rotulo-secao">Comentários</h2>
-                    <!--Utilização da tag article para representar uma porção de conteúdo independente, boa prática na utilização de  campos comentários-->
+                    <!--article pra cada comentário virar um bloco próprio-->
                     <article id="secao-comentarios">
                         <p class="metadado-comentario">Ana Souza - 13/08 14:20</p>
                         <p>Reproduzido em produção. Investigando o tempo de expiração do token.</p>
                     </article>
                 </section>
-    
+
                 <textarea id="adicionar-comentario" class="campo-comentario" placeholder="Adicionar um comentário"></textarea>
                 <div class="btn-comentar">
                     <button class="btn btn-primario" type="button">Comentar</button>
                 </div>
+              </div>
             </div>
-            <div class="estilizacao-cards">
-                <section>
-                    <h2 class="rotulo-secao">Tipo</h2>
-                    <p id="tipo-demanda">Defeito</p>
-                </section>
-    
-                <section>
-                    <h2 class="rotulo-secao">Prioridade</h2>
-                    <p id="prioridade-demanda">Crítica</p>
-                </section>
-    
+            <!--coluna do card 2, só organiza o grid-->
+            <div class="col-12 col-md-4">
+              <!--card 2: fundo branco com sombra-->
+              <div class="estilizacao-cards p-2 p-sm-3 p-md-4">
                 <section>
                     <h2 class="rotulo-secao">Projeto</h2>
                     <p id="projeto-demanda">Sistema PI-II</p>
@@ -88,6 +82,21 @@
                 <section>
                     <h2 class="rotulo-secao">Responsável</h2>
                     <p id="responsavel-demanda">Ana Souza</p>
+                </section>
+
+                <section>
+                    <h2 class="rotulo-secao">Tipo</h2>
+                    <p id="tipo-demanda">Defeito</p>
+                </section>
+
+                <section>
+                    <h2 class="rotulo-secao">Status</h2>
+                    <span class="status-demanda-andamento" id="status-demanda">Em andamento</span>
+                </section>
+                
+                <section>
+                    <h2 class="rotulo-secao">Prioridade</h2>
+                    <p id="prioridade-demanda">Crítica</p>
                 </section>
 
                 <section>
@@ -105,13 +114,15 @@
                     <p id="prazo-finalizacao">14/09/2026</p>
                 </section>
                 <hr>
-    
+
                 <section class="secao-botoes">
+                    <!-- TODO: Implementar pop-up de confirmação para concluir demanda -->
                     <button class="btn btn-secundario btn-concluir" type="button">Concluir Demanda</button>
                     <button class="btn btn-secundario" type="button">Editar demanda</button>
                     <!-- TODO: Implementar pop-up de confirmação para cancelar demanda -->
                     <button class="btn btn-secundario btn-perigo" type="button">Cancelar demanda</button>
                 </section>
+              </div>
             </div>
         </div>
     </div>

@@ -1,27 +1,22 @@
-/* Autor: Leonardo Varela Vacari* /
+/* Autor: Leonardo Varela Vacari */
 
-/* Deixar os cards em linha e no topo para serem independentes na altura */
-.posicionamento-cards {
-   display: flex;
-   align-items: flex-start; 
-}
-
-/* Estilo base para cards - sombra e espaçamento interno */
+/* card branco com sombra, padding vem das classes do bootstrap no html. overflow-wrap quebra palavra grande demais pra caber na largura do card */
 .estilizacao-cards {
+    overflow-wrap: break-word;
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-    padding: 15px;
+    height: fit-content;
 }
 
-/* Alinhamento da tag da demanda com o botão voltar */
+/* número da demanda e botão voltar lado a lado, um em cada ponta e alinhados na mesma altura */
 .linha-rotulo-botao {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-/* Customização do botão de voltar */
+/* botão voltar sem fundo, só a seta. Flex + line-height:1 centraliza a seta na própria caixa, porque a fonte desenha ela meio deslocada pra baixo */
 .btn-voltar {
     background-color: transparent;
     border: none;
@@ -30,20 +25,10 @@
     color: #5b6572;
 }
 
-/* Padronização dos rótulos das demandas*/
+/* texto cinza e pequeno pro rótulo. margin:0 tira o espaço embaixo que o bootstrap coloca em todo p (isso desalinhava a seta ao lado) */
 .rotulo-demanda {
     font-size: small;
     color: #5b6572;
-}
-
-/* Alinhamento do título com a barra de status*/
-.titulo-com-status {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.titulo-com-status h1 {
     margin: 0;
 }
 
@@ -51,10 +36,10 @@
     font-size: medium;
 }
 
-/* Status em andamento - cores de aviso. TODO: Criar classes para os demais status (concluída, aberta, cancelada) */
+/* fundo laranja pro status "em andamento". TODO: criar classes para os outros status (concluída, aberta, cancelada) */
 .status-demanda-andamento {
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: 4px;
+    padding-right: 4px;
     background-color: #fdf1e1;
     border-radius: 8px;
     color: #9a6412;
@@ -69,7 +54,7 @@ section h2 {
     margin-bottom: 10px;
     font-weight: normal;
 }
-/* Mesmo estilo de rotulo-demanda, nome diferente para melhor semântica */
+/* mesmo estilo do rótulo-demanda, só com outro nome pra fazer sentido em cada seção */
 .rotulo-secao {
     font-size: small;
     color: #5b6572;
@@ -100,10 +85,10 @@ section h2 {
     margin-bottom: 5px;
 }
 
-/* Altura mínima do campo de comentário, usuário consegue aumentar, mas não diminuir */
+/* altura mínima da caixa de comentário, dá pra aumentar mas não diminuir */
 .campo-comentario {
     width: 100%;
-    min-height: 100px; 
+    min-height: 100px;
     padding: 10px;
     border: 1px solid #b8c3d1;
     border-radius: 8px;
@@ -130,11 +115,11 @@ section h2 {
     gap: 10px;
 }
 
-.secao-botoes button { 
+.secao-botoes button {
     width: 100%;
 }
 
-/* Prioridade crítica em vermelho. TODO: Criar classes para prioridades (alta, média, baixa) */
+/* texto vermelho pra prioridade crítica. TODO: criar classes para as outras prioridades (alta, média, baixa) */
 #prioridade-demanda {
     color: #A3312B;
 }
