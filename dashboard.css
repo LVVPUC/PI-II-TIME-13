@@ -1,0 +1,347 @@
+/*
+dashboard.css - regras exclusivas da tela Dashboard
+Autor: Guilherme Luis da Silveira
+
+So entra aqui o que NAO se repete nas outras quatro telas.
+Cor, fonte, cabecalho, botao e a caixa .card generica estao no style.css.
+
+Ordem de carregamento no <head>:
+  bootstrap.min.css  ->  style.css  ->  dashboard.css
+*/
+
+
+/* 
+   Container proprio desta tela
+
+   O style.css define .container com 992px. Esta tela precisa de
+   mais largura por causa das tabelas de 6 colunas, entao uso um
+   nome proprio em vez de alterar o arquivo do grupo.
+*/
+
+.container-dashboard {
+    width: 1200px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+}
+
+
+/* 
+   Titulos
+
+   Fixando o tamanho e estilo das fontes aqui, pq o bootstrap altera na tela, e o negrito nao aparece
+ */
+
+h1 {
+    font-size: 26px;
+    font-weight: bold;
+    margin: 0 0 24px;
+}
+
+.bloco h2 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 14px;
+}
+
+/* respiro entre os blocos da tela */
+.bloco {
+    margin-bottom: 40px;
+}
+
+
+/* 
+   Cabecalho
+
+   O .menu e o .menu a vem do style.css (arquivo do grupo).
+   Aqui so acrescento o comportamento de hover, sem alterar la.
+
+*/
+
+.menu a {
+    transition: transform 0.15s;
+}
+
+.menu a:hover {
+    transform: translateY(-4px);
+    color: #2d5f8a;
+}
+
+
+/*
+   Cards de numero (Visao geral e Por Status)
+*/
+
+/*
+height: 100% faz o card ocupar toda a altura da coluna do Bootstrap.
+Sem isso, o card com a linha extra de nota fica mais alto que os
+outros dois, porque cada card so cresce ate o proprio conteudo.
+O flex column + justify-content centraliza o conteudo na sobra.
+*/
+.card-numero {
+    margin: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    border-width: 2px;
+    box-shadow: 0 2px 6px rgba(30, 37, 48, 0.06);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+/* o card sobe alguns pixels e a sombra cresce, dando sensacao de relevo */
+.card-numero:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(30, 37, 48, 0.12);
+}
+
+.card-numero dt {
+    margin: 0;
+}
+
+.card-numero dd {
+    margin: 0;
+}
+
+/*
+O Bootstrap poe negrito no <dt>, o que deixaria o rotulo dos cards
+de cima diferente do rotulo dos cards de status (que usam <span>).
+Forco o mesmo peso normal nos dois para ficarem iguais.
+*/
+.card-numero .rotulo {
+    font-weight: normal;
+    margin-bottom: 0;
+}
+
+.numero-grande {
+    display: block;
+    font-size: 30px;
+    font-weight: bold;
+    color: #1e2530;
+    margin-top: 8px;
+}
+
+/*
+Cores de alerta dos dois cards do topo. 
+*/
+.numero-critico {
+    color: #c0504d;
+}
+
+.numero-alerta {
+    color: #b8862f;
+}
+
+/* explicacao da regra de calculo, abaixo do numero */
+.nota-card {
+    font-size: 12px;
+    color: #8b949e;
+    margin-top: 6px;
+}
+
+/*
+Cards de status que sao links: tiram o sublinhado e a cor de link.
+*/
+
+.card-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.card-link:hover {
+    border-color: #2d5f8a;
+}
+
+
+/* 
+   Listas "Por Prioridade" e "Por Tipo"
+*/
+
+.lista-distribuicao {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/*
+margin negativa compensa a padding lateral: assim o realce do hover
+tem folga nas laterais sem desalinhar o texto em relacao ao titulo.
+*/
+.lista-distribuicao li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 10px;
+    margin: 0 -10px;
+    border-radius: 6px;
+    transition: background-color 0.15s;
+}
+
+.lista-distribuicao li:hover {
+    background-color: #e9edf1;
+}
+
+.lista-distribuicao-rotulo {
+    width: 110px;
+    flex-shrink: 0;
+    color: #5b6572;
+    text-decoration: none;
+}
+
+.lista-distribuicao-rotulo:hover {
+    color: #2d5f8a;
+    text-decoration: underline;
+}
+
+.lista-distribuicao-valor {
+    width: 30px;
+    flex-shrink: 0;
+    text-align: right;
+}
+
+/*
+Trilho cinza atras da barra colorida.
+max-width evita que o trilho estique demais em telas largas e
+vire uma fileira de linhas cinzas pesadas na leitura.
+*/
+.barra {
+    flex-grow: 1;
+    max-width: 260px;
+    height: 8px;
+    background-color: #eef0f2;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* a largura de cada barra vem inline no HTML (style="width: X%") */
+.barra-preenchida {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.barra-critica {
+    background-color: #c0504d;
+}
+
+.barra-alta {
+    background-color: #d9a441;
+}
+
+.barra-media {
+    background-color: #2d5f8a;
+}
+
+.barra-baixa {
+    background-color: #aab2bb;
+}
+
+
+/* 
+   Tabelas de detalhe
+*/
+
+.tabela-demandas {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    border: 1px solid #dce1e6;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tabela-demandas th,
+.tabela-demandas td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid #dce1e6;
+    white-space: nowrap;
+}
+
+
+.coluna-titulo {
+    width: 35%;
+}
+
+.tabela-demandas th {
+    color: #5b6572;
+    font-weight: bold;
+    background-color: #fafbfc;
+}
+
+/* ultima linha sem borda inferior, para nao duplicar com a borda da tabela */
+.tabela-demandas tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* realce da linha inteira ao passar o mouse, ajuda a ler de ponta a ponta */
+.tabela-demandas tbody tr {
+    transition: background-color 0.15s;
+}
+
+.tabela-demandas tbody tr:hover {
+    background-color: #f4f6f8;
+}
+
+.tabela-demandas a {
+    color: #2d5f8a;
+    text-decoration: none;
+}
+
+.tabela-demandas a:hover {
+    text-decoration: underline;
+}
+
+/* campo sem valor preenchido, como responsavel ainda nao atribuido */
+.sem-valor {
+    color: #8b949e;
+    font-style: italic;
+}
+
+
+/* 
+   Etiquetas de prioridade e status
+ */
+
+.etiqueta {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.etiqueta-critica {
+    background-color: #fbeaea;
+    color: #c0504d;
+}
+
+.etiqueta-alta {
+    background-color: #fdf3e0;
+    color: #9a6b1a;
+}
+
+.etiqueta-media {
+    background-color: #e8eff5;
+    color: #2d5f8a;
+}
+
+.etiqueta-baixa {
+    background-color: #eef0f2;
+    color: #5b6572;
+}
+
+.etiqueta-aberta {
+    background-color: #eef0f2;
+    color: #5b6572;
+}
+
+.etiqueta-andamento {
+    background-color: #fdf3e0;
+    color: #9a6b1a;
+}
+
+.etiqueta-revisao {
+    background-color: #e8eff5;
+    color: #2d5f8a;
+}
