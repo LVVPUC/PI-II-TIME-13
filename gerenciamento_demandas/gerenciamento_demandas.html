@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demandas</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="gerenciamento_demandas.css">
+</head>
+<body class="pagina-demandas">
+    <header class="cabecalho">
+        <div class="marca">
+            <div class="marca-simbolo"></div>
+            <span>Gerenciamento de demandas</span>
+        </div>
+        <nav class="menu">
+            <a href="#">Dashboard</a>
+            <a href="#" class="ativo">Demandas</a>
+        </nav>
+        <div class="usuario">Ana Souza</div>
+    </header>
+
+    <main class="container">
+        <div class="demandas-topo">
+            <h1 class="demandas-titulo">Demandas</h1>
+            <a href="#" class="btn btn-primario">Nova demanda</a>
+        </div>
+
+        <div class="demandas-filtros">
+            <input class="entrada demandas-busca" type="text" placeholder="Buscar por título ou descrição">
+
+            <select class="entrada">
+                <option>Status</option>
+                <option>Aberta</option>
+                <option>Em andamento</option>
+                <option>Em revisão</option>
+                <option>Concluída</option>
+            </select>
+
+            <select class="entrada">
+                <option>Prioridade</option>
+                <option>Baixa</option>
+                <option>Alta</option>
+                <option>Crítica</option>
+            </select>
+
+            <select class="entrada">
+                <option>Tipo</option>
+                <option>Defeito</option>
+                <option>Tarefa</option>
+                <option>Documentação</option>
+            </select>
+
+            <select class="entrada">
+                <option>Projeto</option>
+                <option>Sistema PI-II</option>
+            </select>
+
+            <select class="entrada">
+                <option>Responsável</option>
+                <option>Ana Souza</option>
+                <option>Bruno Lima</option>
+            </select>
+        </div>
+
+        <div class="demandas-ordenar">
+            <select class="entrada">
+                <option>Ordenar por</option>
+                <option>Título</option>
+                <option>Prazo</option>
+                <option>Criada em</option>
+            </select>
+        </div>
+
+        <div class="card demandas-tabela-card">
+            <table class="demandas-tabela">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Tipo</th>
+                        <th>Prioridade</th>
+                        <th>Status</th>
+                        <th>Projeto</th>
+                        <th>Responsável</th>
+                        <th>Criada em</th>
+                        <th>Prazo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><a href="#" class="demandas-link">Corrigir login expirando</a></td>
+                        <td>Defeito</td>
+                        <td><span class="badge badge-critica">Crítica</span></td>
+                        <td><span class="badge badge-andamento">Em andamento</span></td>
+                        <td>Sistema PI-II</td>
+                        <td>Ana Souza</td>
+                        <td>12/08/2026</td>
+                        <td>02/09/2026</td>
+                    </tr>
+                    <tr>
+                        <td><a href="#" class="demandas-link">Tela de dashboard</a></td>
+                        <td>Tarefa</td>
+                        <td><span class="badge badge-neutro">Alta</span></td>
+                        <td><span class="badge badge-revisao">Em revisão</span></td>
+                        <td>Sistema PI-II</td>
+                        <td>Bruno Lima</td>
+                        <td>10/08/2026</td>
+                        <td>28/08/2026</td>
+                    </tr>
+                    <tr>
+                        <td><a href="#" class="demandas-link">Atualizar README</a></td>
+                        <td>Documentação</td>
+                        <td><span class="badge badge-neutro">Baixa</span></td>
+                        <td><span class="badge badge-neutro">Aberta</span></td>
+                        <td>Sistema PI-II</td>
+                        <td>—</td>
+                        <td>15/08/2026</td>
+                        <td>—</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

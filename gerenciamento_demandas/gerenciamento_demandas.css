@@ -1,0 +1,136 @@
+.pagina-demandas .container {
+    width: 1160px;
+    max-width: 100%;
+}
+
+/* Deixa quebrar em vez de espremer ou vazar da tela. */
+.pagina-demandas .cabecalho {
+    flex-wrap: wrap;
+    row-gap: 10px;
+}
+
+/* topo da pagina */
+.demandas-topo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.demandas-titulo {
+    font-size: 24px;
+    margin: 0;
+}
+
+/* linha com o campo de busca  */
+.demandas-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.demandas-filtros .entrada {
+    width: auto;
+    flex: 1 1 140px;
+}
+
+.demandas-busca {
+    flex: 2 1 220px;
+}
+
+/* linha do "Ordenar por" */
+.demandas-ordenar {
+    margin-bottom: 20px;
+}
+
+.demandas-ordenar .entrada {
+    width: auto;
+}
+
+.demandas-tabela-card {
+    padding: 0;
+    overflow-x: auto;
+}
+
+.demandas-tabela {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.demandas-tabela th,
+.demandas-tabela td {
+    text-align: left;
+    padding: 14px 16px;
+    white-space: nowrap;
+}
+
+.demandas-tabela th {
+    color: #5b6572;
+    font-size: 14px;
+    border-bottom: 1px solid #dce1e6;
+}
+
+.demandas-tabela tbody tr:not(:last-child) td {
+    border-bottom: 1px solid #dce1e6;
+}
+
+.demandas-link {
+    color: #2d5f8a;
+    text-decoration: none;
+}
+
+.demandas-link:hover {
+    text-decoration: underline;
+}
+
+/* prioridade/status */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+/* Critica: vermelho */
+.badge-critica {
+    background-color: #fbeaea;
+    color: #c0504d;
+}
+
+/* Em andamento: laranja */
+.badge-andamento {
+    background-color: #fcefdc;
+    color: #b3701c;
+}
+
+/* Em revisao: verde */
+.badge-revisao {
+    background-color: #e4f2e6;
+    color: #3a7d44;
+}
+
+/* Alta / Baixa / Aberta: cinza neutro */
+.badge-neutro {
+    background-color: #eef0f2;
+    color: #5b6572;
+}
+
+/* telas pequenas */
+@media (max-width: 640px) {
+    .demandas-titulo {
+        font-size: 20px;
+    }
+
+    .demandas-ordenar .entrada {
+        width: 100%;
+    }
+
+    .demandas-tabela th,
+    .demandas-tabela td {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+}
