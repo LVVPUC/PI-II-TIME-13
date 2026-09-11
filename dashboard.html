@@ -34,17 +34,22 @@
         <div class="usuario">Ana Souza</div>
     </header>
 
-    <main class="container">
+    <!--
+    container-dashboard: largura propria desta tela (1200px).
+    Nao altero a .container do style.css (992px) porque e arquivo
+    compartilhado do grupo e geraria conflito no merge.
+    -->
+    <main class="container-dashboard">
 
-        <h1>Visão geral das demandas</h1>
+        <h1>Visão Geral</h1>
 
-        <!-- Numeros principais -->
-        <section class="mb-5">
+        <!-- Numeros principais-->
+        <section class="bloco">
             <div class="row g-3">
 
                 <div class="col-12 col-md-4">
                     <dl class="card card-numero">
-                        <dt class="rotulo">Total de demandas</dt>
+                        <dt class="rotulo">Total</dt>
                         <dd class="numero-grande">42</dd>
                     </dl>
                 </div>
@@ -66,112 +71,240 @@
             </div>
         </section>
 
-        <!-- Demandas por status -->
-        <section class="mb-5">
-            <h2>Demandas por status</h2>
+        <!-- Por status -->
+        <section class="bloco">
+            <h2>Por Status</h2>
 
             <div class="row g-3">
 
+                <!-- quando fizermos backend, o link leva a listagem ja filtrada -->
                 <div class="col-6 col-md">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Aberta</dt>
-                        <dd class="numero-grande">12</dd>
-                    </dl>
+                    <a href="demandas.html?status=aberta" class="card card-numero card-link">
+                        <span class="rotulo">Aberta</span>
+                        <span class="numero-grande">12</span>
+                    </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Em andamento</dt>
-                        <dd class="numero-grande">14</dd>
-                    </dl>
+                    <a href="demandas.html?status=em-andamento" class="card card-numero card-link">
+                        <span class="rotulo">Em andamento</span>
+                        <span class="numero-grande">14</span>
+                    </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Em revisão</dt>
-                        <dd class="numero-grande">6</dd>
-                    </dl>
+                    <a href="demandas.html?status=em-revisao" class="card card-numero card-link">
+                        <span class="rotulo">Em revisão</span>
+                        <span class="numero-grande">6</span>
+                    </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Concluída</dt>
-                        <dd class="numero-grande">8</dd>
-                    </dl>
+                    <a href="demandas.html?status=concluida" class="card card-numero card-link">
+                        <span class="rotulo">Concluída</span>
+                        <span class="numero-grande">8</span>
+                    </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Cancelada</dt>
-                        <dd class="numero-grande">2</dd>
-                    </dl>
+                    <a href="demandas.html?status=cancelada" class="card card-numero card-link">
+                        <span class="rotulo">Cancelada</span>
+                        <span class="numero-grande">2</span>
+                    </a>
                 </div>
 
             </div>
         </section>
 
-        <!-- Por prioridade e por tipo -->
-        <section class="row g-4">
+        <!-- Distribuicoes + listas de detalhe  -->
+        <div class="row g-4">
 
-            <div class="col-12 col-md-6">
-                <h2>Por prioridade</h2>
-                <ul class="lista-distribuicao">
-                    <li>
-                        <span class="lista-distribuicao-rotulo">Crítica</span>
-                        <span class="barra"><span class="barra-preenchida barra-critica"
-                                style="width: 15%;"></span></span>
-                        <span class="lista-distribuicao-valor">3</span>
-                    </li>
-                    <li>
-                        <span class="lista-distribuicao-rotulo">Alta</span>
-                        <span class="barra"><span class="barra-preenchida barra-alta" style="width: 65%;"></span></span>
-                        <span class="lista-distribuicao-valor">14</span>
-                    </li>
-                    <li>
-                        <span class="lista-distribuicao-rotulo">Média</span>
-                        <span class="barra"><span class="barra-preenchida barra-media"
-                                style="width: 80%;"></span></span>
-                        <span class="lista-distribuicao-valor">17</span>
-                    </li>
-                    <li>
-                        <span class="lista-distribuicao-rotulo">Baixa</span>
-                        <span class="barra"><span class="barra-preenchida barra-baixa"
-                                style="width: 40%;"></span></span>
-                        <span class="lista-distribuicao-valor">8</span>
-                    </li>
-                </ul>
+            <!-- coluna esquerda: prioridade e tipo -->
+            <div class="col-12 col-lg-4">
+
+                <section class="bloco">
+                    <h2>Por Prioridade</h2>
+                    <ul class="lista-distribuicao">
+                        <li>
+                            <a href="demandas.html?prioridade=critica" class="lista-distribuicao-rotulo">Crítica</a>
+                            <span class="barra"><span class="barra-preenchida barra-critica"
+                                    style="width: 18%;"></span></span>
+                            <span class="lista-distribuicao-valor">3</span>
+                        </li>
+                        <li>
+                            <a href="demandas.html?prioridade=alta" class="lista-distribuicao-rotulo">Alta</a>
+                            <span class="barra"><span class="barra-preenchida barra-alta"
+                                    style="width: 82%;"></span></span>
+                            <span class="lista-distribuicao-valor">14</span>
+                        </li>
+                        <li>
+                            <a href="demandas.html?prioridade=media" class="lista-distribuicao-rotulo">Média</a>
+                            <span class="barra"><span class="barra-preenchida barra-media"
+                                    style="width: 100%;"></span></span>
+                            <span class="lista-distribuicao-valor">17</span>
+                        </li>
+                        <li>
+                            <a href="demandas.html?prioridade=baixa" class="lista-distribuicao-rotulo">Baixa</a>
+                            <span class="barra"><span class="barra-preenchida barra-baixa"
+                                    style="width: 47%;"></span></span>
+                            <span class="lista-distribuicao-valor">8</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="bloco">
+                    <h2>Por Tipo</h2>
+                    <ul class="lista-distribuicao">
+                        <li>
+                            <a href="demandas.html?tipo=tarefa" class="lista-distribuicao-rotulo">Tarefa</a>
+                            <span class="barra"><span class="barra-preenchida barra-media"
+                                    style="width: 100%;"></span></span>
+                            <span class="lista-distribuicao-valor">20</span>
+                        </li>
+                        <li>
+                            <a href="demandas.html?tipo=defeito" class="lista-distribuicao-rotulo">Defeito</a>
+                            <span class="barra"><span class="barra-preenchida barra-critica"
+                                    style="width: 55%;"></span></span>
+                            <span class="lista-distribuicao-valor">11</span>
+                        </li>
+                        <li>
+                            <a href="demandas.html?tipo=melhoria" class="lista-distribuicao-rotulo">Melhoria</a>
+                            <span class="barra"><span class="barra-preenchida barra-alta"
+                                    style="width: 40%;"></span></span>
+                            <span class="lista-distribuicao-valor">8</span>
+                        </li>
+                        <li>
+                            <a href="demandas.html?tipo=documentacao" class="lista-distribuicao-rotulo">Documentação</a>
+                            <span class="barra"><span class="barra-preenchida barra-baixa"
+                                    style="width: 15%;"></span></span>
+                            <span class="lista-distribuicao-valor">3</span>
+                        </li>
+                    </ul>
+                </section>
+
             </div>
 
-            <div class="col-12 col-md-6">
-                <h2>Por tipo</h2>
-                <ul class="lista-distribuicao">
-                    <li>
-                        <span class="lista-distribuicao-rotulo">Tarefa</span>
-                        <span class="barra"><span class="barra-preenchida barra-media"
-                                style="width: 95%;"></span></span>
-                        <span class="lista-distribuicao-valor">20</span>
-                    </li>
-                    <li>
-                        <span class="lista-distribuicao-rotulo">Defeito</span>
-                        <span class="barra"><span class="barra-preenchida barra-critica"
-                                style="width: 55%;"></span></span>
-                        <span class="lista-distribuicao-valor">11</span>
-                    </li>
-                    <li>
-                        <span class="lista-distribuicao-rotulo">Melhoria</span>
-                        <span class="barra"><span class="barra-preenchida barra-alta" style="width: 40%;"></span></span>
-                        <span class="lista-distribuicao-valor">8</span>
-                    </li>
-                    <li>
-                        <span class="lista-distribuicao-rotulo">Documentação</span>
-                        <span class="barra"><span class="barra-preenchida barra-baixa"
-                                style="width: 15%;"></span></span>
-                        <span class="lista-distribuicao-valor">3</span>
-                    </li>
-                </ul>
+            <!-- coluna direita: listas de detalhe -->
+            <div class="col-12 col-lg-8">
+
+                <!--
+                Colunas Prioridade e Status foram retiradas: nesta lista as
+                duas sao sempre Critica e Aberta, entao nao informam nada.
+                -->
+                <section class="bloco">
+                    <h2>Críticas em aberto</h2>
+
+                    <div class="table-responsive">
+                        <table class="tabela-demandas">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Tipo</th>
+                                    <th>Projeto</th>
+                                    <th>Responsável</th>
+                                    <th>Criada em</th>
+                                    <th>Prazo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><a href="detalhes-demanda.html">Falha ao salvar comentário</a></td>
+                                    <td>Defeito</td>
+                                    <td>Sistema PI-II</td>
+                                    <td class="sem-valor">Não atribuído</td>
+                                    <td>28/08/2026</td>
+                                    <td>15/09/2026</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="detalhes-demanda.html">Erro ao gerar histórico de alterações</a></td>
+                                    <td>Defeito</td>
+                                    <td>Sistema PI-II</td>
+                                    <td>Bruno Lima</td>
+                                    <td>01/09/2026</td>
+                                    <td>17/09/2026</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="detalhes-demanda.html">Validação de feriado bloqueando cadastro</a>
+                                    </td>
+                                    <td>Defeito</td>
+                                    <td>Sistema PI-II</td>
+                                    <td>Ana Souza</td>
+                                    <td>03/09/2026</td>
+                                    <td>20/09/2026</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!--
+                Aqui nenhuma coluna e constante. Retirei "Criada em" e
+                "Projeto": o foco desta lista é o prazo.
+                -->
+                <section class="bloco">
+                    <h2>Próximas do prazo</h2>
+
+                    <div class="table-responsive">
+                        <table class="tabela-demandas">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Tipo</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>Responsável</th>
+                                    <th>Prazo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><a href="detalhes-demanda.html">Corrigir login expirando</a></td>
+                                    <td>Defeito</td>
+                                    <td><span class="etiqueta etiqueta-alta">Alta</span></td>
+                                    <td><span class="etiqueta etiqueta-andamento">Em andamento</span></td>
+                                    <td>Ana Souza</td>
+                                    <td>12/09/2026</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="detalhes-demanda.html">Falha ao salvar comentário</a></td>
+                                    <td>Defeito</td>
+                                    <td><span class="etiqueta etiqueta-critica">Crítica</span></td>
+                                    <td><span class="etiqueta etiqueta-aberta">Aberta</span></td>
+                                    <td class="sem-valor">Não atribuído</td>
+                                    <td>15/09/2026</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="detalhes-demanda.html">Documentar rotas da API</a></td>
+                                    <td>Documentação</td>
+                                    <td><span class="etiqueta etiqueta-media">Média</span></td>
+                                    <td><span class="etiqueta etiqueta-revisao">Em revisão</span></td>
+                                    <td>Carla Ferreira</td>
+                                    <td>16/09/2026</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="detalhes-demanda.html">Erro ao gerar histórico de alterações</a></td>
+                                    <td>Defeito</td>
+                                    <td><span class="etiqueta etiqueta-critica">Crítica</span></td>
+                                    <td><span class="etiqueta etiqueta-aberta">Aberta</span></td>
+                                    <td>Bruno Lima</td>
+                                    <td>17/09/2026</td>
+                                </tr>
+                                <tr>
+                                    <td><a href="detalhes-demanda.html">Exportar relatório de demandas</a></td>
+                                    <td>Melhoria</td>
+                                    <td><span class="etiqueta etiqueta-baixa">Baixa</span></td>
+                                    <td><span class="etiqueta etiqueta-andamento">Em andamento</span></td>
+                                    <td>Carla Ferreira</td>
+                                    <td>19/09/2026</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
             </div>
 
-        </section>
+        </div>
 
     </main>
 
