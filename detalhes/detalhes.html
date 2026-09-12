@@ -12,17 +12,17 @@
 <body>
     <!--cabeçalho padrão-->
     <header class="cabecalho">
-        <a href="dashboard.html" class="marca">
+        <div class="marca">
             <span class="marca-simbolo"></span>
             Gerenciamento de demandas
-        </a>
+        </div>
 
         <nav class="menu">
             <a href="dashboard.html">Dashboard</a>
             <a href="demandas.html" class="ativo">Demandas</a>
         </nav>
 
-        <span class="usuario">Ana Souza</span>
+        <div class="usuario">Ana Souza</div>
     </header>
 
     <!--container centraliza tudo na tela-->
@@ -30,12 +30,12 @@
         <!--linha com gutter pra dar espaçamento horizontal e vertical entre os cards-->
         <div class="row g-3 g-md-4">
             <!--coluna do card 1, só organiza o grid-->
-            <div class="col-12 col-md-8">
+            <div class="col-8 col-md-9">
                 <!--card 1: fundo branco com sombra-->
-                <div class="detalhes-card shadow p-2 p-sm-3 p-md-4">
+                <div class="detalhes-card shadow p-2 p-sm-3 p-md-4 h-100">
                     <div class="detalhes-topo-demanda">
                         <p class="detalhes-numero-demanda" id="numero-demanda">Demanda #12</p>
-                        <button class="btn-voltar" title="Voltar" aria-label="Voltar" type="button">←</button>
+                        <button class="btn-voltar" title="Voltar" aria-label="Voltar" type="button">🠔</button>
                     </div>
                     <!--título da demanda-->
                     <h1 id="titulo-demanda">Corrigir login expirando antes da hora</h1>
@@ -73,9 +73,9 @@
                 </div>
             </div>
             <!--coluna do card 2, só organiza o grid-->
-            <div class="col-12 col-md-4">
+            <div class="col-4 col-md-3">
                 <!--card 2: fundo branco com sombra-->
-                <div class="detalhes-card shadow p-2 p-sm-3 p-md-4">
+                <div class="detalhes-card shadow p-2 p-sm-3 p-md-4 h-100 text-center">
                     <section>
                         <h2 class="detalhes-titulo-secao">Projeto</h2>
                         <p id="projeto-demanda">Sistema PI-II</p>

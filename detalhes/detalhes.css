@@ -8,7 +8,6 @@ palavra grande demais pra caber na largura do card.
     background-color: white;
     border-radius: 8px;
     overflow-wrap: break-word;
-    height: fit-content;
 }
 
 /* número da demanda e botão voltar lado a lado, um em cada ponta e alinhados na mesma altura */
@@ -24,7 +23,7 @@ palavra grande demais pra caber na largura do card.
     border: none;
     cursor: pointer;
     font-size: 25px;
-    color: #5b6572;
+    color: #2d5f8a;
 }
 
 /* texto cinza e pequeno pro número da demanda. margin:0 tira o espaço embaixo que o bootstrap coloca em todo p (isso desalinhava a seta ao lado) */
