@@ -119,3 +119,9 @@ hr {
     height: 1px;
     background-color: #b8c3d1;
 }
+
+@media (max-width: 576px) {
+    .detalhes-acoes-demanda button {
+        font-size: 13px;
+    }
+}
