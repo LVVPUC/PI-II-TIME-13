@@ -38,19 +38,6 @@ palavra grande demais pra caber na largura do card.
     font-size: medium;
 }
 
-/* selo de status: só o formato (padding + cantos). A cor de cada status fica numa classe modificadora, ex: .detalhes-status-andamento */
-.detalhes-status {
-    padding-left: 4px;
-    padding-right: 4px;
-    border-radius: 8px;
-}
-
-/* TODO: criar as cores dos outros status (.detalhes-status-concluida, .detalhes-status-aberta, .detalhes-status-cancelada) */
-.detalhes-status-andamento {
-    background-color: #fdf1e1;
-    color: #9a6412;
-}
-
 /* espaçamento padrão entre cada seção (Descrição, Histórico, Comentários, etc.) */
 section {
     margin: 15px 0;
@@ -124,11 +111,6 @@ section h2 {
 
 .detalhes-acoes-demanda button {
     width: 100%;
-}
-
-/* TODO: criar as cores dos outros níveis (.detalhes-prioridade-alta, .detalhes-prioridade-media, .detalhes-prioridade-baixa), igual ao .detalhes-status-* */
-.detalhes-prioridade-critica {
-    color: #A3312B;
 }
 
 /* linha fina cinza separando as seções (sobrescreve a borda padrão do navegador) */
