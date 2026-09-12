@@ -60,6 +60,7 @@ usuario a direita, aparece em todas as telas menos o login.
 
 .cabecalho {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     background-color: #ffffff;
@@ -100,6 +101,48 @@ usuario a direita, aparece em todas as telas menos o login.
 
 .usuario {
     color: #5b6572;
+}
+
+/* menu do usuário no cabeçalho: <details> posiciona o dropdown em relação a ele */
+.detalhes-usuario-menu {
+    position: relative;
+}
+
+.detalhes-usuario-botao {
+    color: #5b6572;
+    cursor: pointer;
+    list-style: none;
+}
+
+.detalhes-usuario-botao::-webkit-details-marker {
+    display: none; /* Remove a setinha do <summary> no Chrome/Edge/Safari */
+}
+
+/* caixa que aparece embaixo do nome quando o <details> está aberto */
+.detalhes-usuario-dropdown {
+    position: absolute; /* Para ir para fora do background do cabeçalho */
+    right: 0; /* Para não colar na direita */
+    background-color: #ffffff;
+    border: 1px solid #dce1e6;
+    border-radius: 8px;
+    list-style: none; /* Remove a bolinha da ul */
+    margin: 0;
+    padding: 1px;
+    min-width: 100px;
+}
+
+/* estilo do texto de sair e do background ao passar o mouse em cima */
+.detalhes-usuario-dropdown a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #c0504d;
+    text-decoration: none;
+}
+
+/* cor do background ao passar o mouse em cima de sair */
+.detalhes-usuario-dropdown a:hover {
+    background-color: #fbeaea;
 }
 
 
@@ -177,4 +220,19 @@ e nos blocos da tela de detalhes.
     border: 1px solid #dce1e6;
     border-radius: 8px;
     padding: 20px;
+}
+
+/*
+Quando o cabecalho fica estreito demais pra caber numa linha
+(tela pequena ou zoom bem alto, tipo 400-500%) e quebra em duas linhas, o
+space-between do .cabecalho empurra a marca sozinha pra
+a esquerda na 1a linha e afasta demais o menu do usuario na 2a linha.
+Aqui centraliza as duas linhas e da um espacamento razoavel entre
+o menu e o usuario, sem mexer no layout das telas largas.
+*/
+@media (max-width: 576px) {
+    .cabecalho {
+        justify-content: center;
+        gap: 10px 20px;
+    }
 }

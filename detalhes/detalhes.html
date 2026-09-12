@@ -11,22 +11,34 @@
 </head>
 <body>
     <!--cabeçalho padrão-->
-    <header class="cabecalho">
-        <div class="marca">
-            <span class="marca-simbolo"></span>
-            Gerenciamento de demandas
+    <header>
+        <div class="row">
+            <div class="col-12">
+                <div class="cabecalho">
+                    <div class="marca">
+                        <span class="marca-simbolo"></span>
+                        Gerenciamento de demandas
+                    </div>
+
+                    <nav class="menu">
+                        <a href="dashboard.html">Dashboard</a>
+                        <a href="demandas.html" class="ativo">Demandas</a>
+                    </nav>
+
+                    <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
+                    <details class="detalhes-usuario-menu">
+                        <summary class="detalhes-usuario-botao">Ana Souza</summary>
+                        <ul class="detalhes-usuario-dropdown shadow">
+                            <li><a href="../login/login.html">Sair</a></li>
+                        </ul>
+                    </details>
+                </div>
+            </div>
         </div>
-
-        <nav class="menu">
-            <a href="dashboard.html">Dashboard</a>
-            <a href="demandas.html" class="ativo">Demandas</a>
-        </nav>
-
-        <div class="usuario">Ana Souza</div>
     </header>
 
     <!--container centraliza tudo na tela-->
-    <div class="container">
+    <main class="container">
         <!--linha com gutter pra dar espaçamento horizontal e vertical entre os cards-->
         <div class="row g-3 g-md-4">
             <!--coluna do card 1, só organiza o grid-->
@@ -121,14 +133,14 @@
                     <!--ações que mudam o estado da demanda-->
                     <section class="detalhes-acoes-demanda">
                         <!-- TODO: Implementar pop-up de confirmação para concluir demanda -->
-                        <button class="btn btn-secundario btn-concluir" type="button">Concluir Demanda</button>
-                        <button class="btn btn-secundario" type="button">Editar demanda</button>
+                        <button class="btn btn-secundario btn-concluir" type="button">Concluir</button>
+                        <button class="btn btn-secundario" type="button">Editar</button>
                         <!-- TODO: Implementar pop-up de confirmação para cancelar demanda -->
-                        <button class="btn btn-secundario btn-perigo" type="button">Cancelar demanda</button>
+                        <button class="btn btn-secundario btn-perigo" type="button">Cancelar</button>
                     </section>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 </body>
 </html>
