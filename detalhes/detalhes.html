@@ -22,7 +22,7 @@
 
                     <nav class="menu">
                         <a href="dashboard.html">Dashboard</a>
-                        <a href="demandas.html" class="ativo">Demandas</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html" class="ativo">Demandas</a>
                     </nav>
 
                     <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
@@ -47,7 +47,7 @@
                 <div class="detalhes-card shadow p-2 p-sm-3 p-md-4 h-100">
                     <div class="detalhes-topo-demanda">
                         <p class="detalhes-numero-demanda" id="numero-demanda">Demanda #12</p>
-                        <button class="btn-voltar" title="Voltar" aria-label="Voltar" type="button">🠔</button>
+                        <a class="btn-voltar" href="../gerenciamento_demandas/gerenciamento_demandas.html" title="Voltar" aria-label="Voltar">🠔</a>
                     </div>
                     <!--título da demanda-->
                     <h1 id="titulo-demanda">Corrigir login expirando antes da hora</h1>
@@ -133,7 +133,7 @@
                     <section class="detalhes-acoes-demanda">
                         <!-- TODO: Implementar pop-up de confirmação para concluir demanda -->
                         <button class="btn btn-secundario btn-concluir" type="button">Concluir</button>
-                        <button class="btn btn-secundario" type="button">Editar</button>
+                        <a class="btn btn-secundario" href="../cadastro/editar.html">Editar</a>
                         <!-- TODO: Implementar pop-up de confirmação para cancelar demanda -->
                         <button class="btn btn-secundario btn-perigo" type="button">Cancelar</button>
                     </section>

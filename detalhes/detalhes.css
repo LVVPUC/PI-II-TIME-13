@@ -17,15 +17,6 @@ palavra grande demais pra caber na largura do card.
     align-items: center;
 }
 
-/* botão voltar sem fundo, só a seta.*/
-.btn-voltar {
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: 25px;
-    color: #2d5f8a;
-}
-
 /* texto cinza e pequeno pro número da demanda. margin:0 tira o espaço embaixo que o bootstrap coloca em todo p (isso desalinhava a seta ao lado) */
 .detalhes-numero-demanda {
     font-size: small;
