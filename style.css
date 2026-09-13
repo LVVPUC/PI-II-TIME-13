@@ -99,6 +99,15 @@ usuario a direita, aparece em todas as telas menos o login.
     font-weight: bold;
 }
 
+.menu a {
+    transition: transform 0.15s;
+}
+
+.menu a:hover {
+    transform: translateY(-4px);
+    color: #2d5f8a;
+}
+
 .usuario {
     color: #5b6572;
 }
