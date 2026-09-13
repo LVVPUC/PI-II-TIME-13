@@ -9,6 +9,45 @@
     row-gap: 10px;
 }
 
+.detalhes-usuario-menu {
+    position: relative;
+}
+
+.detalhes-usuario-botao {
+    list-style: none;
+    cursor: pointer;
+    color: #5b6572;
+}
+
+.detalhes-usuario-botao::-webkit-details-marker {
+    display: none;
+}
+
+.detalhes-usuario-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(30, 37, 48, 0.12);
+    list-style: none;
+    padding: 8px 0;
+    margin: 0;
+    min-width: 140px;
+    z-index: 10;
+}
+
+.detalhes-usuario-dropdown li a {
+    display: block;
+    padding: 8px 16px;
+    color: #1e2530;
+    text-decoration: none;
+}
+
+.detalhes-usuario-dropdown li a:hover {
+    background-color: #f4f6f8;
+}
+
 /* topo da pagina */
 .demandas-topo {
     display: flex;
@@ -84,6 +123,14 @@
 
 .demandas-link:hover {
     text-decoration: underline;
+}
+
+/* quando nao tem responsavel atribuido, mostra "Nao atribuido" com
+uma cor mais apagada, pra deixar claro que e um campo vazio e nao
+um dado normal da linha */
+.demandas-vazio {
+    color: #8a93a0;
+    font-style: italic;
 }
 
 /* prioridade/status */
