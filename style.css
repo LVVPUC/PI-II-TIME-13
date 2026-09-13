@@ -186,6 +186,7 @@ use sempre duas classes: class="btn btn-primario"
 /* :hover é para quando o mouse passar por cima do botão */
 .btn-primario:hover {
     background-color: #244d71;
+    color: #ffffff;
 }
 
 /* acao secundaria: Cancelar, Editar */
@@ -204,13 +205,14 @@ use sempre duas classes: class="btn btn-primario"
 /* acao destrutiva: Cancelar demanda */
 .btn-perigo {
     background-color: #fbeaea;
+    border-color: #f8d9d3;
     color: #c0504d;
 }
 
 .btn-perigo:hover {
     background-color: #fbeaea;
-    color: #c0504d;
     border-color: #c0504d;
+    color: #c0504d;
 }
 
 .btn-voltar {

@@ -90,13 +90,14 @@ section h2 {
 /* verde pro botão de concluir, diferenciando das outras ações secundárias */
 .btn-concluir {
     background-color: #e9f5ec;
+    border-color: #b8f5cc;
     color: #1f7a3d;
 }
 
 .btn-concluir:hover {
     background-color: #e9f5ec;
+    border-color: #1f7a3d;
     color: #1f7a3d;
-    border-color: #1f7a3d;;
 }
 
 /* botões de ação da demanda empilhados, um embaixo do outro */
