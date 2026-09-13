@@ -93,6 +93,12 @@ section h2 {
     color: #1f7a3d;
 }
 
+.btn-concluir:hover {
+    background-color: #e9f5ec;
+    color: #1f7a3d;
+    border-color: #1f7a3d;;
+}
+
 /* botões de ação da demanda empilhados, um embaixo do outro */
 .detalhes-acoes-demanda {
     display: flex;
