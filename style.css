@@ -172,6 +172,11 @@ use sempre duas classes: class="btn btn-primario"
     cursor: pointer;
 }
 
+.btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(30, 37, 48, 0.12);
+}
+
 /* acao principal: entrar, salvar demanda, nova demanda, comentar */
 .btn-primario {
     background-color: #2d5f8a;
@@ -190,10 +195,22 @@ use sempre duas classes: class="btn btn-primario"
     color: #1e2530;
 }
 
+.btn-secundario:hover {
+    background-color: #ffffff;
+    border-color: #1e2530;
+    color: #1e2530;
+}
+
 /* acao destrutiva: Cancelar demanda */
 .btn-perigo {
     background-color: #fbeaea;
     color: #c0504d;
+}
+
+.btn-perigo:hover {
+    background-color: #fbeaea;
+    color: #c0504d;
+    border-color: #c0504d;
 }
 
 .btn-voltar {
