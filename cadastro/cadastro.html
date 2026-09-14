@@ -14,20 +14,32 @@
 <body>
 
     <section>
-        <!--Section Cabecalho-->
-        <header class="cabecalho">
-            <a href="dashboard.html" class="marca">
-                <span class="marca-simbolo"></span>
-                Gerenciamento de demandas
-            </a>
+    <!--Section Cabeçalho Padrão-->
+    <header>
+        <div class="row">
+            <div class="col-12">
+                <div class="cabecalho">
+                    <div class="marca">
+                        <span class="marca-simbolo"></span>
+                        Gerenciamento de demandas
+                    </div>
 
-            <nav class="menu">
-                <a href="dashboard.html">Dashboard</a>
-                <a href="demandas.html">Demandas</a>
-            </nav>
+                    <nav class="menu">
+                        <a href="../dashboard/dashboard.html">Dashboard</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html" class="ativo">Demandas</a>
+                    </nav>
 
-            <span class="usuario">Ana Souza</span>
-        </header>
+                    <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
+                    <details class="detalhes-usuario-menu">
+                        <summary class="detalhes-usuario-botao">Ana Souza</summary>
+                        <ul class="detalhes-usuario-dropdown shadow">
+                            <li><a href="../login/login.html">Sair</a></li>
+                        </ul>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </header>
     </section>
 
     <div class="container">
