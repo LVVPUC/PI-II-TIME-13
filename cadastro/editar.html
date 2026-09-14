@@ -6,50 +6,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editor de Demandas</title>
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="cadastro_editar.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 </head>
 
 <body>
 
     <section>
-        <!--Section Cabecalho-->
-        <header class="cabecalho">
-            <a href="dashboard.html" class="marca">
-                <span class="marca-simbolo"></span>
-                Gerenciamento de demandas
-            </a>
+    <!--Section Cabeçalho Padrão-->
+    <header>
+        <div class="row">
+            <div class="col-12">
+                <div class="cabecalho">
+                    <div class="marca">
+                        <span class="marca-simbolo"></span>
+                        Gerenciamento de demandas
+                    </div>
 
-            <nav class="menu">
-                <a href="dashboard.html">Dashboard</a>
-                <a href="demandas.html">Demandas</a>
-            </nav>
+                    <nav class="menu">
+                        <a href="../dashboard/dashboard.html">Dashboard</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html" class="ativo">Demandas</a>
+                    </nav>
 
-            <span class="usuario">Ana Souza</span>
-        </header>
-    </section>
+                    <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
+                    <details class="detalhes-usuario-menu">
+                        <summary class="detalhes-usuario-botao">Ana Souza</summary>
+                        <ul class="detalhes-usuario-dropdown shadow">
+                            <li><a href="../login/login.html">Sair</a></li>
+                        </ul>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </header>
 
     <div class="container">
         <div class="card-principal shadow">
             <div class="organizar-botao">
                 <p class="usuario">Demanda #12</p>
-                <button class="btn-voltar" title="Voltar" type="button">←</button>
+                <a class="btn-voltar" href="../gerenciamento_demandas/gerenciamento_demandas.html" title="Voltar" aria-label="Voltar">🠔</a>
             </div>
 
             <h2 id="titulo-demanda">Editar Demanda</h2>
 
             <section>
                 <!--Section Título e Descrição-->
-                <form>
+                <form id="form-editar">
                     <label for="titulo" class="usuario">Título</label>
                     <input id="titulo" class="linha-completa" name="titulo" type="text">
                     <label for="descricao" class="usuario">Descrição</label>
                     <input id="descricao" class="linha-completa" name="descricao" type="text">
-                </form>
-            </section>
-
-            <section>
+                </section>
+                
+                <section>
                 <!--Section Tipo e Prioridade-->
 
                 <div class="dois-mesma-linha">
@@ -103,7 +113,7 @@
                     </div>
                 </div>
             </section>
-
+            
             <section>
                 <!--Section Prazo e Status-->
                 <label for="prazo-finalizacao" class="usuario">Prazo de Finalização (opcional)</label>
@@ -118,11 +128,12 @@
                     <option value="revisao">Em revisão</option>
                     <option value="concluida">Concluída</option>
                 </select>
+            </form>
                 
-
-            <div class="btn-container">
-                <button class="btn-cancelar" type="button">Cancelar</button>
-                <button class="btn-salvar" type="button">Editar demanda</button>
+                
+                <div class="btn-container">
+                <button class="btn btn-perigo" type="reset" form="form-editar">Limpar</button>
+                <a class="btn btn-primario" href="../gerenciamento_demandas/gerenciamento_demandas.html" type="button">Editar demanda</a>
             </div>
         </div>
     </div>
