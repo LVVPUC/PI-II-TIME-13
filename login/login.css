@@ -1,15 +1,30 @@
 /* autor: Vinicius Hegues Baiocco */
 
-/* Centraliza o bloco na horizontal (margin auto) e afasta do
-topo. como o card e o unico conteudo, a largura fica aqui. */
-
 a:link{text-decoration: none;}
 a:visited{text-decoration: none;}
+
+/* centraliza o card na vertical.
+min-height: 100vh faz o body ter no minimo a altura da janela, e o
+flex em coluna com justify-content: center poe o card no meio dela,
+o padding-bottom maior que o padding-top empurra o card um pouco
+para cima, deixando mais espaco embaixo do que em cima. */
+
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    padding-top: 20px;
+    padding-bottom: 80px;
+}
+
+/* Centraliza o bloco na horizontal (margin auto). Como o card
+e o unico conteudo, a largura fica aqui. */
 
 .login {
     width: 340px;
     max-width: 100%;
-    margin: 80px auto;
+    margin: 0 auto;
 }
 
 .login .card {
