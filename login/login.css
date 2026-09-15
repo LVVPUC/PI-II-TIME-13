@@ -52,9 +52,22 @@ fica centralizado, entao margin auto nas laterais. */
     margin: 0 0 20px 0;
 }
 
-/* espaco entre um campo e o rotulo do campo seguinte */
-.login .entrada {
+/* espaco entre um campo (rotulo + entrada + erro) e o campo seguinte */
+.login-campo {
     margin-bottom: 14px;
+}
+
+/* is-invalid e invalid-feedback sao classes que ja vem no Bootstrap.
+O Bootstrap ja mostra a mensagem sozinho, aqui so mudamos a aparencia:
+- borda vermelha no campo com erro (o Bootstrap nao pinta a borda do nosso .entrada)
+- mensagem no vermelho da paleta, no lugar do vermelho do Bootstrap */
+.is-invalid {
+    border-color: #c0504d;
+}
+
+.invalid-feedback {
+    color: #c0504d;
+    font-size: 13px;
 }
 
 .login-esqueci {
