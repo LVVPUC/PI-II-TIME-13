@@ -1,9 +1,14 @@
 /* Autor: Leonardo Varela Vacari */
 
+
+.container-detalhes {
+    width: 95%;
+}
 /*
 card dos detalhes: fundo branco, cantos arredondados e overflow-wrap quebra
 palavra grande demais pra caber na largura do card. 
 */
+
 .detalhes-card {
     background-color: white;
     border-radius: 8px;
@@ -120,6 +125,6 @@ hr {
 
 @media (max-width: 576px) {
     .detalhes-acoes-demanda button {
-        font-size: 13px;
+        font-size: 11px;
     }
 }
