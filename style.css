@@ -100,11 +100,11 @@ usuario a direita, aparece em todas as telas menos o login.
 }
 
 .menu a {
-    transition: transform 0.15s;
+    transition: transform 0.2s;
 }
 
 .menu a:hover {
-    transform: translateY(-4px);
+    transform: scale(1.2);
     color: #2d5f8a;
 }
 
@@ -170,11 +170,12 @@ use sempre duas classes: class="btn btn-primario"
     font-size: 15px;
     text-decoration: none;
     cursor: pointer;
+    transition: transform 0.5s ease;
 }
 
 /* :hover é para quando o mouse passar por cima do botão o botão subir com o transform */
 .btn:hover {
-    transform: translateY(-4px);
+    transform: scale(1.12z);
     box-shadow: 0 8px 16px rgba(30, 37, 48, 0.12);
 }
 
@@ -222,6 +223,7 @@ use sempre duas classes: class="btn btn-primario"
     font-size: 25px;
     color: #2d5f8a;
     text-decoration: none;
+    transition: transform 0.3s ease;
 }
 
 /* Nesse caso o transform aumenta o tamanho da seta do botão voltar*/
