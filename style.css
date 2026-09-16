@@ -175,7 +175,7 @@ use sempre duas classes: class="btn btn-primario"
 
 /* :hover é para quando o mouse passar por cima do botão o botão subir com o transform */
 .btn:hover {
-    transform: scale(1.12z);
+    transform: scale(1.12);
     box-shadow: 0 8px 16px rgba(30, 37, 48, 0.12);
 }
 
