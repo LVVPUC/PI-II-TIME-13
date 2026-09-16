@@ -172,6 +172,7 @@ use sempre duas classes: class="btn btn-primario"
     cursor: pointer;
 }
 
+/* :hover é para quando o mouse passar por cima do botão o botão subir com o transform */
 .btn:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 16px rgba(30, 37, 48, 0.12);
@@ -183,7 +184,6 @@ use sempre duas classes: class="btn btn-primario"
     color: #ffffff;
 }
 
-/* :hover é para quando o mouse passar por cima do botão */
 .btn-primario:hover {
     background-color: #244d71;
     color: #ffffff;
@@ -222,6 +222,11 @@ use sempre duas classes: class="btn btn-primario"
     font-size: 25px;
     color: #2d5f8a;
     text-decoration: none;
+}
+
+/* Nesse caso o transform aumenta o tamanho da seta do botão voltar*/
+.btn-voltar:hover {
+     transform: scale(1.25);
 }
 
 /* 
