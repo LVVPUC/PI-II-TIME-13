@@ -33,16 +33,47 @@ formulario.addEventListener("submit",function(event){
     if (campoUsuario.validity.valueMissing) {
         mostrarErro(campoUsuario, erroUsuario, "Informe o seu usuário.");
         formularioValido = false;
-    } else if (campoUsuario.validity.typeMismatch) {
+    }
+    else if (campoUsuario.validity.typeMismatch) {
         mostrarErro(campoUsuario, erroUsuario, "Digite um e-mail válido, como usuario@equipe.com.");
         formularioValido = false;
     }
+    // pega o que a pessoa digitou na hora do clique
+    const senha = campoSenha.value;
+    const possuiMaiuscula = /[A-Z]/.test(senha);
+    const possuiMinuscula = /[a-z]/.test(senha);
+    const possuiNumero = /[0-9]/.test(senha);
+    const possuiEspecial = /[_!@]/.test(senha);
+
+    /*
+    aqui os if sao separados, entao todos sao conferidos.
+    cada regra que falha acrescenta uma linha no fim do texto com +=
+    o innerText transforma ela em linha nova na tela.
+    */
+    let faltaNaSenha = "";
+
+    if (campoSenha.validity.tooShort) {
+        // se mudar o minlength no login.html, mude o numero aqui tambem
+        faltaNaSenha += "\n• pelo menos 8 caracteres";
+    }
+    if (!possuiMaiuscula) {
+        faltaNaSenha += "\n• uma letra maiúscula";
+    }
+    if (!possuiMinuscula) {
+        faltaNaSenha += "\n• uma letra minúscula";
+    }
+    if (!possuiNumero) {
+        faltaNaSenha += "\n• um número";
+    }
+    if (!possuiEspecial) {
+        faltaNaSenha += "\n• um caractere especial: _ ! ou @";
+    }
+    // campo vazio tem mensagem propria; se nao estiver vazio e faltar algo, mostra a lista
     if (campoSenha.validity.valueMissing) {
         mostrarErro(campoSenha, erroSenha, "Informe a sua senha.");
         formularioValido = false;
-    } else if (campoSenha.validity.tooShort) {
-        // se mudar o minlength no login.html, mude o numero aqui tambem
-        mostrarErro(campoSenha, erroSenha, "A senha deve ter pelo menos 6 caracteres.");
+    } else if (faltaNaSenha !== "") {
+        mostrarErro(campoSenha, erroSenha, "A senha precisa ter:" + faltaNaSenha);
         formularioValido = false;
     }
     if (formularioValido) {
