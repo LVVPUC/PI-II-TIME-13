@@ -19,18 +19,22 @@
             <h1 class="login-titulo">Gerenciamento de demandas</h1>
             <p class="login-subtitulo">Entre com sua conta</p>
             <!-- novalidate desliga so os baloes de erro do navegador.
-            As regras (required, type="email", minlength) continuam valendo e o login.js le elas pelo validity -->
+            As regras (required, type="email", pattern, minlength, maxlength) continuam valendo e o login.js le elas pelo validity -->
             <form id="form-login" novalidate>
                 <!-- O "for" do label aponta para o "id" do input: clicar no texto foca o campo, e o leitor de tela sabe o par -->
                 <!-- Cada campo (rotulo + entrada + erro) fica numa div, o espaco entre um campo e outro fica nela -->
                 <div class="login-campo">
                     <label class="rotulo" for="usuario">Usuário</label>
-                    <input class="entrada" type="email" id="usuario" name="usuario" placeholder="usuario@equipe.com" required>
+                    <!-- maxlength: o navegador nao deixa digitar mais que 254 caracteres (tamanho maximo de um e-mail)
+                    pattern: exige | algo | @ | algo | ponto | algo. Sem ele o navegador aceitaria "ana@equipe" -->
+                    <input class="entrada" type="email" id="usuario" name="usuario" placeholder="usuario@equipe.com" required maxlength="254" pattern=".+@.+\..+">
                     <!-- invalid-feedback e do Bootstrap: fica escondido e so aparece quando o campo acima tem a classe is-invalid -->
                     <div class="invalid-feedback" id="erro-usuario"></div>
                 </div>
                 <div class="login-campo">
                     <label class="rotulo" for="senha">Senha</label>
+                    <!-- sem maxlength de proposito: ele bloquearia a digitacao e o erro de "no maximo 64" nunca apareceria.
+                    O maximo e conferido no login.js -->
                     <input class="entrada" type="password" id="senha" name="senha" placeholder="Senha" required minlength="8">
                     <div class="invalid-feedback" id="erro-senha"></div>
                 </div>

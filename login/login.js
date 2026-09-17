@@ -29,12 +29,14 @@ formulario.addEventListener("submit",function(event){
     // validity guarda o resultado das regras que estao no HTML:
     // valueMissing -> campo com required esta vazio
     // typeMismatch -> o texto nao e um e-mail (type="email")
+    // patternMismatch -> o texto nao segue o pattern (no e-mail: falta o ponto depois do @)
     // tooShort -> tem menos caracteres que o minlength
     if (campoUsuario.validity.valueMissing) {
         mostrarErro(campoUsuario, erroUsuario, "Informe o seu usuário.");
         formularioValido = false;
     }
-    else if (campoUsuario.validity.typeMismatch) {
+    // || = "ou": entra se qualquer uma das duas regras falhar, as duas tem a mesma mensagem
+    else if (campoUsuario.validity.typeMismatch || campoUsuario.validity.patternMismatch) {
         mostrarErro(campoUsuario, erroUsuario, "Digite um e-mail válido, como usuario@equipe.com.");
         formularioValido = false;
     }
@@ -55,6 +57,11 @@ formulario.addEventListener("submit",function(event){
     if (campoSenha.validity.tooShort) {
         // se mudar o minlength no login.html, mude o numero aqui tambem
         faltaNaSenha += "\n• pelo menos 8 caracteres";
+    }
+    // o maximo e conferido aqui, e nao pelo validity: o tooLong so funciona com maxlength
+    // no HTML, e o maxlength bloquearia a digitacao antes de o erro poder aparecer
+    if (senha.length > 64) {
+        faltaNaSenha += "\n• no máximo 64 caracteres";
     }
     if (!possuiMaiuscula) {
         faltaNaSenha += "\n• uma letra maiúscula";
