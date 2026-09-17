@@ -1,0 +1,23 @@
+{
+  "name": "pi-ii-time-13-backend",
+  "version": "1.0.0",
+  "description": "servidor do sistema de acompanhamento de demandas de desenvolvimento (PI-II)",
+  "homepage": "https://github.com/LVVPUC/PI-II-Time-13#readme",
+  "bugs": {
+    "url": "https://github.com/LVVPUC/PI-II-Time-13/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LVVPUC/PI-II-Time-13.git"
+  },
+  "license": "ISC",
+  "author": "Vinicius Hegues Baiocco",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
