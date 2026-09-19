@@ -77,35 +77,26 @@
             </select>
         </div>
 
-        <div class="demandas-ordenar">
-            <select class="entrada">
-                <option>Ordenar por</option>
-                <option>Título</option>
-                <option>Prazo</option>
-                <option>Criada em</option>
-            </select>
-        </div>
-
         <div class="card demandas-tabela-card">
             <table class="demandas-tabela">
                 <thead>
                     <tr>
-                        <th>Título</th>
+                        <th><span class="demandas-cabecalho-ordenavel">Título <span class="seta-ordenar">⇅</span></span></th>
                         <th>Tipo</th>
                         <th>Prioridade</th>
                         <th>Status</th>
                         <th>Projeto</th>
                         <th>Responsável</th>
-                        <th>Criada em</th>
-                        <th>Prazo</th>
+                        <th><span class="demandas-cabecalho-ordenavel">Criada em <span class="seta-ordenar">⇅</span></span></th>
+                        <th><span class="demandas-cabecalho-ordenavel">Prazo <span class="seta-ordenar">⇅</span></span></th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td><a href="../detalhes/detalhes.html?id=1" class="demandas-link">Corrigir login expirando</a></td>
                         <td>Defeito</td>
-                        <td><span class="badge badge-critica">Crítica</span></td>
-                        <td><span class="badge badge-andamento">Em andamento</span></td>
+                        <td><span class="etiqueta prioridade-critica">Crítica</span></td>
+                        <td><span class="etiqueta status-em-andamento">Em andamento</span></td>
                         <td>Sistema PI-II</td>
                         <td>Ana Souza</td>
                         <td>12/08/2026</td>
@@ -114,8 +105,8 @@
                     <tr>
                         <td><a href="../detalhes/detalhes.html?id=2" class="demandas-link">Tela de dashboard</a></td>
                         <td>Tarefa</td>
-                        <td><span class="badge badge-neutro">Alta</span></td>
-                        <td><span class="badge badge-revisao">Em revisão</span></td>
+                        <td><span class="etiqueta prioridade-alta">Alta</span></td>
+                        <td><span class="etiqueta status-em-revisao">Em revisão</span></td>
                         <td>Sistema PI-II</td>
                         <td>Bruno Lima</td>
                         <td>10/08/2026</td>
@@ -124,10 +115,10 @@
                     <tr>
                         <td><a href="../detalhes/detalhes.html?id=3" class="demandas-link">Atualizar README</a></td>
                         <td>Documentação</td>
-                        <td><span class="badge badge-neutro">Baixa</span></td>
-                        <td><span class="badge badge-neutro">Aberta</span></td>
+                        <td><span class="etiqueta prioridade-baixa">Baixa</span></td>
+                        <td><span class="etiqueta status-aberta">Aberta</span></td>
                         <td>Sistema PI-II</td>
-                        <td class="demandas-vazio">Não atribuído</td>
+                        <td class="sem-valor">Não atribuído</td>
                         <td>15/08/2026</td>
                         <td>—</td>
                     </tr>
