@@ -265,8 +265,16 @@ e nos blocos da tela de detalhes.
     padding: 20px;
 }
 
+/* Estilização das estiquestas */
+.etiqueta {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
 /* Deixa o alinhamento padrão, para palavras maiores terem o mesmo tamanho de fundo que palavras menores */
-.alinhamento-prioridade-status {
+.alinhamento-etiqueta {
     width: 110px;
     text-align: center;
 }
