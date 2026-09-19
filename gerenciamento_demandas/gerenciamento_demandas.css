@@ -108,16 +108,6 @@ a ordenacao em si nao esta implementada */
     text-decoration: underline;
 }
 
-/* prioridade/status: cores vem das classes padrao do style.css
-(.status-* e .prioridade-*).
-Mesmo nome e formato da .etiqueta do dashboard, pra ficar igual nas duas telas. */
-.etiqueta {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 13px;
-}
-
 /* quando nao tem responsavel atribuido, mostra "Nao atribuido" com
 uma cor mais apagada, pra deixar claro que e um campo vazio e nao
 um dado normal da linha. Mesmo nome e cor da tabela do dashboard. */
