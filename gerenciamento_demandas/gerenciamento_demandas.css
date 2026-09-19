@@ -1,7 +1,6 @@
 /*Autor: Arthur De Souza*/
 .pagina-demandas .container {
-    width: 1160px;
-    max-width: 100%;
+    width: 95%;
 }
 
 /* Deixa quebrar em vez de espremer ou vazar da tela. */
