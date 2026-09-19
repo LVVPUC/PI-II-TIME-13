@@ -265,60 +265,66 @@ e nos blocos da tela de detalhes.
     padding: 20px;
 }
 
+/* Deixa o alinhamento padrão, para palavras maiores terem o mesmo tamanho de fundo que palavras menores */
+.alinhamento-prioridade-status {
+    width: 110px;
+    text-align: center;
+}
+
 /* classes padrões de status */
 .status-aberta {
-  background: #EEF0F2;
-  color: #5B6572;
-  border-radius: 8px;
+    background: #EEF0F2;
+    color: #5B6572;
+    border-radius: 8px;
 }
 
 .status-em-andamento {
-  background: #FDF1E1;
-  color: #9A6412;
-  border-radius: 8px;
+    background: #FDF1E1;
+    color: #9A6412;
+    border-radius: 8px;
 }
 
 .status-em-revisao {
-  background: #E9F5EC;
-  color: #1F7A3D;
-  border-radius: 8px;
+    background: #E9F5EC;
+    color: #1F7A3D;
+    border-radius: 8px;
 }
 
 .status-concluida {
-  background: #E8EEF7;
-  color: #2D5F8A;
-  border-radius: 8px;
+    background: #E8EEF7;
+    color: #2D5F8A;
+    border-radius: 8px;
 }
 
 .status-cancelada {
-  background: #E4E6E9;
-  color: #495057;
-  border-radius: 8px;
+    background: #E4E6E9;
+    color: #495057;
+    border-radius: 8px;
 }
 
 /* classes padrões de prioridade */
 .prioridade-critica {
-  background: #FBEAEA;
-  color: #A3312B;
-  border-radius: 8px;
+    background: #FBEAEA;
+    color: #A3312B;
+    border-radius: 8px;
 }
 
 .prioridade-alta {
-  background: #FDF1E1;
-  color: #9A6412;
-  border-radius: 8px;
+    background: #FDF1E1;
+    color: #9A6412;
+    border-radius: 8px;
 }
 
 .prioridade-media {
-  background: #E8EEF7;
-  color: #2D5F8A;
-  border-radius: 8px;
+    background: #E8EEF7;
+    color: #2D5F8A;
+    border-radius: 8px;
 }
 
 .prioridade-baixa {
-  background: #E4E6E9;
-  color: #495057;
-  border-radius: 8px;
+    background: #E4E6E9;
+    color: #495057;
+    border-radius: 8px;
 }
 
 /*
