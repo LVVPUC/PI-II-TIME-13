@@ -44,7 +44,7 @@
     </section>
 
     <div class="container">
-        <div class="card-principal shadow">
+        <div class="card card-cadastro-editar shadow">
             <div class="organizar-botao">
                 <p class="usuario">Demanda #12</p>
                 <a class="btn-voltar" href="../gerenciamento_demandas/gerenciamento_demandas.html" title="Voltar" aria-label="Voltar">🠔</a>
@@ -55,11 +55,11 @@
             <section>
                 <!--Section Título e Descrição-->
                 <form id="form-cadastro">
-                    <label for="titulo" class="usuario">Título</label>
-                    <input id="titulo" class="linha-completa" name="titulo" type="text">
+                    <label for="titulo" class="rotulo">Título</label>
+                    <input id="titulo" class="entrada linha-completa" name="titulo" type="text">
                     <p class="mostrarErro d-none">Título inválido, digite novamente.</p>
-                    <label for="descricao" class="usuario">Descrição</label>
-                    <input id="descricao" class="linha-completa" name="descricao" type="text">
+                    <label for="descricao" class="rotulo">Descrição</label>
+                    <input id="descricao" class="entrada linha-completa" name="descricao" type="text">
                     <p class="mostrarErro d-none">Descrição inválida, digite novamente.</p>
                 </section>
                 
@@ -68,8 +68,8 @@
                 
                 <div class="dois-mesma-linha">
                     <div>
-                        <label for="select-tipo" class="usuario">Tipo</label>
-                        <select id="select-tipo" name="select-tipo" class="caixa-select">
+                        <label for="select-tipo" class="rotulo">Tipo</label>
+                        <select id="select-tipo" name="select-tipo" class="entrada">
                             <option value="">Escolha um tipo</option>
                             <option value="tarefa">Tarefa</option>
                             <option value="defeito">Defeito</option>
@@ -80,8 +80,8 @@
                     </div>
 
                     <div>
-                        <label for="select-prioridade" class="usuario">Prioridade</label>
-                        <select id="select-prioridade" name="select-prioridade" class="caixa-select">
+                        <label for="select-prioridade" class="rotulo">Prioridade</label>
+                        <select id="select-prioridade" name="select-prioridade" class="entrada">
                             <option value="">Escolha uma prioridade</option>
                             <option value="baixa">Baixa</option>
                             <option value="media">Média</option>
@@ -98,8 +98,8 @@
                 <!--Section Projeto e Responsável-->
                 <div class="dois-mesma-linha">
                     <div>
-                        <label for="select-projeto" class="usuario">Projeto</label>
-                        <select id="select-projeto" name="select-projeto" class="caixa-select">
+                        <label for="select-projeto" class="rotulo">Projeto</label>
+                        <select id="select-projeto" name="select-projeto" class="entrada">
                             <option value="">Escolha um projeto</option>
                             <option value="PI-II">Sistema PI-II</option>
                             <option value="mobile">App Mobile</option>
@@ -109,8 +109,8 @@
                     </div>
                     
                     <div>
-                        <label for="select-responsavel" class="usuario">Responsável (opcional)</label>
-                        <select id="select-responsavel" name="select-responsavel" class="caixa-select">
+                        <label for="select-responsavel" class="rotulo">Responsável (opcional)</label>
+                        <select id="select-responsavel" name="select-responsavel" class="entrada">
                             <option value="">Sem responsável</option>
                             <option value="joao">João Silva</option>
                             <option value="maria">Maria Santos</option>
@@ -122,19 +122,19 @@
 
             <section>
                 <!--Section Prazo e Status-->
-                <label for="prazo-finalizacao" class="usuario">Prazo de Finalização (opcional)</label>
-                <input id="prazo-finalizacao" class="linha-completa" name="prazo-finalizacao" type="date">
+                <label for="prazo-finalizacao" class="rotulo">Prazo de Finalização (opcional)</label>
+                <input id="prazo-finalizacao" class="entrada linha-completa" name="prazo-finalizacao" type="date">
                 <p class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
 
-                <label for="status" class="usuario">Status</label>
-                <select id="status" name="status" class="caixa-select" disabled>
+                <label for="status" class="rotulo">Status</label>
+                <select id="status" name="status" class="entrada" disabled>
                     <option value="aberta" selected>Aberta</option>
                 </select>
             </form>
                 
                 
                 <div class="btn-container">
-                    <button class="btn btn-perigo" type="reset" form="form-cadastro">Limpar</button>
+                    <button class="btn btn-secundario" type="reset" form="form-cadastro">Limpar</button>
                 <a class="btn btn-primario" href="../gerenciamento_demandas/gerenciamento_demandas.html" type="button">Cadastrar demanda</a>
             </div>
         </div>
