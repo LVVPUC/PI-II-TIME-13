@@ -1,1 +1,4 @@
 .vscode/
+
+# criada pelo "npm install", nao vai pro GitHub
+node_modules/

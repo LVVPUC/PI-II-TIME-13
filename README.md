@@ -21,3 +21,15 @@ O sistema organiza o fluxo de trabalho por meio de diferentes níveis de acesso 
 
 
 ## Professora Orientadora: Renata Antonia Tadeu Arantes
+
+
+## Como rodar o servidor (backend)
+Precisa do **Node.js 24 (LTS)**. Confira com `node --version`.
+
+```bash
+cd backend
+npm install      # só na primeira vez: baixa o Express
+node index.js    # liga o servidor
+```
+
+Abra http://localhost:3000 no navegador. Deve aparecer *Servidor do PI-II funcionando!*. Para desligar, aperte `Ctrl + C` no terminal.
