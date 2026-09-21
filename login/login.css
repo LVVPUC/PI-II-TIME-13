@@ -1,15 +1,30 @@
 /* autor: Vinicius Hegues Baiocco */
 
-/* Centraliza o bloco na horizontal (margin auto) e afasta do
-topo. como o card e o unico conteudo, a largura fica aqui. */
-
 a:link{text-decoration: none;}
 a:visited{text-decoration: none;}
+
+/* centraliza o card na vertical.
+min-height: 100vh faz o body ter no minimo a altura da janela, e o
+flex em coluna com justify-content: center poe o card no meio dela,
+o padding-bottom maior que o padding-top empurra o card um pouco
+para cima, deixando mais espaco embaixo do que em cima. */
+
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    padding-top: 20px;
+    padding-bottom: 80px;
+}
+
+/* Centraliza o bloco na horizontal (margin auto). Como o card
+e o unico conteudo, a largura fica aqui. */
 
 .login {
     width: 340px;
     max-width: 100%;
-    margin: 80px auto;
+    margin: 0 auto;
 }
 
 .login .card {
@@ -37,9 +52,22 @@ fica centralizado, entao margin auto nas laterais. */
     margin: 0 0 20px 0;
 }
 
-/* espaco entre um campo e o rotulo do campo seguinte */
-.login .entrada {
+/* espaco entre um campo (rotulo + entrada + erro) e o campo seguinte */
+.login-campo {
     margin-bottom: 14px;
+}
+
+/* is-invalid e invalid-feedback sao classes que ja vem no Bootstrap.
+O Bootstrap ja mostra a mensagem sozinho, aqui so mudamos a aparencia:
+- borda vermelha no campo com erro (o Bootstrap nao pinta a borda do nosso .entrada)
+- mensagem no vermelho da paleta, no lugar do vermelho do Bootstrap */
+.is-invalid {
+    border-color: #c0504d;
+}
+
+.invalid-feedback {
+    color: #c0504d;
+    font-size: 13px;
 }
 
 .login-esqueci {

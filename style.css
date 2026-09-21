@@ -60,6 +60,7 @@ usuario a direita, aparece em todas as telas menos o login.
 
 .cabecalho {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     background-color: #ffffff;
@@ -98,8 +99,59 @@ usuario a direita, aparece em todas as telas menos o login.
     font-weight: bold;
 }
 
+.menu a {
+    transition: transform 0.2s;
+}
+
+.menu a:hover {
+    transform: scale(1.2);
+    color: #2d5f8a;
+}
+
 .usuario {
     color: #5b6572;
+}
+
+/* menu do usuário no cabeçalho: <details> posiciona o dropdown em relação a ele */
+.detalhes-usuario-menu {
+    position: relative;
+}
+
+.detalhes-usuario-botao {
+    color: #5b6572;
+    cursor: pointer;
+    list-style: none;
+}
+
+.detalhes-usuario-botao::-webkit-details-marker {
+    display: none; /* Remove a setinha do <summary> no Chrome/Edge/Safari */
+}
+
+/* caixa que aparece embaixo do nome quando o <details> está aberto */
+.detalhes-usuario-dropdown {
+    position: absolute; /* Para ir para fora do background do cabeçalho */
+    right: 0; /* Para não colar na direita */
+    background-color: #ffffff;
+    border: 1px solid #dce1e6;
+    border-radius: 8px;
+    list-style: none; /* Remove a bolinha da ul */
+    margin: 0;
+    padding: 1px;
+    min-width: 100px;
+}
+
+/* estilo do texto de sair e do background ao passar o mouse em cima */
+.detalhes-usuario-dropdown a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #c0504d;
+    text-decoration: none;
+}
+
+/* cor do background ao passar o mouse em cima de sair */
+.detalhes-usuario-dropdown a:hover {
+    background-color: #fbeaea;
 }
 
 
@@ -118,6 +170,13 @@ use sempre duas classes: class="btn btn-primario"
     font-size: 15px;
     text-decoration: none;
     cursor: pointer;
+    transition: transform 0.5s ease;
+}
+
+/* :hover é para quando o mouse passar por cima do botão o botão subir com o transform */
+.btn:hover {
+    transform: scale(1.12);
+    box-shadow: 0 8px 16px rgba(30, 37, 48, 0.12);
 }
 
 /* acao principal: entrar, salvar demanda, nova demanda, comentar */
@@ -126,9 +185,9 @@ use sempre duas classes: class="btn btn-primario"
     color: #ffffff;
 }
 
-/* :hover é para quando o mouse passar por cima do botão */
 .btn-primario:hover {
     background-color: #244d71;
+    color: #ffffff;
 }
 
 /* acao secundaria: Cancelar, Editar */
@@ -138,12 +197,39 @@ use sempre duas classes: class="btn btn-primario"
     color: #1e2530;
 }
 
+.btn-secundario:hover {
+    background-color: #ffffff;
+    border-color: #1e2530;
+    color: #1e2530;
+}
+
 /* acao destrutiva: Cancelar demanda */
 .btn-perigo {
     background-color: #fbeaea;
+    border-color: #f8d9d3;
     color: #c0504d;
 }
 
+.btn-perigo:hover {
+    background-color: #fbeaea;
+    border-color: #c0504d;
+    color: #c0504d;
+}
+
+.btn-voltar {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 25px;
+    color: #2d5f8a;
+    text-decoration: none;
+    transition: transform 0.3s ease;
+}
+
+/* Nesse caso o transform aumenta o tamanho da seta do botão voltar*/
+.btn-voltar:hover {
+     transform: scale(1.25);
+}
 
 /* 
 formularios: ----------------------------------
@@ -177,4 +263,89 @@ e nos blocos da tela de detalhes.
     border: 1px solid #dce1e6;
     border-radius: 8px;
     padding: 20px;
+}
+
+/* Estilização das estiquestas */
+.etiqueta {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+/* Deixa o alinhamento padrão, para palavras maiores terem o mesmo tamanho de fundo que palavras menores */
+.alinhamento-etiqueta {
+    width: 110px;
+    text-align: center;
+}
+
+/* classes padrões de status */
+.status-aberta {
+    background: #EEF0F2;
+    color: #5B6572;
+    border-radius: 8px;
+}
+
+.status-em-andamento {
+    background: #FDF1E1;
+    color: #9A6412;
+    border-radius: 8px;
+}
+
+.status-em-revisao {
+    background: #E9F5EC;
+    color: #1F7A3D;
+    border-radius: 8px;
+}
+
+.status-concluida {
+    background: #E8EEF7;
+    color: #2D5F8A;
+    border-radius: 8px;
+}
+
+.status-cancelada {
+    background: #E4E6E9;
+    color: #495057;
+    border-radius: 8px;
+}
+
+/* classes padrões de prioridade */
+.prioridade-critica {
+    background: #FBEAEA;
+    color: #A3312B;
+    border-radius: 8px;
+}
+
+.prioridade-alta {
+    background: #FDF1E1;
+    color: #9A6412;
+    border-radius: 8px;
+}
+
+.prioridade-media {
+    background: #E8EEF7;
+    color: #2D5F8A;
+    border-radius: 8px;
+}
+
+.prioridade-baixa {
+    background: #E4E6E9;
+    color: #495057;
+    border-radius: 8px;
+}
+
+/*
+Quando o cabecalho fica estreito demais pra caber numa linha
+(tela pequena ou zoom bem alto, tipo 400-500%) e quebra em duas linhas, o
+space-between do .cabecalho empurra a marca sozinha pra
+a esquerda na 1a linha e afasta demais o menu do usuario na 2a linha.
+Aqui centraliza as duas linhas e da um espacamento razoavel entre
+o menu e o usuario, sem mexer no layout das telas largas.
+*/
+@media (max-width: 576px) {
+    .cabecalho {
+        justify-content: center;
+        gap: 10px 20px;
+    }
 }

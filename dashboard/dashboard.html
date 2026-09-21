@@ -12,7 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- 2. Padrao visual do grupo: cores, fonte, cabecalho, botoes, card -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../style.css">
 
     <!-- 3. Regras exclusivas desta tela -->
     <link rel="stylesheet" href="dashboard.css">
@@ -20,20 +20,31 @@
 
 <body>
 
-    <header class="cabecalho">
-        <div class="marca">
-            <span class="marca-simbolo"></span>
-            Gerenciamento de demandas
+    <header>
+        <div class="row">
+            <div class="col-12">
+                <div class="cabecalho">
+                    <div class="marca">
+                        <span class="marca-simbolo"></span>
+                        Gerenciamento de demandas
+                    </div>
+
+                    <nav class="menu">
+                        <a href="../dashboard/dashboard.html" class="ativo">Dashboard</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html">Demandas</a>
+                    </nav>
+
+                    <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
+                    <details class="detalhes-usuario-menu">
+                        <summary class="detalhes-usuario-botao">Ana Souza</summary>
+                        <ul class="detalhes-usuario-dropdown shadow">
+                            <li><a href="../login/login.html">Sair</a></li>
+                        </ul>
+                    </details>
+                </div>
+            </div>
         </div>
-
-        <nav class="menu">
-            <a href="dashboard.html" class="ativo">Dashboard</a>
-            <a href="demandas.html">Demandas</a>
-        </nav>
-
-        <div class="usuario">Ana Souza</div>
     </header>
-
     <!--
     container-dashboard: largura propria desta tela (1200px).
     Nao altero a .container do style.css (992px) porque e arquivo
@@ -80,35 +91,41 @@
 
                 <!-- quando houver backend, o link leva a listagem ja filtrada -->
                 <div class="col-6 col-md">
-                    <a href="demandas.html?status=aberta" class="card card-numero card-link">
+                    <a href="../gerenciamento_demandas/gerenciamento_demandas.html?status=aberta"
+                        class="card card-numero card-link">
+
                         <span class="rotulo">Aberta</span>
                         <span class="numero-grande">12</span>
                     </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="demandas.html?status=em-andamento" class="card card-numero card-link">
+                    <a href="../gerenciamento_demandas/gerenciamento_demandas.html?status=em-andamento"
+                        class="card card-numero card-link">
                         <span class="rotulo">Em andamento</span>
                         <span class="numero-grande">14</span>
                     </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="demandas.html?status=em-revisao" class="card card-numero card-link">
+                    <a href="../gerenciamento_demandas/gerenciamento_demandas.html?status=em-revisao"
+                        class="card card-numero card-link">
                         <span class="rotulo">Em revisão</span>
                         <span class="numero-grande">6</span>
                     </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="demandas.html?status=concluida" class="card card-numero card-link">
+                    <a href="../gerenciamento_demandas/gerenciamento_demandas.html?status=concluida"
+                        class="card card-numero card-link">
                         <span class="rotulo">Concluída</span>
                         <span class="numero-grande">8</span>
                     </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="demandas.html?status=cancelada" class="card card-numero card-link">
+                    <a href="../gerenciamento_demandas/gerenciamento_demandas.html?status=cancelada"
+                        class="card card-numero card-link">
                         <span class="rotulo">Cancelada</span>
                         <span class="numero-grande">2</span>
                     </a>
@@ -124,24 +141,28 @@
                 <h2>Por Prioridade</h2>
                 <ul class="lista-distribuicao">
                     <li>
-                        <a href="demandas.html?prioridade=critica" class="lista-distribuicao-rotulo">Crítica</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html?prioridade=critica"
+                            class="lista-distribuicao-rotulo">Crítica</a>
                         <span class="barra"><span class="barra-preenchida barra-critica"
                                 style="width: 18%;"></span></span>
                         <span class="lista-distribuicao-valor">3</span>
                     </li>
                     <li>
-                        <a href="demandas.html?prioridade=alta" class="lista-distribuicao-rotulo">Alta</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html?prioridade=alta"
+                            class="lista-distribuicao-rotulo">Alta</a>
                         <span class="barra"><span class="barra-preenchida barra-alta" style="width: 82%;"></span></span>
                         <span class="lista-distribuicao-valor">14</span>
                     </li>
                     <li>
-                        <a href="demandas.html?prioridade=media" class="lista-distribuicao-rotulo">Média</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html?prioridade=media"
+                            class="lista-distribuicao-rotulo">Média</a>
                         <span class="barra"><span class="barra-preenchida barra-media"
                                 style="width: 100%;"></span></span>
                         <span class="lista-distribuicao-valor">17</span>
                     </li>
                     <li>
-                        <a href="demandas.html?prioridade=baixa" class="lista-distribuicao-rotulo">Baixa</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html?prioridade=baixa"
+                            class="lista-distribuicao-rotulo">Baixa</a>
                         <span class="barra"><span class="barra-preenchida barra-baixa"
                                 style="width: 47%;"></span></span>
                         <span class="lista-distribuicao-valor">8</span>
@@ -153,24 +174,28 @@
                 <h2>Por Tipo</h2>
                 <ul class="lista-distribuicao">
                     <li>
-                        <a href="demandas.html?tipo=tarefa" class="lista-distribuicao-rotulo">Tarefa</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html?tipo=tarefa"
+                            class="lista-distribuicao-rotulo">Tarefa</a>
                         <span class="barra"><span class="barra-preenchida barra-media"
                                 style="width: 100%;"></span></span>
                         <span class="lista-distribuicao-valor">20</span>
                     </li>
                     <li>
-                        <a href="demandas.html?tipo=defeito" class="lista-distribuicao-rotulo">Defeito</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html?tipo=defeito"
+                            class="lista-distribuicao-rotulo">Defeito</a>
                         <span class="barra"><span class="barra-preenchida barra-critica"
                                 style="width: 55%;"></span></span>
                         <span class="lista-distribuicao-valor">11</span>
                     </li>
                     <li>
-                        <a href="demandas.html?tipo=melhoria" class="lista-distribuicao-rotulo">Melhoria</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html?tipo=melhoria"
+                            class="lista-distribuicao-rotulo">Melhoria</a>
                         <span class="barra"><span class="barra-preenchida barra-alta" style="width: 40%;"></span></span>
                         <span class="lista-distribuicao-valor">8</span>
                     </li>
                     <li>
-                        <a href="demandas.html?tipo=documentacao" class="lista-distribuicao-rotulo">Documentação</a>
+                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html?tipo=documentacao"
+                            class="lista-distribuicao-rotulo">Documentação</a>
                         <span class="barra"><span class="barra-preenchida barra-baixa"
                                 style="width: 15%;"></span></span>
                         <span class="lista-distribuicao-valor">3</span>
@@ -203,7 +228,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><a href="detalhes-demanda.html">Falha ao salvar comentário</a></td>
+                            <td><a href="../detalhes/detalhes.html">Falha ao salvar comentário</a></td>
                             <td>Defeito</td>
                             <td>Sistema PI-II</td>
                             <td class="sem-valor">Não atribuído</td>
@@ -211,7 +236,7 @@
                             <td>15/09/2026</td>
                         </tr>
                         <tr>
-                            <td><a href="detalhes-demanda.html">Erro ao gerar histórico de alterações</a></td>
+                            <td><a href="../detalhes/detalhes.html">Erro ao gerar histórico de alterações</a></td>
                             <td>Defeito</td>
                             <td>Sistema PI-II</td>
                             <td>Bruno Lima</td>
@@ -219,7 +244,7 @@
                             <td>17/09/2026</td>
                         </tr>
                         <tr>
-                            <td><a href="detalhes-demanda.html">Validação de feriado bloqueando cadastro</a></td>
+                            <td><a href="../detalhes/detalhes.html">Validação de feriado bloqueando cadastro</a></td>
                             <td>Defeito</td>
                             <td>Sistema PI-II</td>
                             <td>Ana Souza</td>
@@ -246,48 +271,54 @@
                             <th>Tipo</th>
                             <th>Prioridade</th>
                             <th>Status</th>
+                            <th>Projeto</th>
                             <th>Responsável</th>
                             <th>Prazo</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td><a href="detalhes-demanda.html">Corrigir login expirando</a></td>
+                            <td><a href="../detalhes/detalhes.html">Corrigir login expirando</a></td>
                             <td>Defeito</td>
-                            <td><span class="etiqueta etiqueta-alta">Alta</span></td>
-                            <td><span class="etiqueta etiqueta-andamento">Em andamento</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta prioridade-alta">Alta</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta status-em-andamento">Em andamento</span></td>
+                            <td>Sistema PI-II</td>
                             <td>Ana Souza</td>
                             <td>12/09/2026</td>
                         </tr>
                         <tr>
-                            <td><a href="detalhes-demanda.html">Falha ao salvar comentário</a></td>
+                            <td><a href="../detalhes/detalhes.html">Falha ao salvar comentário</a></td>
                             <td>Defeito</td>
-                            <td><span class="etiqueta etiqueta-critica">Crítica</span></td>
-                            <td><span class="etiqueta etiqueta-aberta">Aberta</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta prioridade-critica">Crítica</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta status-aberta">Aberta</span></td>
+                            <td>Sistema PI-II</td>
                             <td class="sem-valor">Não atribuído</td>
                             <td>15/09/2026</td>
                         </tr>
                         <tr>
-                            <td><a href="detalhes-demanda.html">Documentar rotas da API</a></td>
+                            <td><a href="../detalhes/detalhes.html">Documentar rotas da API</a></td>
                             <td>Documentação</td>
-                            <td><span class="etiqueta etiqueta-media">Média</span></td>
-                            <td><span class="etiqueta etiqueta-revisao">Em revisão</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta prioridade-media">Média</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta status-em-revisao">Em revisão</span></td>
+                            <td>Sistema PI-II</td>
                             <td>Carla Ferreira</td>
                             <td>16/09/2026</td>
                         </tr>
                         <tr>
-                            <td><a href="detalhes-demanda.html">Erro ao gerar histórico de alterações</a></td>
+                            <td><a href="../detalhes/detalhes.html">Erro ao gerar histórico de alterações</a></td>
                             <td>Defeito</td>
-                            <td><span class="etiqueta etiqueta-critica">Crítica</span></td>
-                            <td><span class="etiqueta etiqueta-aberta">Aberta</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta prioridade-critica">Crítica</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta status-aberta">Aberta</span></td>
+                            <td>Sistema PI-II</td>
                             <td>Bruno Lima</td>
                             <td>17/09/2026</td>
                         </tr>
                         <tr>
-                            <td><a href="detalhes-demanda.html">Exportar relatório de demandas</a></td>
+                            <td><a href="../detalhes/detalhes.html">Exportar relatório de demandas</a></td>
                             <td>Melhoria</td>
-                            <td><span class="etiqueta etiqueta-baixa">Baixa</span></td>
-                            <td><span class="etiqueta etiqueta-andamento">Em andamento</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta prioridade-baixa">Baixa</span></td>
+                            <td><span class="etiqueta alinhamento-etiqueta status-em-andamento">Em andamento</span></td>
+                            <td>Sistema PI-II</td>
                             <td>Carla Ferreira</td>
                             <td>19/09/2026</td>
                         </tr>
