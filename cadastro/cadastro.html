@@ -30,7 +30,6 @@
                         <a href="../gerenciamento_demandas/gerenciamento_demandas.html" class="ativo">Demandas</a>
                     </nav>
 
-                    <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
                     <details class="detalhes-usuario-menu">
                         <summary class="detalhes-usuario-botao">Ana Souza</summary>
                         <ul class="detalhes-usuario-dropdown shadow">
@@ -52,101 +51,98 @@
 
             <h2 id="titulo-demanda">Cadastrar Demanda</h2>
 
-            <section>
-                <!--Section Título e Descrição-->
-                <form id="form-cadastro">
+            <form id="form-cadastro">
+                <section>
+                    <!--Section Título e Descrição-->
                     <label for="titulo" class="rotulo">Título</label>
                     <input id="titulo" class="entrada linha-completa" name="titulo" type="text">
-                    <p class="mostrarErro d-none">Título inválido, digite novamente.</p>
+                    <div id="erroTitulo" class="invalid-feedback"></div>
+
                     <label for="descricao" class="rotulo">Descrição</label>
                     <input id="descricao" class="entrada linha-completa" name="descricao" type="text">
-                    <p class="mostrarErro d-none">Descrição inválida, digite novamente.</p>
+                    <div id="erroDescricao" class="invalid-feedback"></div>
                 </section>
                 
-            <section>
-                <!--Section Tipo e Prioridade-->
-                
-                <div class="dois-mesma-linha">
-                    <div>
-                        <label for="select-tipo" class="rotulo">Tipo</label>
-                        <select id="select-tipo" name="select-tipo" class="entrada">
-                            <option value="">Escolha um tipo</option>
-                            <option value="tarefa">Tarefa</option>
-                            <option value="defeito">Defeito</option>
-                            <option value="melhoria">Melhoria</option>
-                            <option value="documentacao">Documentação</option>
-                        </select>
-                        <p class="mostrarErro d-none">Campo obrigatório, selecione um tipo.</p>
-                    </div>
+                <section>
+                    <!--Section Tipo e Prioridade-->
+                    <div class="dois-mesma-linha">
+                        <div>
+                            <label for="select-tipo" class="rotulo">Tipo</label>
+                            <select id="select-tipo" name="select-tipo" class="entrada">
+                                <option value="">Escolha um tipo</option>
+                                <option value="tarefa">Tarefa</option>
+                                <option value="defeito">Defeito</option>
+                                <option value="melhoria">Melhoria</option>
+                                <option value="documentacao">Documentação</option>
+                            </select>
+                            <div id="erroTipo" class="invalid-feedback"></div>
+                        </div>
 
-                    <div>
-                        <label for="select-prioridade" class="rotulo">Prioridade</label>
-                        <select id="select-prioridade" name="select-prioridade" class="entrada">
-                            <option value="">Escolha uma prioridade</option>
-                            <option value="baixa">Baixa</option>
-                            <option value="media">Média</option>
-                            <option value="alta">Alta</option>
-                            <option value="critica">Crítica</option>
-                        </select>
-                        <p class="mostrarErro d-none">Campo obrigatório, selecione uma prioridade.</p>
+                        <div>
+                            <label for="select-prioridade" class="rotulo">Prioridade</label>
+                            <select id="select-prioridade" name="select-prioridade" class="entrada">
+                                <option value="">Escolha uma prioridade</option>
+                                <option value="baixa">Baixa</option>
+                                <option value="media">Média</option>
+                                <option value="alta">Alta</option>
+                                <option value="critica">Crítica</option>
+                            </select>
+                            <div id="erroPrioridade" class="invalid-feedback"></div>
+                        </div>
                     </div>
-                </div>
-            </section>
+                </section>
 
-
-            <section>
-                <!--Section Projeto e Responsável-->
-                <div class="dois-mesma-linha">
-                    <div>
-                        <label for="select-projeto" class="rotulo">Projeto</label>
-                        <select id="select-projeto" name="select-projeto" class="entrada">
-                            <option value="">Escolha um projeto</option>
-                            <option value="PI-II">Sistema PI-II</option>
-                            <option value="mobile">App Mobile</option>
-                            <option value="API">API REST</option>
-                        </select>
-                        <p class="mostrarErro d-none">Campo obrigatório, selecione um projeto associado.</p>
+                <section>
+                    <!--Section Projeto e Responsável-->
+                    <div class="dois-mesma-linha">
+                        <div>
+                            <label for="select-projeto" class="rotulo">Projeto</label>
+                            <select id="select-projeto" name="select-projeto" class="entrada">
+                                <option value="">Escolha um projeto</option>
+                                <option value="PI-II">Sistema PI-II</option>
+                                <option value="mobile">App Mobile</option>
+                                <option value="API">API REST</option>
+                            </select>
+                            <div id="erroProjeto" class="invalid-feedback"></div>
+                        </div>
+                        
+                        <div>
+                            <label for="select-responsavel" class="rotulo">Responsável (opcional)</label>
+                            <select id="select-responsavel" name="select-responsavel" class="entrada">
+                                <option value="">Sem responsável</option>
+                                <option value="joao">João Silva</option>
+                                <option value="maria">Maria Santos</option>
+                                <option value="pedro">Pedro Costa</option>
+                            </select>
+                            <div id="erroResponsavel" class="invalid-feedback"></div>
+                        </div>
                     </div>
+                </section>
+
+                <section>
+                    <!--Section Prazo e Status-->
+                    <label for="prazo-finalizacao" class="rotulo">Prazo de Finalização (opcional)</label>
+                    <input id="prazo-finalizacao" class="entrada linha-completa" name="prazo-finalizacao" type="date">
+                    <p class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
+                    <div id="erroPrazo" class="invalid-feedback"></div>
                     
-                    <div>
-                        <label for="select-responsavel" class="rotulo">Responsável (opcional)</label>
-                        <select id="select-responsavel" name="select-responsavel" class="entrada">
-                            <option value="">Sem responsável</option>
-                            <option value="joao">João Silva</option>
-                            <option value="maria">Maria Santos</option>
-                            <option value="pedro">Pedro Costa</option>
-                        </select>
+                    <label for="status" class="rotulo">Status</label>
+                    <select id="status" name="status" class="entrada" disabled>
+                        <option value="aberta" selected>Aberta</option>
+                    </select>
+                    <div id="erroStatus" class="invalid-feedback"></div>
+                    
+                    <div class="btn-container">
+                        <button class="btn btn-secundario" type="reset" form="form-cadastro">Limpar</button>
+                        <button class="btn btn-primario" type="submit" form="form-cadastro">Cadastrar demanda</button>
                     </div>
-                </div>
-            </section>
-
-            <section>
-                <!--Section Prazo e Status-->
-                <label for="prazo-finalizacao" class="rotulo">Prazo de Finalização (opcional)</label>
-                <input id="prazo-finalizacao" class="entrada linha-completa" name="prazo-finalizacao" type="date">
-                <p class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
-
-                <label for="status" class="rotulo">Status</label>
-                <select id="status" name="status" class="entrada" disabled>
-                    <option value="aberta" selected>Aberta</option>
-                </select>
+                </section>
             </form>
-                
-                
-                <div class="btn-container">
-                    <button class="btn btn-secundario" type="reset" form="form-cadastro">Limpar</button>
-                <a class="btn btn-primario" href="../gerenciamento_demandas/gerenciamento_demandas.html" type="button">Cadastrar demanda</a>
-            </div>
         </div>
     </div>
 
+    <!-- VÍNCULO DO JAVASCRIPT -->
+    <script src="cadastro.js"></script>
 </body>
 
 </html>
-
-<!--TO DO
-- Adicionar a validação para feriados nacionais no campo de prazo de finalização (usando APIs)
-- Após aprender javascript adicionar as cores nos SELECTS
-- Adicionar verificação de campo preenchido (required)
-- Arrumar as caixas de erros nos selects (provavelmente criar outra div)
--->

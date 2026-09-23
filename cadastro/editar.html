@@ -56,8 +56,10 @@
                 <form id="form-editar">
                     <label for="titulo" class="rotulo">Título</label>
                     <input id="titulo" class="entrada linha-completa" name="titulo" type="text">
+                    <div id="erroTitulo" class="invalid-feedback"></div>
                     <label for="descricao" class="rotulo">Descrição</label>
                     <input id="descricao" class="entrada linha-completa" name="descricao" type="text">
+                    <div id="erroDescricao" class="invalid-feedback"></div>
                 </section>
                 
                 <section>
@@ -73,6 +75,7 @@
                             <option value="melhoria">Melhoria</option>
                             <option value="documentacao">Documentação</option>
                         </select>
+                        <div id="erroTipo" class="invalid-feedback"></div>
                     </div>
 
                     <div>
@@ -84,6 +87,7 @@
                             <option value="alta">Alta</option>
                             <option value="critica">Crítica</option>
                         </select>
+                        <div id="erroPrioridade" class="invalid-feedback"></div>
                     </div>
                 </div>
             </section>
@@ -100,7 +104,7 @@
                             <option value="mobile">App Mobile</option>
                             <option value="API">API REST</option>
                         </select>
-                        <p class="mostrarErro d-none">Campo obrigatório, selecione um projeto associado.</p>
+                        <div id="erroProjeto" class="invalid-feedback"></div>
                     </div>
 
                     <div>
@@ -111,6 +115,7 @@
                             <option value="maria">Maria Santos</option>
                             <option value="pedro">Pedro Costa</option>
                         </select>
+                        <div id="erroResponsavel" class="invalid-feedback"></div>
                     </div>
                 </div>
             </section>
@@ -120,7 +125,7 @@
                 <label for="prazo-finalizacao" class="rotulo">Prazo de Finalização (opcional)</label>
                 <input id="prazo-finalizacao" class="entrada linha-completa" name="prazo-finalizacao" type="date">
                 <p class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
-
+                <div id="erroFinalizacao" class="invalid-feedback"></div>
                 <label for="status" class="rotulo">Status</label>
                 <select id="status" name="status" class="entrada">
                     <option value="">Escolha um status</option>
@@ -129,16 +134,18 @@
                     <option value="revisao">Em revisão</option>
                     <option value="concluida">Concluída</option>
                 </select>
-            </form>
+                <div id="erroStatus" class="invalid-feedback"></div>
                 
                 
                 <div class="btn-container">
-                <button class="btn btn-secundario" type="reset" form="form-editar">Limpar</button>
-                <a class="btn btn-primario" href="../gerenciamento_demandas/gerenciamento_demandas.html" type="button">Editar demanda</a>
+                    <button class="btn btn-secundario" type="reset" form="form-editar">Limpar</button>
+                    <button class="btn btn-primario" type="submit" form="form-editar">Editar demanda</button>
+                </div>
+            </form>
+            </section>
             </div>
         </div>
-    </div>
-
+        <script src="editar.js"></script>
 </body>
 
 </html>
