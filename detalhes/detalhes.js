@@ -71,9 +71,6 @@ form.addEventListener('submit', (event) => {
     }
 });
 
-
-
-
 if (statusDemanda && statusDemanda.textContent.trim() === "Em andamento") {
     if (botaoConcluir) {
          botaoConcluir.disabled = true;
