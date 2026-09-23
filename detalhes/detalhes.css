@@ -118,6 +118,12 @@ section h2 {
     color: #1f7a3d;
 }
 
+.btn-concluir:active {
+    --bs-btn-active-bg: #d4f0dc;
+    --bs-btn-active-border-color: #1f7a3d;
+    --bs-btn-active-color: #1f7a3d;
+}
+
 /* botões de ação da demanda empilhados, um embaixo do outro */
 .detalhes-acoes-demanda {
     display: flex;
