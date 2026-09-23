@@ -79,11 +79,13 @@
                     </section>
 
                     <!--campo pra escrever e enviar um novo comentário-->
-                    <input type="text" class="entrada detalhes-campo-comentario" id="campo-comentario" placeholder="Adicionar um comentário"></input>
-                    <span id="aviso" class="mensagem erro"></span>
-                    <div class="detalhes-comentar-acao">
-                        <button class="btn btn-primario" type="button">Comentar</button>
-                    </div>
+                    <form id="form-comentario">
+                        <textarea class="entrada detalhes-campo-comentario" id="campo-comentario" placeholder="Adicionar um comentário"></textarea>
+                        <span id="aviso" class="mensagem"></span>
+                        <div class="detalhes-comentar-acao">
+                            <button class="btn btn-primario" type="submit">Comentar</button>
+                        </div>
+                    </form>
                 </div>
             </div>
             <!--coluna do card 2, só organiza o grid-->

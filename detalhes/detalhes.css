@@ -83,6 +83,19 @@ section h2 {
 .detalhes-campo-comentario {
     min-height: 100px;
     margin-bottom: 10px;
+    resize: vertical; /* textarea: deixa esticar só pra baixo, sem quebrar a largura do card */
+}
+
+.mensagem {
+    font-size: medium;
+    color: #999;
+}
+
+/* borda vermelha no campo de comentário quando o submit encontra erro (o Bootstrap nao pinta a borda do nosso .entrada) */
+.entrada.is-invalid {
+    border-color: #dc3545;
+    outline: 2px solid #dc3545;
+    outline-offset: -1px; /* o anel fica em cima da borda, como no foco */
 }
 
 /* empurra o botão "Comentar" pra direita, embaixo do campo de texto */
