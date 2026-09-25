@@ -75,12 +75,12 @@ usuario a direita, aparece em todas as telas menos o login.
     font-weight: bold;
 }
 
-/* quadrado azul ao lado do nome do sistema */
+/* icone do farol ao lado do nome do sistema.
+o caminho do url() e relativo a este arquivo (raiz), nao a pagina html */
 .marca-simbolo {
     width: 26px;
     height: 26px;
-    background-color: #2d5f8a;
-    border-radius: 6px;
+    background: url("assets/farol.svg") center / contain no-repeat;
 }
 
 .menu {
