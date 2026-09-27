@@ -7,6 +7,8 @@ const campoComentario = document.querySelector('#campo-comentario');
 const aviso = document.querySelector('#aviso');
 const statusDemanda = document.getElementById('status-demanda');
 const botaoConcluir = document.getElementById('botao-concluir');
+const botaoCancelar = document.getElementById('botao-cancelar');
+const botaoEditar = document.getElementById('botao-editar');
 
 const MINIMO = 20;
 const MAXIMO = 300;
@@ -71,9 +73,31 @@ form.addEventListener('submit', (event) => {
     }
 });
 
-if (statusDemanda && statusDemanda.textContent.trim() === "Em andamento") {
-    if (botaoConcluir) {
-         botaoConcluir.disabled = true;
+// Vai para a tela de editar ao clicar no botão (antes estava por link a)
+if (botaoEditar) {
+    botaoEditar.addEventListener('click', () => {
+        window.location.href = "../cadastro/editar.html";
+    });
+}
+
+// Lê o status uma vez só pra usar nas regras dos botões abaixo (operador ternário)
+const statusAtual = statusDemanda ? statusDemanda.textContent.trim() : "";
+
+// Concluir: só habilitado em revisão (não pode pular etapas do fluxo)
+if (botaoConcluir) {
+    if (statusAtual !== "Em revisão") {
+        botaoConcluir.disabled = true;
+    } else {
+        botaoConcluir.disabled = false;
     }
 }
 
+// Demanda finalizada: não pode mais cancelar nem editar
+if (statusAtual === "Concluída" || statusAtual === "Cancelada") {
+    if (botaoCancelar) {
+        botaoCancelar.disabled = true;
+    }
+    if (botaoEditar) {
+        botaoEditar.disabled = true;
+    }
+}
