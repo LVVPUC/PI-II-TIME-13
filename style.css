@@ -1,6 +1,6 @@
 /*
 style.css - base visual do PI-II
-Autor: Vinicius Hegues Baiocco
+Autor: Vinicius Hegues Baiocco / Leonardo Varela Vacari
 
 Contem apenas o que se repete nas cinco telas:
 cores, fonte, cabecalho, botoes, campos e card.
@@ -226,6 +226,14 @@ use sempre duas classes: class="btn btn-primario"
     --bs-btn-active-color: #1e2530;
 }
 
+/* mesma ideia do :active - o Bootstrap pinta o botão desabilitado com as variáveis --bs-btn-disabled-*,
+   sem elas o botão perde a cor de fundo (a opacidade e o bloqueio do clique já vêm do Bootstrap) */
+.btn-secundario:disabled {
+    --bs-btn-disabled-bg: #ffffff;
+    --bs-btn-disabled-border-color: #dce1e6;
+    --bs-btn-disabled-color: #1e2530;
+}
+
 /* acao destrutiva: Cancelar demanda */
 .btn-perigo {
     background-color: #fbeaea;
@@ -243,6 +251,12 @@ use sempre duas classes: class="btn btn-primario"
     --bs-btn-active-bg: #f7dcdc;
     --bs-btn-active-border-color: #c0504d;
     --bs-btn-active-color: #c0504d;
+}
+
+.btn-perigo:disabled {
+    --bs-btn-disabled-bg: #fbeaea;
+    --bs-btn-disabled-border-color: #f8d9d3;
+    --bs-btn-disabled-color: #c0504d;
 }
 
 .btn-voltar {

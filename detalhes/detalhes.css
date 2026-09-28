@@ -124,6 +124,12 @@ section h2 {
     --bs-btn-active-color: #1f7a3d;
 }
 
+.btn-concluir:disabled {
+    --bs-btn-disabled-bg: #e9f5ec;
+    --bs-btn-disabled-border-color: #b8f5cc;
+    --bs-btn-disabled-color: #1f7a3d;
+}
+
 /* botões de ação da demanda empilhados, um embaixo do outro */
 .detalhes-acoes-demanda {
     display: flex;
