@@ -1,4 +1,11 @@
 //Autor: Felipe Piva Silva - 26006616
+
+
+// ============================================================
+// 1) SELEÇÃO DOS ELEMENTOS DO HTML
+// ============================================================
+// Obs.: estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
+// O valor só é lido dentro do evento de submit, com ".value".
 const formulario=document.querySelector("#form-editar");
 
 const campoTitulo=document.querySelector("#titulo")
@@ -6,21 +13,29 @@ const campoDescricao=document.querySelector("#descricao")
 const campoTipo=document.querySelector("#select-tipo")
 const campoPrioridade=document.querySelector("#select-prioridade")
 const campoProjeto=document.querySelector("#select-projeto")
+const campoPrazo=document.querySelector("#prazo-finalizacao")
 const campoStatus=document.querySelector("#select-status");
 
+// Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
 const erroDescricao = document.querySelector("#erroDescricao");
 const erroTipo = document.querySelector("#erroTipo");
 const erroPrioridade = document.querySelector("#erroPrioridade");
 const erroProjeto = document.querySelector("#erroProjeto");
-const erroStatus = document.querySelector9("#erroStatus");
+const erroPrazo = document.querySelector("#erroPrazo");
+const erroStatus = document.querySelector("#erroStatus");
 
+// O responsável fica de fora de propósito, pois é opcional.
+// O prazo também é opcional, mas quando preenchido é validado (ver seção 3).
+
+// Arrays usados para limpar todos os erros de uma vez (ver limparErros).
 const camposComErro = [
     campoTitulo,
     campoDescricao,
     campoTipo,
     campoPrioridade,
     campoProjeto,
+    campoPrazo,
     campoStatus
 ];
 
@@ -30,14 +45,24 @@ const mensagensDeErro = [
     erroTipo,
     erroPrioridade,
     erroProjeto,
+    erroPrazo,
     erroStatus
 ];
 
+
+// ============================================================
+// 2) FUNÇÕES AUXILIARES
+// ============================================================
+
+// Marca o campo como inválido e mostra a mensagem.
+// "is-invalid" é uma classe do Bootstrap: deixa a borda vermelha e faz o
+// ".invalid-feedback" que vem logo depois do campo ficar visível.
 function mostrarErro(campo, elementoErro, mensagem) {
     campo.classList.add("is-invalid");
     elementoErro.innerText = mensagem;
 }
 
+// Reseta o estado visual antes de cada nova validação,
 function limparErros() {
     camposComErro.forEach(function (campo) {
         campo.classList.remove("is-invalid");
@@ -48,19 +73,39 @@ function limparErros() {
     });
 }
 
+// Devolve a data de hoje no formato "AAAA-MM-DD", o mesmo do <input type="date">.
+//Aqui usamos a data local do usuário.
+function dataDeHoje() {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0"); // getMonth() começa em 0
+    const dia = String(agora.getDate()).padStart(2, "0");
+    return ano + "-" + mes + "-" + dia;
+}
+
+
+// ============================================================
+// 3) VALIDAÇÃO NO ENVIO DO FORMULÁRIO
+// ============================================================
 formulario.addEventListener("submit", function(event){
+    // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
     limparErros();
 
+    // trim() remove espaços das pontas, evitando que "     " passe como texto válido.
     const titulo = campoTitulo.value.trim();
     const descricao = campoDescricao.value.trim();
     const tipo = campoTipo.value;
     const prioridade = campoPrioridade.value;
     const projeto = campoProjeto.value;
+    const prazo = campoPrazo.value; // vem como "AAAA-MM-DD" ou "" se estiver vazio
     const status = campoStatus.value;
 
+    // "Flag" de controle: começa true e vira false se qualquer regra falhar.
     let formValido=true;
 
+    // Título: obrigatório e com no mínimo 5 caracteres.
+    // O else if evita mostrar duas mensagens ao mesmo tempo para o mesmo campo.
     if (titulo === ""){
         mostrarErro(campoTitulo, erroTitulo, "Título é um campo obrigatório");
         formValido=false;
@@ -69,6 +114,7 @@ formulario.addEventListener("submit", function(event){
         formValido=false;
     }
 
+    // Descrição: obrigatória e com no mínimo 10 caracteres
     if (descricao===""){
         mostrarErro(campoDescricao, erroDescricao, "Descrição é um campo obrigatório");
         formValido=false;
@@ -77,11 +123,11 @@ formulario.addEventListener("submit", function(event){
         formValido=false;
     }
 
+    // Selects: a primeira opção tem value="", então vazio = usuário não escolheu nada
     if (tipo===""){
         mostrarErro(campoTipo, erroTipo, "Selecione um tipo");
         formValido=false;
     }
-    
     if (prioridade === ""){
         mostrarErro(campoPrioridade, erroPrioridade, "Selecione uma prioridade");
         formValido=false;
@@ -91,14 +137,26 @@ formulario.addEventListener("submit", function(event){
         mostrarErro(campoProjeto, erroProjeto, "Selecione um projeto");
         formValido=false;
     }
-    
+
+    // Prazo: opcional. Só valida se algo foi preenchido.
+    // Cuidado: ao editar uma demanda que JÁ está atrasada, essa regra impede salvar
+    if (prazo !== "" && prazo < dataDeHoje()){
+        mostrarErro(campoPrazo, erroPrazo, "O prazo não pode ser uma data no passado");
+        formValido=false;
+    }
+
+    // Status: obrigatório. O erro agora aparece no campo de status
     if(status===""){
-        mostrarErro(campoProjeto, erroProjeto, "Selecione um Status");
+        mostrarErro(campoStatus, erroStatus, "Selecione um status");
         formValido=false
     }
 
+    // Só chega aqui com tudo válido. Por enquanto mostra um alerta e volta para a lista;
+    // nada é salvo ainda (falta enviar os dados ao backend).
     if (formValido) {
         alert("Demanda editada com sucesso!");
         window.location.href = "../gerenciamento_demandas/gerenciamento_demandas.html";
     }
 });
+
+// Ideia futura: bloquear feriados nacionais no prazo, como o texto do HTML promete.

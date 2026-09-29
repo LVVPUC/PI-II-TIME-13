@@ -44,7 +44,8 @@
     <div class="container">
         <div class="card card-cadastro-editar shadow">
             <div class="organizar-botao">
-                <p class="usuario">Demanda #12</p>
+                <!--Criar numero para demanda no backend-->
+                <p class="usuario">Demanda</p>
                 <a class="btn-voltar" href="../gerenciamento_demandas/gerenciamento_demandas.html" title="Voltar" aria-label="Voltar">🠔</a>
             </div>
 
@@ -126,12 +127,11 @@
                 <p class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
                 <div id="erroFinalizacao" class="invalid-feedback"></div>
                 <label for="status" class="rotulo">Status</label>
-                <select id="status" name="status" class="entrada">
+                <select id="select-status" name="status" class="entrada">
                     <option value="">Escolha um status</option>
                     <option value="aberta">Aberta</option>
                     <option value="andamento">Em andamento</option>
                     <option value="revisao">Em revisão</option>
-                    <option value="concluida">Concluída</option>
                 </select>
                 <div id="erroStatus" class="invalid-feedback"></div>
                 
