@@ -5,6 +5,8 @@ const form = document.querySelector('#form-comentario');
 
 const campoComentario = document.querySelector('#campo-comentario');
 const aviso = document.querySelector('#aviso');
+const statusDemanda = document.getElementById('status-demanda');
+const botaoConcluir = document.getElementById('botao-concluir');
 
 const MINIMO = 20;
 const MAXIMO = 300;
@@ -68,3 +70,10 @@ form.addEventListener('submit', (event) => {
         atualizarAviso();
     }
 });
+
+if (statusDemanda && statusDemanda.textContent.trim() === "Em andamento") {
+    if (botaoConcluir) {
+         botaoConcluir.disabled = true;
+    }
+}
+
