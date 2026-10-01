@@ -288,6 +288,13 @@ use class="entrada" em input, select e textarea
     font-size: 15px;
 }
 
+/* borda vermelha no campo especificado quando o submit encontra erro (o Bootstrap nao pinta a borda do nosso .entrada) */
+.is-invalid {
+    border-color: #dc3545;
+    outline: 2px solid #dc3545;
+    outline-offset: -1px; /* o anel fica em cima da borda, como no foco */
+}
+
 /* texto acima do campo */
 .rotulo {
     display: block;
