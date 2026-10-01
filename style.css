@@ -199,8 +199,8 @@ use sempre duas classes: class="btn btn-primario"
 }
 
 /* o Bootstrap pinta o botão clicado com as variáveis --bs-btn-active-*,
-   por isso definimos elas em vez de usar !important - sem usar  --bs-btn-active- era necessário aplicar o !important em todas as estilizações
-   pois o bootstrap sobreescriva o que definiamos*/
+    por isso definimos elas em vez de usar !important - sem usar  --bs-btn-active- era necessário aplicar o !important em todas as estilizações
+    pois o bootstrap sobreescriva o que definiamos*/
 .btn-primario:active {
     --bs-btn-active-bg: #1a3d5c; /* background */
     --bs-btn-active-border-color: #0f2539;
@@ -231,7 +231,7 @@ use sempre duas classes: class="btn btn-primario"
 
 /* apenas no caso do btn-secundario  é usado .disabled e não :disabled
    pelo fato de que o único elemento a ser desabilitado que usa btn-secundario é um link <a> */
-   .btn-secundario.disabled {
+.btn-secundario.disabled {
     --bs-btn-disabled-bg: #ffffff;
     --bs-btn-disabled-border-color: #dce1e6;
     --bs-btn-disabled-color: #1e2530;
@@ -274,7 +274,7 @@ use sempre duas classes: class="btn btn-primario"
 
 /* Nesse caso o transform aumenta o tamanho da seta do botão voltar*/
 .btn-voltar:hover {
-     transform: scale(1.25);
+    transform: scale(1.25);
 }
 
 /* 
@@ -292,10 +292,16 @@ use class="entrada" em input, select e textarea
 }
 
 /* borda vermelha no campo especificado quando o submit encontra erro (o Bootstrap nao pinta a borda do nosso .entrada) */
+/* ambas as classes is invalid e invalid feedback sao do bootstrap */
 .is-invalid {
     border-color: #dc3545;
     outline: 2px solid #dc3545;
     outline-offset: -1px; /* o anel fica em cima da borda, como no foco */
+}
+
+.invalid-feedback {
+    color: #c0504d;
+    font-size: 13px;
 }
 
 /* texto acima do campo */
