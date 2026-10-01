@@ -199,8 +199,8 @@ use sempre duas classes: class="btn btn-primario"
 }
 
 /* o Bootstrap pinta o botão clicado com as variáveis --bs-btn-active-*,
-   por isso definimos elas em vez de usar !important - sem usar  --bs-btn-active- era necessário aplicar o !important pois o bootstrap
-   sobreescriva o active que definiamos*/
+   por isso definimos elas em vez de usar !important - sem usar  --bs-btn-active- era necessário aplicar o !important em todas as estilizações
+   pois o bootstrap sobreescriva o que definiamos*/
 .btn-primario:active {
     --bs-btn-active-bg: #1a3d5c; /* background */
     --bs-btn-active-border-color: #0f2539;
@@ -228,7 +228,10 @@ use sempre duas classes: class="btn btn-primario"
 
 /* mesma ideia do :active - o Bootstrap pinta o botão desabilitado com as variáveis --bs-btn-disabled-*,
    sem elas o botão perde a cor de fundo (a opacidade e o bloqueio do clique já vêm do Bootstrap) */
-.btn-secundario:disabled {
+
+/* apenas no caso do btn-secundario  é usado .disabled e não :disabled
+   pelo fato de que o único elemento a ser desabilitado que usa btn-secundario é um link <a> */
+   .btn-secundario.disabled {
     --bs-btn-disabled-bg: #ffffff;
     --bs-btn-disabled-border-color: #dce1e6;
     --bs-btn-disabled-color: #1e2530;

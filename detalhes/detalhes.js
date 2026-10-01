@@ -73,13 +73,6 @@ form.addEventListener('submit', (event) => {
     }
 });
 
-// Vai para a tela de editar ao clicar no botão (antes estava por link a)
-if (botaoEditar) {
-    botaoEditar.addEventListener('click', () => {
-        window.location.href = "../cadastro/editar.html";
-    });
-}
-
 // Lê o status uma vez só pra usar nas regras dos botões abaixo (operador ternário)
 const statusAtual = statusDemanda ? statusDemanda.textContent.trim() : "";
 
@@ -98,6 +91,9 @@ if (statusAtual === "Concluída" || statusAtual === "Cancelada") {
         botaoCancelar.disabled = true;
     }
     if (botaoEditar) {
-        botaoEditar.disabled = true;
+        /* pelo fato de botaoEditar ser um link é necessário desabilitar a página que ele referencia */
+        botaoEditar.removeAttribute('href');
+        botaoEditar.setAttribute('aria-disabled', 'true'); /* avisa os leitores de tela que o link está desabilitado */
+        botaoEditar.classList.add('disabled');
     }
 }

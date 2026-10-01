@@ -123,6 +123,12 @@ section h2 {
     --bs-btn-disabled-color: #1f7a3d;
 }
 
+.desabilitado {
+    background-color: #ffffff;
+    border-color: #dce1e6;
+    color: #1e2530;;
+}
+
 /* botões de ação da demanda empilhados, um embaixo do outro */
 .detalhes-acoes-demanda {
     display: flex;
