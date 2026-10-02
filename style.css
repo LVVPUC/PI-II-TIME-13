@@ -301,7 +301,7 @@ use class="entrada" em input, select e textarea
 
 .invalid-feedback {
     color: #c0504d;
-    font-size: 13px;
+    font-size: medium;
 }
 
 /* texto acima do campo */
