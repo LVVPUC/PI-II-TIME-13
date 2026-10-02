@@ -35,13 +35,16 @@ function atualizarAviso() {
     const valor = campoComentario.value;
     const erro = validar(valor);
 
+    // is-invalid e do Bootstrap: deixa a mensagem (invalid-feedback) visivel
     if (erro !== null) {
+        campoComentario.classList.add("is-invalid");
         aviso.textContent = erro;
+        aviso.className = "invalid-feedback";
     } else {
+        campoComentario.classList.remove("is-invalid");
         aviso.textContent = `${valor.trim().length}/${MAXIMO}`;
+        aviso.className = "mensagem";
     }
-    
-    aviso.className = "mensagem";
 }
 
 // Some com a mensagem e a borda vermelha
@@ -51,11 +54,7 @@ function limparAviso() {
     aviso.className = "";
 }
 
-campoComentario.addEventListener('input', () => {
-    // Limpa o erro do submit assim que a pessoa volta a digitar
-    campoComentario.classList.remove("is-invalid");
-    atualizarAviso();
-});
+campoComentario.addEventListener('input', atualizarAviso);
 
 // Se o campo estiver vazio e fora do foco tira as mensagens e o erro (indica que o usuário não vai comentar)
 campoComentario.addEventListener('blur', () => {
@@ -68,7 +67,6 @@ form.addEventListener('submit', (event) => {
     // Impede o envio do formulário se o comentário não for válido
     if (validar(campoComentario.value) !== null) {
         event.preventDefault();
-        campoComentario.classList.add("is-invalid");
         atualizarAviso();
     }
 });
