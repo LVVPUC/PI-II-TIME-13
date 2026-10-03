@@ -125,7 +125,7 @@
                 <label for="prazo-finalizacao" class="rotulo">Prazo de Finalização (opcional)</label>
                 <input id="prazo-finalizacao" class="entrada linha-completa" name="prazo-finalizacao" type="date">
                 <p class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
-                <div id="erroFinalizacao" class="invalid-feedback"></div>
+                <div id="erroPrazo" class="invalid-feedback"></div>
                 <label for="status" class="rotulo">Status</label>
                 <select id="select-status" name="status" class="entrada">
                     <option value="">Escolha um status</option>
@@ -140,10 +140,11 @@
                     <button class="btn btn-secundario" type="reset" form="form-editar">Limpar</button>
                     <button class="btn btn-primario" type="submit" form="form-editar">Editar demanda</button>
                 </div>
-            </form>
             </section>
+            </form>
             </div>
         </div>
+        <!-- VÍNCULO DO JAVASCRIPT-->
         <script src="editar.js"></script>
 </body>
 
