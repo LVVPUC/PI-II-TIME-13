@@ -54,6 +54,7 @@ function limparAviso() {
     aviso.className = "";
 }
 
+// Conforme o usuário digita no campo vai atualizando a mensagem de erro
 campoComentario.addEventListener('input', atualizarAviso);
 
 // Se o campo estiver vazio e fora do foco tira as mensagens e o erro (indica que o usuário não vai comentar)
