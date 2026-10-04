@@ -5,9 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalhes</title>
+    <link rel="icon" href="../assets/farol.svg" type="image/svg+xml">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="detalhes.css">
+    <script src="detalhes.js" defer></script>
 </head>
 <body>
     <!--cabeçalho padrão-->
@@ -16,9 +18,7 @@
             <div class="col-12">
                 <div class="cabecalho">
                     <div class="marca">
-                        <span class="marca-simbolo"></span>
-                        Gerenciamento de demandas
-                    </div>
+                        <span class="marca-simbolo"></span>Farol</div>
 
                     <nav class="menu">
                         <a href="../dashboard/dashboard.html">Dashboard</a>
@@ -78,10 +78,13 @@
                     </section>
 
                     <!--campo pra escrever e enviar um novo comentário-->
-                    <textarea class="entrada detalhes-campo-comentario" id="adicionar-comentario" placeholder="Adicionar um comentário"></textarea>
-                    <div class="detalhes-comentar-acao">
-                        <button class="btn btn-primario" type="button">Comentar</button>
-                    </div>
+                    <form id="form-comentario">
+                        <textarea class="entrada detalhes-campo-comentario" id="campo-comentario" placeholder="Adicionar um comentário"></textarea>
+                        <span id="aviso" class=""></span>
+                        <div class="detalhes-comentar-acao">
+                            <button class="btn btn-primario" type="submit">Comentar</button>
+                        </div>
+                    </form>
                 </div>
             </div>
             <!--coluna do card 2, só organiza o grid-->
@@ -110,7 +113,7 @@
                     
                     <section>
                         <h2 class="detalhes-titulo-secao">Status</h2>
-                        <span class="etiqueta alinhamento-etiqueta status-em-andamento">Em andamento</span>
+                        <span id="status-demanda" class="etiqueta alinhamento-etiqueta status-em-andamento">Em andamento</span>
                     </section>
 
                     <section>
@@ -132,10 +135,10 @@
                     <!--ações que mudam o estado da demanda-->
                     <section class="detalhes-acoes-demanda">
                         <!-- TODO: Implementar pop-up de confirmação para concluir demanda -->
-                        <button class="btn btn-concluir" type="button">Concluir</button>
-                        <a class="btn btn-secundario" href="../cadastro/editar.html">Editar</a>
+                        <button id="botao-concluir" class="btn btn-concluir" type="button">Concluir</button>
+                        <a href="../cadastro/editar.html" id="botao-editar" class="btn btn-secundario">Editar</a>
                         <!-- TODO: Implementar pop-up de confirmação para cancelar demanda -->
-                        <button class="btn btn-perigo" type="button">Cancelar</button>
+                        <button id="botao-cancelar" class="btn btn-perigo" type="button">Cancelar</button>
                     </section>
                 </div>
             </div>

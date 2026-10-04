@@ -83,6 +83,12 @@ section h2 {
 .detalhes-campo-comentario {
     min-height: 100px;
     margin-bottom: 10px;
+    resize: vertical; /* textarea: deixa esticar só pra baixo, sem quebrar a largura do card */
+}
+
+.mensagem {
+    font-size: medium;
+    color: #999;
 }
 
 /* empurra o botão "Comentar" pra direita, embaixo do campo de texto */
@@ -103,6 +109,24 @@ section h2 {
     background-color: #e9f5ec;
     border-color: #1f7a3d;
     color: #1f7a3d;
+}
+
+.btn-concluir:active {
+    --bs-btn-active-bg: #d4f0dc;
+    --bs-btn-active-border-color: #1f7a3d;
+    --bs-btn-active-color: #1f7a3d;
+}
+
+.btn-concluir:disabled {
+    --bs-btn-disabled-bg: #e9f5ec;
+    --bs-btn-disabled-border-color: #b8f5cc;
+    --bs-btn-disabled-color: #1f7a3d;
+}
+
+.desabilitado {
+    background-color: #ffffff;
+    border-color: #dce1e6;
+    color: #1e2530;;
 }
 
 /* botões de ação da demanda empilhados, um embaixo do outro */

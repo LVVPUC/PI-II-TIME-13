@@ -65,15 +65,11 @@ section form {
     margin: 0;
 }
 
-.mostrarErro{
-    background-color: rgb(255, 146, 146);
-    border-radius: 4px;
-    border-color: rgb(255, 94, 94);
-    text-align: center;
+.invalid-feedback{
+    margin: 0 0 0 5px;
     font-size: small;
-    margin: -10px 0 10px 0;
-    color: black;
 }
+
 
 /* BOTÕES */
 .btn-container {

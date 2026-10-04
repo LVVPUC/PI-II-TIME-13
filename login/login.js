@@ -37,7 +37,7 @@ formulario.addEventListener("submit",function(event){
     }
     // || = "ou": entra se qualquer uma das duas regras falhar, as duas tem a mesma mensagem
     else if (campoUsuario.validity.typeMismatch || campoUsuario.validity.patternMismatch) {
-        mostrarErro(campoUsuario, erroUsuario, "Digite um e-mail válido, como usuario@equipe.com.");
+        mostrarErro(campoUsuario, erroUsuario, "Digite um e-mail válido, como usuario@equipe.com");
         formularioValido = false;
     }
     // pega o que a pessoa digitou na hora do clique

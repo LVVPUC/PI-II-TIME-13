@@ -1,6 +1,6 @@
 /*
 style.css - base visual do PI-II
-Autor: Vinicius Hegues Baiocco
+Autor: Vinicius Hegues Baiocco / Leonardo Varela Vacari
 
 Contem apenas o que se repete nas cinco telas:
 cores, fonte, cabecalho, botoes, campos e card.
@@ -75,12 +75,12 @@ usuario a direita, aparece em todas as telas menos o login.
     font-weight: bold;
 }
 
-/* quadrado azul ao lado do nome do sistema */
+/* icone do farol ao lado do nome do sistema.
+o caminho do url() e relativo a este arquivo (raiz), nao a pagina html */
 .marca-simbolo {
     width: 26px;
     height: 26px;
-    background-color: #2d5f8a;
-    border-radius: 6px;
+    background: url("assets/farol.svg") center / contain no-repeat;
 }
 
 .menu {
@@ -179,15 +179,32 @@ use sempre duas classes: class="btn btn-primario"
     box-shadow: 0 8px 16px rgba(30, 37, 48, 0.12);
 }
 
+/* :active é para quando o botão é clicado, a sombra interna dá a sensação de pressionado
+   vale para todos os botões, então as classes de cor não precisam repetir o box-shadow */
+.btn:active {
+    box-shadow: inset 0 2px 4px rgba(30, 37, 48, 0.25);
+}
+
 /* acao principal: entrar, salvar demanda, nova demanda, comentar */
 .btn-primario {
     background-color: #2d5f8a;
+    border-color: #244d71;
     color: #ffffff;
 }
 
 .btn-primario:hover {
     background-color: #244d71;
+    border-color: #1e2530;  
     color: #ffffff;
+}
+
+/* o Bootstrap pinta o botão clicado com as variáveis --bs-btn-active-*,
+    por isso definimos elas em vez de usar !important - sem usar  --bs-btn-active- era necessário aplicar o !important em todas as estilizações
+    pois o bootstrap sobreescriva o que definiamos*/
+.btn-primario:active {
+    --bs-btn-active-bg: #1a3d5c; /* background */
+    --bs-btn-active-border-color: #0f2539;
+    --bs-btn-active-color: #ffffff;
 }
 
 /* acao secundaria: Cancelar, Editar */
@@ -203,6 +220,23 @@ use sempre duas classes: class="btn btn-primario"
     color: #1e2530;
 }
 
+.btn-secundario:active {
+    --bs-btn-active-bg: #f1f3f5;
+    --bs-btn-active-border-color: #1e2530;
+    --bs-btn-active-color: #1e2530;
+}
+
+/* mesma ideia do :active - o Bootstrap pinta o botão desabilitado com as variáveis --bs-btn-disabled-*,
+   sem elas o botão perde a cor de fundo (a opacidade e o bloqueio do clique já vêm do Bootstrap) */
+
+/* apenas no caso do btn-secundario  é usado .disabled e não :disabled
+   pelo fato de que o único elemento a ser desabilitado que usa btn-secundario é um link <a> */
+.btn-secundario.disabled {
+    --bs-btn-disabled-bg: #ffffff;
+    --bs-btn-disabled-border-color: #dce1e6;
+    --bs-btn-disabled-color: #1e2530;
+}
+
 /* acao destrutiva: Cancelar demanda */
 .btn-perigo {
     background-color: #fbeaea;
@@ -214,6 +248,18 @@ use sempre duas classes: class="btn btn-primario"
     background-color: #fbeaea;
     border-color: #c0504d;
     color: #c0504d;
+}
+
+.btn-perigo:active {
+    --bs-btn-active-bg: #f7dcdc;
+    --bs-btn-active-border-color: #c0504d;
+    --bs-btn-active-color: #c0504d;
+}
+
+.btn-perigo:disabled {
+    --bs-btn-disabled-bg: #fbeaea;
+    --bs-btn-disabled-border-color: #f8d9d3;
+    --bs-btn-disabled-color: #c0504d;
 }
 
 .btn-voltar {
@@ -228,7 +274,7 @@ use sempre duas classes: class="btn btn-primario"
 
 /* Nesse caso o transform aumenta o tamanho da seta do botão voltar*/
 .btn-voltar:hover {
-     transform: scale(1.25);
+    transform: scale(1.25);
 }
 
 /* 
@@ -243,6 +289,19 @@ use class="entrada" em input, select e textarea
     border-radius: 6px;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 15px;
+}
+
+/* borda vermelha no campo especificado quando o submit encontra erro (o Bootstrap nao pinta a borda do nosso .entrada) */
+/* ambas as classes is invalid e invalid feedback sao do bootstrap */
+.is-invalid {
+    border-color: #dc3545;
+    outline: 2px solid #dc3545;
+    outline-offset: -1px; /* o anel fica em cima da borda, como no foco */
+}
+
+.invalid-feedback {
+    color: #c0504d;
+    font-size: medium;
 }
 
 /* texto acima do campo */
