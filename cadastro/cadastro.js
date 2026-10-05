@@ -21,6 +21,7 @@ const erroTipo = document.querySelector("#erroTipo");
 const erroPrioridade = document.querySelector("#erroPrioridade");
 const erroProjeto = document.querySelector("#erroProjeto");
 const erroPrazo = document.querySelector("#erroPrazo");
+const dicaPrazo = document.querySelector("#dica-prazo");
 
 // Responsável e status ficam de fora de propósito:
 // o responsável é opcional e o status é fixo ("Aberta", select desabilitado).
@@ -67,6 +68,8 @@ function limparErros() {
     mensagensDeErro.forEach(function (elementoErro) {
         elementoErro.innerText = "";
     });
+
+    dicaPrazo.classList.remove("oculto");
 }
 
 // Devolve a data de hoje no formato "AAAA-MM-DD", o mesmo do <input type="date">.
@@ -137,6 +140,7 @@ formulario.addEventListener("submit", function(event){
     // Como o formato é "AAAA-MM-DD", comparar as strings direto funciona
     if (prazo !== "" && prazo < dataDeHoje()){
         mostrarErro(campoPrazo, erroPrazo, "O prazo não pode ser uma data no passado");
+        dicaPrazo.classList.add("oculto");
         formValido=false;
     }
 

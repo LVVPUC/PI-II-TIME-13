@@ -24,6 +24,7 @@ const erroPrioridade = document.querySelector("#erroPrioridade");
 const erroProjeto = document.querySelector("#erroProjeto");
 const erroPrazo = document.querySelector("#erroPrazo");
 const erroStatus = document.querySelector("#erroStatus");
+const dicaPrazo = document.querySelector("#dica-prazo");
 
 // O responsável fica de fora de propósito, pois é opcional.
 // O prazo também é opcional, mas quando preenchido é validado (ver seção 3).
@@ -71,6 +72,8 @@ function limparErros() {
     mensagensDeErro.forEach(function (elementoErro) {
         elementoErro.innerText = "";
     });
+
+    dicaPrazo.classList.remove("oculto");
 }
 
 // Devolve a data de hoje no formato "AAAA-MM-DD", o mesmo do <input type="date">.
@@ -142,6 +145,7 @@ formulario.addEventListener("submit", function(event){
     // Cuidado: ao editar uma demanda que JÁ está atrasada, essa regra impede salvar
     if (prazo !== "" && prazo < dataDeHoje()){
         mostrarErro(campoPrazo, erroPrazo, "O prazo não pode ser uma data no passado");
+        dicaPrazo.classList.add("oculto");
         formValido=false;
     }
 
