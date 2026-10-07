@@ -69,12 +69,6 @@ section form {
     margin: 0;
 }
 
-.invalid-feedback{
-    margin: 0 0 0 5px;
-    font-size: small;
-}
-
-
 /* BOTÕES */
 .btn-container {
     display: flex;

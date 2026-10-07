@@ -25,12 +25,12 @@ const dicaPrazo = document.querySelector("#dica-prazo");
 
 // Responsável e status ficam de fora de propósito:
 // o responsável é opcional e o status é fixo ("Aberta", select desabilitado).
-// O prazo também é opcional, mas quando preenchido é validado (ver seção 3).
+// O prazo também é opcional, mas quando preenchido é validado (ver seção 4).
 
 // Arrays usados para limpar todos os erros de uma vez (ver limparErros).
+// Título e descrição NÃO estão aqui: eles têm contador próprio (ver seção 3),
+// que não pode ser apagado a cada envio.
 const camposComErro = [
-    campoTitulo,
-    campoDescricao,
     campoTipo,
     campoPrioridade,
     campoProjeto,
@@ -38,8 +38,6 @@ const camposComErro = [
 ];
 
 const mensagensDeErro = [
-    erroTitulo,
-    erroDescricao,
     erroTipo,
     erroPrioridade,
     erroProjeto,
@@ -84,7 +82,85 @@ function dataDeHoje() {
 
 
 // ============================================================
-// 3) VALIDAÇÃO NO ENVIO DO FORMULÁRIO
+// 3) CONTADORES DE CARACTERES (TÍTULO E DESCRIÇÃO)
+// ============================================================
+// Limites de cada campo (ajuste conforme o que o enunciado pedir).
+const MINIMO_TITULO = 5;
+const MAXIMO_TITULO = 50;
+const MINIMO_DESCRICAO = 10;
+const MAXIMO_DESCRICAO = 200;
+
+// Devolve a mensagem de erro ou null se o texto estiver válido.
+function validarTexto(valor, mensagemObrigatorio, minimo, maximo) {
+    const tamanho = valor.trim().length;
+
+    if (tamanho === 0) {
+        return mensagemObrigatorio;
+    }
+    if (tamanho < minimo) {
+        return `Mínimo: ${minimo} caracteres - [${tamanho}]`;
+    }
+    if (tamanho > maximo) {
+        return `Máximo: ${maximo} caracteres - [${tamanho}]`;
+    }
+    return null;
+}
+
+// Mostra o erro (vermelho) ou o contador (neutro) no mesmo espaço.
+function atualizarAviso(campo, elementoErro, mensagemObrigatorio, minimo, maximo) {
+    const valor = campo.value;
+    const erro = validarTexto(valor, mensagemObrigatorio, minimo, maximo);
+
+    if (erro !== null) {
+        campo.classList.add("is-invalid");
+        elementoErro.textContent = erro;
+        elementoErro.classList.add("invalid-feedback");
+        elementoErro.classList.remove("form-text");
+    } else {
+        campo.classList.remove("is-invalid");
+        elementoErro.textContent = `${valor.trim().length}/${maximo}`;
+        elementoErro.classList.remove("invalid-feedback");
+        elementoErro.classList.add("form-text");
+    }
+}
+
+// Contador neutro, sem erro (usado quando a página abre com o campo vazio).
+function mostrarContadorInicial(campo, elementoErro, maximo) {
+    campo.classList.remove("is-invalid");
+    elementoErro.textContent = `0/${maximo}`;
+    elementoErro.classList.remove("invalid-feedback");
+    elementoErro.classList.add("form-text");
+}
+
+// Atalhos para cada campo, para não repetir os parâmetros.
+function atualizarAvisoTitulo() {
+    atualizarAviso(campoTitulo, erroTitulo, "Título é um campo obrigatório", MINIMO_TITULO, MAXIMO_TITULO);
+}
+
+function atualizarAvisoDescricao() {
+    atualizarAviso(campoDescricao, erroDescricao, "Descrição é um campo obrigatório", MINIMO_DESCRICAO, MAXIMO_DESCRICAO);
+}
+
+// Atualiza a cada letra digitada
+campoTitulo.addEventListener("input", atualizarAvisoTitulo);
+campoDescricao.addEventListener("input", atualizarAvisoDescricao);
+
+// Estado ao abrir a página
+if (campoTitulo.value.trim() === "") {
+    mostrarContadorInicial(campoTitulo, erroTitulo, MAXIMO_TITULO);
+} else {
+    atualizarAvisoTitulo();
+}
+
+if (campoDescricao.value.trim() === "") {
+    mostrarContadorInicial(campoDescricao, erroDescricao, MAXIMO_DESCRICAO);
+} else {
+    atualizarAvisoDescricao();
+}
+
+
+// ============================================================
+// 4) VALIDAÇÃO NO ENVIO DO FORMULÁRIO
 // ============================================================
 formulario.addEventListener("submit", function(event){
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
@@ -102,24 +178,18 @@ formulario.addEventListener("submit", function(event){
     // "Flag" de controle: começa true e vira false se qualquer regra falhar.
     let formValido=true;
 
-    // Título: obrigatório e com no mínimo 5 caracteres.
-    // O else if evita mostrar duas mensagens ao mesmo tempo para o mesmo campo.
-    if (titulo === ""){
-        mostrarErro(campoTitulo, erroTitulo, "Título é um campo obrigatório");
-        formValido=false;
-    }else if (titulo.length < 5){
-        mostrarErro(campoTitulo, erroTitulo, "Título deve conter pelo menos 5 caracteres");
+    // Título: usa a mesma validação do contador (obrigatório, mínimo e máximo).
+    // atualizarAvisoTitulo() mostra o erro, ou mantém o contador se estiver tudo certo.
+    if (validarTexto(titulo, "Título é um campo obrigatório", MINIMO_TITULO, MAXIMO_TITULO) !== null){
         formValido=false;
     }
+    atualizarAvisoTitulo();
 
-    // Descrição: obrigatória e com no mínimo 10 caracteres
-    if (descricao===""){
-        mostrarErro(campoDescricao, erroDescricao, "Descrição é um campo obrigatório");
-        formValido=false;
-    }else if (descricao.length < 10){
-        mostrarErro(campoDescricao, erroDescricao, "Descrição deve conter pelo menos 10 caracteres");
+    // Descrição: mesma lógica do título.
+    if (validarTexto(descricao, "Descrição é um campo obrigatório", MINIMO_DESCRICAO, MAXIMO_DESCRICAO) !== null){
         formValido=false;
     }
+    atualizarAvisoDescricao();
 
     // Selects: a primeira opção tem value="", então vazio = usuário não escolheu nada
     if (tipo===""){
