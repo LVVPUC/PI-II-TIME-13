@@ -9,8 +9,8 @@
     <link rel="icon" href="../assets/farol.svg" type="image/svg+xml">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="cadastro_editar.css">
+    <link rel="stylesheet" href="../css/padrao.css">
+    <link rel="stylesheet" href="../css/cadastro_edicao.css">
 </head>
 
 <body>
@@ -25,15 +25,15 @@
                         <span class="marca-simbolo"></span>Farol</div>
 
                     <nav class="menu">
-                        <a href="../dashboard/dashboard.html">Dashboard</a>
-                        <a href="../gerenciamento_demandas/gerenciamento_demandas.html" class="ativo">Demandas</a>
+                        <a href="../index.html">Dashboard</a>
+                        <a href="listagem.html" class="ativo">Demandas</a>
                     </nav>
 
                     <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
                     <details class="detalhes-usuario-menu">
                         <summary class="detalhes-usuario-botao">Ana Souza</summary>
                         <ul class="detalhes-usuario-dropdown shadow">
-                            <li><a href="../login/login.html">Sair</a></li>
+                            <li><a href="login.html">Sair</a></li>
                         </ul>
                     </details>
                 </div>
@@ -46,7 +46,7 @@
             <div class="organizar-botao">
                 <!--Criar numero para demanda no backend-->
                 <p class="usuario">Demanda</p>
-                <a class="btn-voltar" href="../gerenciamento_demandas/gerenciamento_demandas.html" title="Voltar" aria-label="Voltar">🠔</a>
+                <a class="btn-voltar" href="listagem.html" title="Voltar" aria-label="Voltar">🠔</a>
             </div>
 
             <h2 id="titulo-demanda">Editar Demanda</h2>
@@ -145,7 +145,7 @@
             </div>
         </div>
         <!-- VÍNCULO DO JAVASCRIPT-->
-        <script src="editar.js"></script>
+        <script src="../js/edicao/edicao.js"></script>
 </body>
 
 </html>

@@ -6,15 +6,13 @@
 // ============================================================
 // Obs.: estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
 // O valor só é lido dentro do evento de submit, com ".value".
-const formulario=document.querySelector("#form-editar");
-
+const formulario=document.querySelector("#form-cadastro");
 const campoTitulo=document.querySelector("#titulo")
 const campoDescricao=document.querySelector("#descricao")
 const campoTipo=document.querySelector("#select-tipo")
 const campoPrioridade=document.querySelector("#select-prioridade")
 const campoProjeto=document.querySelector("#select-projeto")
 const campoPrazo=document.querySelector("#prazo-finalizacao")
-const campoStatus=document.querySelector("#select-status");
 
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
@@ -23,10 +21,10 @@ const erroTipo = document.querySelector("#erroTipo");
 const erroPrioridade = document.querySelector("#erroPrioridade");
 const erroProjeto = document.querySelector("#erroProjeto");
 const erroPrazo = document.querySelector("#erroPrazo");
-const erroStatus = document.querySelector("#erroStatus");
 const dicaPrazo = document.querySelector("#dica-prazo");
 
-// O responsável fica de fora de propósito, pois é opcional.
+// Responsável e status ficam de fora de propósito:
+// o responsável é opcional e o status é fixo ("Aberta", select desabilitado).
 // O prazo também é opcional, mas quando preenchido é validado (ver seção 4).
 
 // Arrays usados para limpar todos os erros de uma vez (ver limparErros).
@@ -37,7 +35,6 @@ const camposComErro = [
     campoPrioridade,
     campoProjeto,
     campoPrazo,
-    campoStatus
 ];
 
 const mensagensDeErro = [
@@ -45,7 +42,6 @@ const mensagensDeErro = [
     erroPrioridade,
     erroProjeto,
     erroPrazo,
-    erroStatus
 ];
 
 
@@ -149,8 +145,7 @@ function atualizarAvisoDescricao() {
 campoTitulo.addEventListener("input", atualizarAvisoTitulo);
 campoDescricao.addEventListener("input", atualizarAvisoDescricao);
 
-// Estado ao abrir a página.
-// Na edição os campos normalmente já vêm preenchidos, então mostra o contador real.
+// Estado ao abrir a página
 if (campoTitulo.value.trim() === "") {
     mostrarContadorInicial(campoTitulo, erroTitulo, MAXIMO_TITULO);
 } else {
@@ -179,7 +174,6 @@ formulario.addEventListener("submit", function(event){
     const prioridade = campoPrioridade.value;
     const projeto = campoProjeto.value;
     const prazo = campoPrazo.value; // vem como "AAAA-MM-DD" ou "" se estiver vazio
-    const status = campoStatus.value;
 
     // "Flag" de controle: começa true e vira false se qualquer regra falhar.
     let formValido=true;
@@ -213,25 +207,24 @@ formulario.addEventListener("submit", function(event){
     }
 
     // Prazo: opcional. Só valida se algo foi preenchido.
-    // Cuidado: ao editar uma demanda que JÁ está atrasada, essa regra impede salvar
+    // Como o formato é "AAAA-MM-DD", comparar as strings direto funciona
     if (prazo !== "" && prazo < dataDeHoje()){
         mostrarErro(campoPrazo, erroPrazo, "O prazo não pode ser uma data no passado");
         dicaPrazo.classList.add("oculto");
         formValido=false;
     }
 
-    // Status: obrigatório. O erro aparece no campo de status
-    if(status===""){
-        mostrarErro(campoStatus, erroStatus, "Selecione um status");
-        formValido=false
-    }
-
-    // Só chega aqui com tudo válido. Por enquanto mostra um alerta e volta para a lista;
-    // nada é salvo ainda (falta enviar os dados ao backend).
+    // Só chega aqui com tudo válido. Por enquanto apenas redireciona para a lista;
+    // nada é salvo ainda (falta enviar os dados ao backend, ver TO DO).
     if (formValido) {
-        alert("Demanda editada com sucesso!");
-        window.location.href = "../gerenciamento_demandas/gerenciamento_demandas.html";
+        window.location.href = "listagem.html";
     }
 });
 
-// Ideia futura: bloquear feriados nacionais no prazo, como o texto do HTML promete.
+//TO DO
+//
+//- Botar mensagem de quando cadastro der certo
+//- Melhorar o design das caixas de erro
+//- Mandar para o backend
+//- bloquear feriados nacionais no prazo
+//

@@ -1,19 +1,19 @@
 /*
-dashboard.css - regras exclusivas da tela Dashboard
+index.css - regras exclusivas da tela Dashboard
 Autor: Guilherme Luis da Silveira
 
 So entra aqui o que NAO se repete nas outras quatro telas.
-Cor, fonte, cabecalho, botao e a caixa .card generica estao no style.css.
+Cor, fonte, cabecalho, botao e a caixa .card generica estao no padrao.css.
 
 Ordem de carregamento no <head>:
-  bootstrap.min.css  ->  style.css  ->  dashboard.css
+  bootstrap.min.css  ->  padrao.css  ->  index.css
 */
 
 
 /* 
    Container proprio desta tela
 
-   O style.css define .container com 992px. Esta tela precisa de
+   O padrao.css define .container com 992px. Esta tela precisa de
    mais largura por causa das tabelas de 6 colunas, entao uso um
    nome proprio em vez de alterar o arquivo do grupo.
 */
@@ -53,7 +53,7 @@ h1 {
 /* 
    Cabecalho
 
-   O .menu e o .menu a vem do style.css (arquivo do grupo).
+   O .menu e o .menu a vem do padrao.css (arquivo do grupo).
    Aqui so acrescento o comportamento de hover, sem alterar la.
 
 */
