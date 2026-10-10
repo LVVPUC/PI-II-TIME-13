@@ -28,8 +28,8 @@ Precisa do **Node.js 24 (LTS)**. Confira com `node --version`.
 
 ```bash
 cd backend
-npm install      # só na primeira vez: baixa o Express
-node index.js    # liga o servidor
+npm install      # só na primeira vez: baixa o Express e o TypeScript
+npm start        # compila o TypeScript (src/ -> lib/) e liga o servidor; recompila sozinho ao salvar
 ```
 
 Abra http://localhost:3000 no navegador. Deve aparecer *Servidor do PI-II funcionando!*. Para desligar, aperte `Ctrl + C` no terminal.

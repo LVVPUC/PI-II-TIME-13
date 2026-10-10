@@ -1,0 +1,14 @@
+{
+  "extends": "@tsconfig/recommended/tsconfig.json", // já liga "strict", "esModuleInterop" e "module": "commonjs"
+  "compilerOptions": {
+    "rootDir": "src", // onde fica o código TypeScript
+    "outDir": "lib", // onde sai o JavaScript compilado
+    "sourceMap": true, // erros e debug apontam para a linha do .ts
+    "noImplicitReturns": true, // todo caminho da função precisa retornar valor
+    "noEmitOnError": true, // não gera JS se tiver erro de compilação
+    "noUnusedLocals": true // avisa sobre variáveis declaradas e não usadas
+  },
+  "compileOnSave": true,
+  "include": ["src"],
+  "exclude": ["**/*.spec.ts"] // arquivos de teste automatizado não entram no lib/
+}

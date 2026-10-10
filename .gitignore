@@ -2,3 +2,6 @@
 
 # criada pelo "npm install", nao vai pro GitHub
 node_modules/
+
+# gerada pelo "tsc" a partir de backend/src, nao vai pro GitHub
+backend/lib/
