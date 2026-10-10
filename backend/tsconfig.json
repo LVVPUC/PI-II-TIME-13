@@ -9,6 +9,5 @@
     "noUnusedLocals": true // avisa sobre variáveis declaradas e não usadas
   },
   "compileOnSave": true,
-  "include": ["src"],
-  "exclude": ["**/*.spec.ts"] // arquivos de teste automatizado não entram no lib/
+  "include": ["src"]
 }
