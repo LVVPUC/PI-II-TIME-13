@@ -84,6 +84,6 @@ formulario.addEventListener("submit",function(event){
         formularioValido = false;
     }
     if (formularioValido) {
-        window.location.href = "../dashboard/dashboard.html";
+        window.location.href = "../index.html";
     }
 });
