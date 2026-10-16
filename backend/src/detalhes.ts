@@ -6,14 +6,14 @@
 
 import { Router, Request, Response } from "express";
 
-import {demandas, comentarios} from "./dados";
+import {demandas, comentarios, usuarios, Comentario} from "./dados";
 
 const router = Router()
 
 router.get("/demandas/:id", (req:Request, res:Response) => {
-    const id = Number(req.params.id);
+    const demandaId = Number(req.params.id);
 
-    const demanda = demandas.find((elemento) => elemento.id === id); // Achar a demanda no array
+    const demanda = demandas.find((elemento) => elemento.id === demandaId); // Achar a demanda no array
 
     if (!demanda) { // Caso não exista retorna 404
         return res.status(404).json({
@@ -21,17 +21,17 @@ router.get("/demandas/:id", (req:Request, res:Response) => {
             erro: "Not Found",
             mensagem: "Demanda não encontrada"
         });
-    } else {
-        return res.status(200).json(demanda);
     }
+
+    return res.status(200).json(demanda);
 });
 
 router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
-    const id = Number(req.params.id);
+    const demandaId = Number(req.params.id);
 
     // some() retorna true / false, é útil nesse caso pois não vamos utilizar o objeto demanda, só queremos 
     // saber se ele existe, se fosse uilizado o find ele retornaria o objeto inteiro mesmo que nós não fossemos utilizar
-    const demanda = demandas.some((elemento) => elemento.id === id);
+    const demanda = demandas.some((elemento) => elemento.id === demandaId);
 
     if (!demanda) {
         return res.status(404).json({
@@ -39,12 +39,89 @@ router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
             erro: "Not Found",
             mensagem: "Demanda não encontrada"
         });
-    } else {
-        // Pega todos os comentários com demandaID igual o ID do parâmetro
-        const comentariosDemanda = comentarios.filter((elemento) => elemento.demandaId === id);  
+    } 
+    // Pega todos os comentários com demandaID igual o ID do parâmetro
+    const comentariosDemanda = comentarios.filter((elemento) => elemento.demandaId === demandaId);  
 
-        return res.status(200).json(comentariosDemanda);
+    return res.status(200).json(comentariosDemanda);
+});
+
+router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
+    const demandaId = Number(req.params.id);
+
+    const demanda = demandas.some((elemento) => elemento.id === demandaId);
+
+    if (!demanda) {
+        return res.status(404).json({
+            status: "404",
+            erro: "Not Found",
+            mensagem: "Demanda não encontrada"
+        });
+    } 
+
+    const {usuarioId, texto} = req.body; // Pega apenas o usuarioId e texto pois id da demanda vem no parâmetro, id do comentário e data/hora são gerados automaticamente
+
+    const usuario = usuarios.some((elemento) => elemento.id === usuarioId); 
+
+    if (!usuarioId && !texto) {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "Usuário e texto não informados"
+        });
     }
+
+    if (!usuarioId) {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "Usuário não informado"
+        });
+    }
+
+    if (!usuario) {
+        return res.status(404).json({
+            status: "404",
+            erro: "Not Found",
+            mensagem: "Usuário não encontrado"
+        });
+    }
+
+    if (!texto) {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "Texto não informado"
+        });
+    }
+    // Verificação se o comentário atinge as limitações de tamanho
+    if (texto.length < 20 || texto.length > 300) {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "Comentário não está dentro do limite de tamanho"
+        });
+    }
+
+    const id = comentarios.length + 1;
+
+    // Retorna objeto de data, hora e milissegundos
+    // 2026-10-16T18:04:35.123Z
+    const momentoAtual = new Date();
+
+    // Retorna uma string com o fuso da Suécia que força a formatação internacional, o timezone ajusta os valores do fuso para o de Brasília
+    // 2026-10-16 15:04:35
+    const dataHoraBruta = momentoAtual.toLocaleString('sv-SE', {timeZone: 'America/Sao_Paulo'});
+
+    // Substitui o espaço em branco por T (Time) indicado pela ISO 8601
+    const dataHora = dataHoraBruta.replace(' ', 'T');
+
+    const novoComentario:Comentario = {
+        id, demandaId, usuarioId, texto, dataHora
+    };
+    
+    comentarios.push(novoComentario);
+    return res.status(201).json(novoComentario);
 });
 
 export default router;
