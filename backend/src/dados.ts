@@ -7,6 +7,8 @@
  *    (Para críticas em aberto prioridade Crítica + status Aberta.)
  *  - Critério sugerido para "próximas do prazo": prazo entre hoje e hoje + 7 dias,
  *    em demandas que não estejam Concluídas nem Canceladas.
+ *  - "Atrasada" não é status: é calculada (prazo anterior a hoje e status diferente
+ *    de Concluída e Cancelada). Concluída fora do prazo: dataConclusao posterior ao prazo.
  *  - As senhas estão em texto puro apenas porque são dados de teste.
  *    Nunca devolver o campo "senha" nas respostas da API.
  */
@@ -43,7 +45,8 @@ export interface Demanda {
     responsavelId: number | null, // pode ficar em branco
     dataCriacao: string,                 
     dataAtualizacao: string,             
-    prazoFinalizacao: string | null      
+    prazoFinalizacao: string | null,
+    dataConclusao: string | null         // preenchida pelo servidor quando o status virar Concluída; null nas demais
 }
 
 export interface Comentario {
@@ -87,7 +90,8 @@ export let demandas: Demanda[] = [
         tipo: "Tarefa", prioridade: "Crítica", status: "Aberta",
         projetoId: 1, responsavelId: 4,
         dataCriacao: "2026-10-12T09:30:00", dataAtualizacao: "2026-10-12T09:30:00",
-        prazoFinalizacao: "2026-10-19"
+        prazoFinalizacao: "2026-10-19",
+        dataConclusao: null
     },
     {
         id: 2,
@@ -96,7 +100,8 @@ export let demandas: Demanda[] = [
         tipo: "Defeito", prioridade: "Crítica", status: "Aberta",
         projetoId: 2, responsavelId: null,
         dataCriacao: "2026-10-14T16:45:00", dataAtualizacao: "2026-10-14T16:45:00",
-        prazoFinalizacao: "2026-10-17"
+        prazoFinalizacao: "2026-10-17",
+        dataConclusao: null
     },
 
     // Crítica fora de Aberta (diferencia os critérios de em aberto)
@@ -107,7 +112,8 @@ export let demandas: Demanda[] = [
         tipo: "Defeito", prioridade: "Crítica", status: "Em andamento",
         projetoId: 3, responsavelId: 5,
         dataCriacao: "2026-10-05T08:15:00", dataAtualizacao: "2026-10-13T14:20:00",
-        prazoFinalizacao: "2026-10-20"
+        prazoFinalizacao: "2026-10-20",
+        dataConclusao: null
     },
     {
         id: 4,
@@ -116,7 +122,8 @@ export let demandas: Demanda[] = [
         tipo: "Tarefa", prioridade: "Crítica", status: "Em revisão",
         projetoId: 3, responsavelId: 2,
         dataCriacao: "2026-09-29T10:00:00", dataAtualizacao: "2026-10-14T11:05:00",
-        prazoFinalizacao: "2026-10-21"
+        prazoFinalizacao: "2026-10-21",
+        dataConclusao: null
     },
 
     // Abertas de outras prioridades
@@ -127,7 +134,8 @@ export let demandas: Demanda[] = [
         tipo: "Melhoria", prioridade: "Alta", status: "Aberta",
         projetoId: 3, responsavelId: 6,
         dataCriacao: "2026-10-10T13:00:00", dataAtualizacao: "2026-10-10T13:00:00",
-        prazoFinalizacao: "2026-11-15"
+        prazoFinalizacao: "2026-11-15",
+        dataConclusao: null
     },
     {
         id: 6,
@@ -136,7 +144,8 @@ export let demandas: Demanda[] = [
         tipo: "Documentação", prioridade: "Média", status: "Aberta",
         projetoId: 1, responsavelId: 5,
         dataCriacao: "2026-10-08T09:00:00", dataAtualizacao: "2026-10-08T09:00:00",
-        prazoFinalizacao: null                                  // sem prazo
+        prazoFinalizacao: null,                                  // sem prazo
+        dataConclusao: null
     },
     {
         id: 7,
@@ -145,7 +154,8 @@ export let demandas: Demanda[] = [
         tipo: "Defeito", prioridade: "Baixa", status: "Aberta",
         projetoId: 1, responsavelId: 6,
         dataCriacao: "2026-10-13T15:30:00", dataAtualizacao: "2026-10-13T15:30:00",
-        prazoFinalizacao: "2026-12-01"
+        prazoFinalizacao: "2026-12-01",
+        dataConclusao: null
     },
     {
         id: 8,
@@ -154,7 +164,8 @@ export let demandas: Demanda[] = [
         tipo: "Melhoria", prioridade: "Alta", status: "Aberta",
         projetoId: 3, responsavelId: 2,
         dataCriacao: "2026-10-09T11:40:00", dataAtualizacao: "2026-10-09T11:40:00",
-        prazoFinalizacao: "2026-10-16"                          // vence hoje
+        prazoFinalizacao: "2026-10-16",                          // vence hoje
+        dataConclusao: null
     },
     {
         id: 9,
@@ -163,7 +174,8 @@ export let demandas: Demanda[] = [
         tipo: "Documentação", prioridade: "Alta", status: "Aberta",
         projetoId: 3, responsavelId: null,
         dataCriacao: "2026-10-11T10:10:00", dataAtualizacao: "2026-10-11T10:10:00",
-        prazoFinalizacao: "2026-11-05"
+        prazoFinalizacao: "2026-11-05",
+        dataConclusao: null
     },
     {
         id: 10,
@@ -172,7 +184,8 @@ export let demandas: Demanda[] = [
         tipo: "Tarefa", prioridade: "Média", status: "Aberta",
         projetoId: 1, responsavelId: 4,
         dataCriacao: "2026-10-06T14:00:00", dataAtualizacao: "2026-10-06T14:00:00",
-        prazoFinalizacao: null
+        prazoFinalizacao: null,
+        dataConclusao: null
     },
 
     // Em andamento
@@ -183,7 +196,8 @@ export let demandas: Demanda[] = [
         tipo: "Tarefa", prioridade: "Alta", status: "Em andamento",
         projetoId: 2, responsavelId: 4,
         dataCriacao: "2026-09-28T09:20:00", dataAtualizacao: "2026-10-14T17:10:00",
-        prazoFinalizacao: "2026-10-30"
+        prazoFinalizacao: "2026-10-30",
+        dataConclusao: null
     },
     {
         id: 12,
@@ -192,7 +206,8 @@ export let demandas: Demanda[] = [
         tipo: "Defeito", prioridade: "Alta", status: "Em andamento",
         projetoId: 2, responsavelId: 4,
         dataCriacao: "2026-09-25T08:00:00", dataAtualizacao: "2026-10-12T10:30:00",
-        prazoFinalizacao: "2026-10-10"                          // atrasada
+        prazoFinalizacao: "2026-10-10",                          // atrasada
+        dataConclusao: null
     },
     {
         id: 13,
@@ -201,7 +216,8 @@ export let demandas: Demanda[] = [
         tipo: "Documentação", prioridade: "Média", status: "Em andamento",
         projetoId: 4, responsavelId: 5,
         dataCriacao: "2026-10-02T10:00:00", dataAtualizacao: "2026-10-09T16:00:00",
-        prazoFinalizacao: "2026-10-23"                          // exatamente hoje + 7 dias
+        prazoFinalizacao: "2026-10-23",                          // exatamente hoje + 7 dias
+        dataConclusao: null
     },
 
     // Em revisão
@@ -212,7 +228,8 @@ export let demandas: Demanda[] = [
         tipo: "Defeito", prioridade: "Baixa", status: "Em revisão",
         projetoId: 1, responsavelId: 6,
         dataCriacao: "2026-10-01T09:45:00", dataAtualizacao: "2026-10-15T08:50:00",
-        prazoFinalizacao: "2026-10-22"
+        prazoFinalizacao: "2026-10-22",
+        dataConclusao: null
     },
     {
         id: 15,
@@ -221,7 +238,8 @@ export let demandas: Demanda[] = [
         tipo: "Melhoria", prioridade: "Média", status: "Em revisão",
         projetoId: 1, responsavelId: 5,
         dataCriacao: "2026-09-20T13:30:00", dataAtualizacao: "2026-10-11T09:15:00",
-        prazoFinalizacao: "2026-10-25"
+        prazoFinalizacao: "2026-10-25",
+        dataConclusao: null
     },
 
     // Concluídas
@@ -232,7 +250,8 @@ export let demandas: Demanda[] = [
         tipo: "Documentação", prioridade: "Baixa", status: "Concluída",
         projetoId: 1, responsavelId: 4,
         dataCriacao: "2026-08-25T09:00:00", dataAtualizacao: "2026-09-29T15:00:00",
-        prazoFinalizacao: "2026-09-30"
+        prazoFinalizacao: "2026-09-30",
+        dataConclusao: "2026-09-29T15:00:00"
     },
     {
         id: 17,
@@ -241,7 +260,8 @@ export let demandas: Demanda[] = [
         tipo: "Tarefa", prioridade: "Alta", status: "Concluída",
         projetoId: 2, responsavelId: 6,
         dataCriacao: "2026-08-30T10:30:00", dataAtualizacao: "2026-10-04T18:00:00",
-        prazoFinalizacao: "2026-10-05"
+        prazoFinalizacao: "2026-10-05",
+        dataConclusao: "2026-10-04T18:00:00"
     },
     {
         id: 18,
@@ -249,8 +269,9 @@ export let demandas: Demanda[] = [
         descricao: "Mover as tabelas de usuários e perfis para o novo banco relacional.",
         tipo: "Tarefa", prioridade: "Alta", status: "Concluída",
         projetoId: 3, responsavelId: 5,
-        dataCriacao: "2026-09-01T08:30:00", dataAtualizacao: "2026-10-09T12:00:00",
-        prazoFinalizacao: "2026-10-10"
+        dataCriacao: "2026-09-01T08:30:00", dataAtualizacao: "2026-10-12T12:00:00",
+        prazoFinalizacao: "2026-10-10",
+        dataConclusao: "2026-10-12T12:00:00"
     },
 
     // Canceladas
@@ -261,7 +282,8 @@ export let demandas: Demanda[] = [
         tipo: "Tarefa", prioridade: "Baixa", status: "Cancelada",
         projetoId: 2, responsavelId: null,
         dataCriacao: "2026-09-10T11:00:00", dataAtualizacao: "2026-09-18T09:00:00",
-        prazoFinalizacao: null
+        prazoFinalizacao: null,
+        dataConclusao: null
     },
     {
         id: 20,
@@ -270,7 +292,8 @@ export let demandas: Demanda[] = [
         tipo: "Melhoria", prioridade: "Média", status: "Cancelada",
         projetoId: 4, responsavelId: 6,
         dataCriacao: "2026-09-15T14:00:00", dataAtualizacao: "2026-10-01T10:00:00",
-        prazoFinalizacao: "2026-10-15"                          // prazo vencido, mas cancelada (não é atraso)
+        prazoFinalizacao: "2026-10-15",                        
+        dataConclusao: null
     }
 ];
 
