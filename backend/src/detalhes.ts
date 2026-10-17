@@ -3,6 +3,10 @@
 // Rotas da tela:
 // GET /demandas/:id -> Retorna todos os campos de uma demanda (200) e (404) caso a demanda não exista
 // GET /demandas/:id/comentarios -> Retorna todos os comentários vinculados a aquela demanda (200) e (404) caso a demanda não exista
+// POST /demandas/:id/comentarios -> Faz um comentário verificando se a demanda existe (404), se o usuário existe (404) e verficando se os campos
+// foram informados corretamente (400)
+// PUT /demandas/:id/concluir -> Conclui uma demanda caso ela exista (404) e caso o status dela siga as regras de negócio (422)
+// PUT /demandas/:id/cancelar -> Cancela uma demanda caso ela exista (404) e caso o status dela siga as regras de negócio (422)
 
 import { Router, Request, Response } from "express";
 
@@ -99,7 +103,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
         return res.status(400).json({
             status: "400",
             erro: "Bad Request",
-            mensagem: "Comentário não está dentro do limite de tamanho"
+            mensagem: "Comentário não está dentro do limite de tamanho [20 - 300]"
         });
     }
 
@@ -122,6 +126,90 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
     
     comentarios.push(novoComentario);
     return res.status(201).json(novoComentario);
+});
+
+router.put("/demandas/:id/concluir", (req:Request, res:Response) => {
+    const demandaId = Number(req.params.id);
+
+    const demanda = demandas.find((elemento) => elemento.id === demandaId)
+
+    if (!demanda) {
+        return res.status(404).json({
+            status: "404",
+            erro: "Not Found",
+            mensagem: "Demanda não encontrada"
+        });
+    } 
+
+    // Verifica se os status da demanda condizem com as regras de negócio do projeto, retorna 422 caso não esteja condizente
+    if (demanda.status === "Aberta") {
+        return res.status(422).json({
+            status: "422",
+            erro: "Unprocessable Entity",
+            mensagem: "Uma demanda com status 'Aberta' não pode ser concluída"
+        })
+    }
+
+    if (demanda.status === "Em andamento") {
+        return res.status(422).json({
+            status: "422",
+            erro: "Unprocessable Entity",
+            mensagem: "Uma demanda com status 'Em andamento' não pode ser concluída"
+        })
+    }
+
+    if (demanda.status === "Concluída") {
+        return res.status(422).json({
+            status: "422",
+            erro: "Unprocessable Entity",
+            mensagem: "Uma demanda com status 'Concluída' não pode ser concluída"
+        })
+    }
+
+    if (demanda.status === "Cancelada") {
+        return res.status(422).json({
+            status: "422",
+            erro: "Unprocessable Entity",
+            mensagem: "Uma demanda com status 'Cancelada' não pode ser concluída"
+        })
+    }
+
+    demanda.status = "Concluída";
+    return res.status(200).json(demanda);
+});
+
+router.put("/demandas/:id/cancelar", (req:Request, res:Response) => {
+    const demandaId = Number(req.params.id);
+
+    const demanda = demandas.find((elemento) => elemento.id === demandaId);
+
+      if (!demanda) {
+        return res.status(404).json({
+            status: "404",
+            erro: "Not Found",
+            mensagem: "Demanda não encontrada"
+        });
+    } 
+
+    // Verifica se os status da demanda condizem com as regras de negócio do projeto, retorna 422 caso não esteja condizente
+    if (demanda.status === "Concluída") {
+        return res.status(422).json({
+            status: "422",
+            erro: "Unprocessable Entity",
+            mensagem: "Uma demanda com status 'Concluída' não pode ser cancelada"
+        })
+    }
+
+    if (demanda.status === "Cancelada") {
+        return res.status(422).json({
+            status: "422",
+            erro: "Unprocessable Entity",
+            mensagem: "Uma demanda com status 'Cancelada' não pode ser cancelada"
+        })
+    }
+
+    demanda.status = "Cancelada";
+    return res.status(200).json(demanda);
 });
 
 export default router;
