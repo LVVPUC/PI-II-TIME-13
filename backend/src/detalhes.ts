@@ -17,6 +17,14 @@ const router = Router()
 router.get("/demandas/:id", (req:Request, res:Response) => {
     const demandaId = Number(req.params.id);
 
+    if (!Number.isInteger(demandaId) || demandaId <= 0) {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "ID deve ser um número inteiro positivo"
+        });
+    }
+
     const demanda = demandas.find((elemento) => elemento.id === demandaId); // Achar a demanda no array
 
     if (!demanda) { // Caso não exista retorna 404
@@ -32,6 +40,14 @@ router.get("/demandas/:id", (req:Request, res:Response) => {
 
 router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
     const demandaId = Number(req.params.id);
+
+    if (!Number.isInteger(demandaId) || demandaId <= 0) {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "ID deve ser um número inteiro positivo"
+        });
+    }
 
     // some() retorna true / false, é útil nesse caso pois não vamos utilizar o objeto demanda, só queremos 
     // saber se ele existe, se fosse uilizado o find ele retornaria o objeto inteiro mesmo que nós não fossemos utilizar
@@ -52,6 +68,14 @@ router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
 
 router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
     const demandaId = Number(req.params.id);
+
+    if (!Number.isInteger(demandaId) || demandaId <= 0) {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "ID deve ser um número inteiro positivo"
+        });
+    }
 
     const demanda = demandas.some((elemento) => elemento.id === demandaId);
 
@@ -83,6 +107,14 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
         });
     }
 
+    if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "ID do usuário deve ser um número inteiro positivo"
+        });
+    }
+
     if (!usuario) {
         return res.status(404).json({
             status: "404",
@@ -98,8 +130,18 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
             mensagem: "Texto não informado"
         });
     }
+
+    // Verifica se texto é string
+    if (typeof texto !== "string") {
+        return res.status(400).json({
+            status: "400",
+            erro: "Bad Request",
+            mensagem: "Comentário deve ser texto"
+        });
+    }
+
     // Verificação se o comentário atinge as limitações de tamanho
-    if (texto.length < 20 || texto.length > 300) {
+    if (texto.trim().length < 20 || texto.trim().length > 300) {
         return res.status(400).json({
             status: "400",
             erro: "Bad Request",
@@ -121,7 +163,11 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
     const dataHora = dataHoraBruta.replace(' ', 'T');
 
     const novoComentario:Comentario = {
-        id, demandaId, usuarioId, texto, dataHora
+        id: id, 
+        demandaId: demandaId, 
+        usuarioId: usuarioId, 
+        texto: texto, 
+        dataHora: dataHora
     };
     
     comentarios.push(novoComentario);
