@@ -9,6 +9,8 @@
  *    em demandas que não estejam Concluídas nem Canceladas.
  *  - "Atrasada" não é status: é calculada (prazo anterior a hoje e status diferente
  *    de Concluída e Cancelada). Concluída fora do prazo: dataConclusao posterior ao prazo.
+ *  - As senhas seguem as regras da tela de login (8+ caracteres, maiúscula, minúscula,
+ *    número e um de _ ! @); senha fora da regra é recusada pelo login.js antes de chegar ao servidor.
  *  - As senhas estão em texto puro apenas porque são dados de teste.
  *    Nunca devolver o campo "senha" nas respostas da API.
  */
@@ -60,13 +62,13 @@ export interface Comentario {
 // Usuários
 
 export let usuarios: Usuario[] = [
-    { id: 1, nome: "Ana Souza",       email: "ana.souza@pi2.com",       senha: "admin123", perfil: "Administrador" },
-    { id: 2, nome: "Carlos Lima",     email: "carlos.lima@pi2.com",     senha: "lider123", perfil: "Líder de Projeto" },
-    { id: 3, nome: "Beatriz Alves",   email: "beatriz.alves@pi2.com",   senha: "lider456", perfil: "Líder de Projeto" },
-    { id: 4, nome: "Diego Martins",   email: "diego.martins@pi2.com",   senha: "membro123", perfil: "Membro da Equipe" },
-    { id: 5, nome: "Fernanda Rocha",  email: "fernanda.rocha@pi2.com",  senha: "membro456", perfil: "Membro da Equipe" },
-    { id: 6, nome: "Gustavo Pereira", email: "gustavo.pereira@pi2.com", senha: "membro789", perfil: "Membro da Equipe" },
-    { id: 7, nome: "Helena Costa",    email: "helena.costa@pi2.com",    senha: "membro000", perfil: "Membro da Equipe" } // sem demandas atribuídas
+    { id: 1, nome: "Ana Souza",       email: "ana.souza@pi2.com",       senha: "Admin@123", perfil: "Administrador" },
+    { id: 2, nome: "Carlos Lima",     email: "carlos.lima@pi2.com",     senha: "Lider@123", perfil: "Líder de Projeto" },
+    { id: 3, nome: "Beatriz Alves",   email: "beatriz.alves@pi2.com",   senha: "Lider@456", perfil: "Líder de Projeto" },
+    { id: 4, nome: "Diego Martins",   email: "diego.martins@pi2.com",   senha: "Membro@123", perfil: "Membro da Equipe" },
+    { id: 5, nome: "Fernanda Rocha",  email: "fernanda.rocha@pi2.com",  senha: "Membro@456", perfil: "Membro da Equipe" },
+    { id: 6, nome: "Gustavo Pereira", email: "gustavo.pereira@pi2.com", senha: "Membro@789", perfil: "Membro da Equipe" },
+    { id: 7, nome: "Helena Costa",    email: "helena.costa@pi2.com",    senha: "Membro@000", perfil: "Membro da Equipe" } // sem demandas atribuídas
 ];
 
 // Projetos
