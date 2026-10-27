@@ -85,7 +85,8 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
         });
     } 
 
-    const {usuarioId, texto} = req.body; // Pega apenas o usuarioId e texto pois id da demanda vem no parâmetro, id do comentário e data/hora são gerados automaticamente
+    // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
+    const {usuarioId, texto} = req.body || {}; // Pega apenas o usuarioId e texto pois id da demanda vem no parâmetro, id do comentário e data/hora são gerados automaticamente
 
     const usuario = usuarios.some((elemento) => elemento.id === usuarioId); 
 
