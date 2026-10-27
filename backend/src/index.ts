@@ -4,6 +4,7 @@
 // para rodar, rode dentro da pasta backend: npm start (compila o TypeScript para lib/ e liga o servidor)
 
 import express, { Request, Response } from "express";
+import login from "./login";
 
 const app = express();
 const porta = 3000;
@@ -16,6 +17,9 @@ app.use(express.json());
 app.get("/", (req: Request, res: Response) => {
     res.send("Servidor do PI-II funcionando!");
 });
+
+// rotas de cada tela (depois do express.json, para o req.body ja chegar pronto)
+app.use(login);
 
 // liga o servidor na porta e avisa no terminal que deu certo
 app.listen(porta, () => {
