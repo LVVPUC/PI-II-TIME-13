@@ -17,7 +17,7 @@ router.get("/demandas/:id", (req:Request, res:Response) => {
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "ID deve ser um número inteiro positivo"
         });
@@ -27,7 +27,7 @@ router.get("/demandas/:id", (req:Request, res:Response) => {
 
     if (!demanda) { // Caso não exista retorna 404
         return res.status(404).json({
-            status: "404",
+            status: 404,
             erro: "Not Found",
             mensagem: "Demanda não encontrada"
         });
@@ -41,7 +41,7 @@ router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "ID deve ser um número inteiro positivo"
         });
@@ -53,7 +53,7 @@ router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
 
     if (!demanda) {
         return res.status(404).json({
-            status: "404",
+            status: 404,
             erro: "Not Found",
             mensagem: "Demanda não encontrada"
         });
@@ -69,7 +69,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "ID deve ser um número inteiro positivo"
         });
@@ -79,7 +79,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
 
     if (!demanda) {
         return res.status(404).json({
-            status: "404",
+            status: 404,
             erro: "Not Found",
             mensagem: "Demanda não encontrada"
         });
@@ -92,7 +92,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
 
     if (!usuarioId && !texto) {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "Usuário e texto não informados"
         });
@@ -100,7 +100,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
 
     if (!usuarioId) {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "Usuário não informado"
         });
@@ -108,7 +108,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
 
     if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "ID do usuário deve ser um número inteiro positivo"
         });
@@ -116,7 +116,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
 
     if (!usuario) {
         return res.status(404).json({
-            status: "404",
+            status: 404,
             erro: "Not Found",
             mensagem: "Usuário não encontrado"
         });
@@ -124,7 +124,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
 
     if (!texto) {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "Texto não informado"
         });
@@ -133,7 +133,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
     // Verifica se texto é string
     if (typeof texto !== "string") {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "Comentário deve ser texto"
         });
@@ -142,7 +142,7 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
     // Verificação se o comentário atinge as limitações de tamanho
     if (texto.trim().length < 20 || texto.trim().length > 300) {
         return res.status(400).json({
-            status: "400",
+            status: 400,
             erro: "Bad Request",
             mensagem: "Comentário não está dentro do limite de tamanho [20 - 300]"
         });
