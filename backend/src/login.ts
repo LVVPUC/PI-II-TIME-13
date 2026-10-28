@@ -11,6 +11,15 @@ import { usuarios } from "./dados";
 
 const router = Router();
 
+// Devolve os erros com o código HTTP informado e o JSON padronizado.
+function erroDeValidacao(res: Response, status: number, erro: string, mensagem: string) {
+    return res.status(status).json({
+        status,
+        erro,
+        mensagem
+    });
+}
+
 router.get("/usuarios", (req: Request, res: Response) => {
     // monta cada usuario de novo só com os campos que podem sair do servidor (sem a senha)
     const semsenha = usuarios.map((item) => ({
@@ -33,14 +42,14 @@ router.post("/login", (req: Request, res: Response) => {
     const { email, senha } = req.body || {};
     // typeof garante que veio texto: se viesse um numero, o trim() abaixo derrubaria o servidor
     if (typeof email !== "string" || typeof senha !== "string" || !email || !senha) {
-        return res.status(400).json({status: 400,erro: "Bad Request",mensagem: "Informe e-mail e senha."});
+        return erroDeValidacao(res, 400, "Bad Request", "Informe e-mail e senha.");
     }
     // trim tira espacos das pontas e toLowerCase deixa minusculo: faz " Ana.Souza@pi2.com  " funcionar
     const emailpadrao = email.trim().toLowerCase();
     const usuario = usuarios.find((item) => item.email === emailpadrao);
     // mesma mensagem para e-mail inexistente e senha errada: não permite descobrir quais e-mails existem
     if (!usuario || usuario.senha !== senha) {
-        return res.status(401).json({status: 401, erro: "Unauthorized",mensagem: "E-mail ou senha incorretos."});
+        return erroDeValidacao(res, 401, "Unauthorized", "E-mail ou senha incorretos.");
     }
     return res.status(200).json({
         id: usuario.id,
