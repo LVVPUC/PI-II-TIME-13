@@ -12,25 +12,26 @@ import {demandas, comentarios, usuarios, Comentario} from "./dados";
 
 const router = Router()
 
+// Devolve os erros com o código HTTP informado e o JSON padronizado.
+function erroDeValidacao(res: Response, status: number, erro: string, mensagem: string) {
+    return res.status(status).json({
+        status,
+        erro,
+        mensagem
+    });
+}
+
 router.get("/demandas/:id", (req:Request, res:Response) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "ID deve ser um número inteiro positivo"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     }
 
     const demanda = demandas.find((elemento) => elemento.id === demandaId); // Achar a demanda no array
 
     if (!demanda) { // Caso não exista retorna 404
-        return res.status(404).json({
-            status: 404,
-            erro: "Not Found",
-            mensagem: "Demanda não encontrada"
-        });
+        return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
     }
 
     return res.status(200).json(demanda);
@@ -40,11 +41,7 @@ router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "ID deve ser um número inteiro positivo"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     }
 
     // some() retorna true / false, é útil nesse caso pois não vamos utilizar o objeto demanda, só queremos 
@@ -52,11 +49,7 @@ router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
     const demanda = demandas.some((elemento) => elemento.id === demandaId);
 
     if (!demanda) {
-        return res.status(404).json({
-            status: 404,
-            erro: "Not Found",
-            mensagem: "Demanda não encontrada"
-        });
+        return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
     } 
     // Pega todos os comentários com demandaID igual o ID do parâmetro
     const comentariosDemanda = comentarios.filter((elemento) => elemento.demandaId === demandaId);  
@@ -68,21 +61,13 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "ID deve ser um número inteiro positivo"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     }
 
     const demanda = demandas.some((elemento) => elemento.id === demandaId);
 
     if (!demanda) {
-        return res.status(404).json({
-            status: 404,
-            erro: "Not Found",
-            mensagem: "Demanda não encontrada"
-        });
+        return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
     } 
 
     // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
@@ -91,61 +76,33 @@ router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
     const usuario = usuarios.some((elemento) => elemento.id === usuarioId); 
 
     if (!usuarioId && !texto) {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "Usuário e texto não informados"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "Usuário e texto não informados");
     }
 
     if (!usuarioId) {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "Usuário não informado"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "Usuário não informado");
     }
 
     if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "ID do usuário deve ser um número inteiro positivo"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "ID do usuário deve ser um número inteiro positivo");
     }
 
     if (!usuario) {
-        return res.status(404).json({
-            status: 404,
-            erro: "Not Found",
-            mensagem: "Usuário não encontrado"
-        });
+        return erroDeValidacao(res, 404, "Not Found", "Usuário não encontrado");
     }
 
     if (!texto) {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "Texto não informado"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "Texto não informado");
     }
 
     // Verifica se texto é string
     if (typeof texto !== "string") {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "Comentário deve ser texto"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "Comentário deve ser texto");
     }
 
     // Verificação se o comentário atinge as limitações de tamanho
     if (texto.trim().length < 20 || texto.trim().length > 300) {
-        return res.status(400).json({
-            status: 400,
-            erro: "Bad Request",
-            mensagem: "Comentário não está dentro do limite de tamanho [20 - 300]"
-        });
+        return erroDeValidacao(res, 400, "Bad Request", "Comentário não está dentro do limite de tamanho [20 - 300]");
     }
 
     const id = comentarios.length + 1;
