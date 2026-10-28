@@ -74,8 +74,8 @@ router.post("/demandas", (req: Request, res: Response) => {
         prazo = prazoFinalizacao;
     }
 
-    // ID, status e datas são definidos pelo servidor, sem confiar nesses campos do corpo.
-    const id = Math.max(0, ...demandas.map((demanda) => demanda.id)) + 1;
+    // O próximo ID é a quantidade de demandas mais 1; status e datas vêm do servidor.
+    const id = demandas.length + 1;
     const agora = new Date().toISOString();
     const novaDemanda: Demanda = {
         id,
