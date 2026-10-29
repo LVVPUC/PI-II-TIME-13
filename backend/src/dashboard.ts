@@ -58,10 +58,11 @@ function compararPorPrazo(a: Demanda, b: Demanda): number {
     return prazoA < prazoB ? -1 : prazoA > prazoB ? 1 : 0;
 }
 
-// concluida no prazo: a data da ultima atualizacao (usada por enquanto como data de conclusao)
-// e menor ou igual ao prazo; o dia do prazo ainda conta como dentro
+// concluida no prazo: dataConclusao é menor ou igual ao  prazoFinalizacao
+//o dia do prazo ainda conta como dentro. Sem data ou sem prazo, nao se aplica;
 function concluidaNoPrazo(d: Demanda): boolean {
-    return d.prazoFinalizacao !== null && d.dataAtualizacao.slice(0, 10) <= d.prazoFinalizacao;
+    if (d.prazoFinalizacao === null || d.dataConclusao === null) return false;
+    return formatarData(new Date(d.dataConclusao)) <= d.prazoFinalizacao;
 }
 
 // formato padrao das listas: quantidade + as demandas
@@ -96,10 +97,9 @@ router.get("/dashboard", (req: Request, res: Response) => {
         && (d.prioridade === "Crítica" || d.prioridade === "Alta"));
 
     // secundario: concluidas com prazo, separadas em dentro e fora do prazo
-    const concluidasDentro = demandas.filter(d => d.status === "Concluída"
-        && d.prazoFinalizacao !== null && concluidaNoPrazo(d));
-    const concluidasFora = demandas.filter(d => d.status === "Concluída"
-        && d.prazoFinalizacao !== null && !concluidaNoPrazo(d));
+    const concluidasComPrazo = demandas.filter(d => d.status === "Concluída" && d.prazoFinalizacao !== null && d.dataConclusao !== null);
+    const concluidasDentro = concluidasComPrazo.filter(concluidaNoPrazo);
+    const concluidasFora = concluidasComPrazo.filter(d => !concluidaNoPrazo(d));
 
     return res.status(200).json({
         dataReferencia: hoje,
