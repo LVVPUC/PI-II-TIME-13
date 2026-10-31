@@ -2,9 +2,9 @@
 
 // Rota da tela de listagem de demandas:
 // GET /demandas -> lista as demandas (200), com filtros, busca e ordenação opcionais pela query string:
-//   ?status=Aberta  ?prioridade=Alta  ?tipo=Defeito  ?projetoId=1  ?responsavelId=4
-//   ?busca=disco (procura no título e na descrição)
-//   ?ordenar=titulo|dataCriacao|prazoFinalizacao  &direcao=asc|desc
+// ?status=Aberta  ?prioridade=Alta  ?tipo=Defeito  ?projetoId=1  ?responsavelId=4
+// ?busca=disco (procura no título e na descrição)
+// ?ordenar=titulo|dataCriacao|prazoFinalizacao  &direcao=asc|desc
 // Valor inválido em algum parâmetro -> 400
 
 import { Router, Request, Response } from "express";
@@ -18,18 +18,24 @@ const prioridadesValidas: PrioridadeDemanda[] = ["Crítica", "Alta", "Média", "
 const tiposValidos: TipoDemanda[] = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
 const camposOrdenaveis = ["titulo", "dataCriacao", "prazoFinalizacao"] as const;
 
-// Devolve os erros com o código HTTP 400 e o JSON padronizado.
-function erroDeValidacao(res: Response, mensagem: string) {
-    return res.status(400).json({
-        status: 400,
-        erro: "Bad Request",
+// Devolve os erros com o código HTTP informado e o JSON padronizado.
+function erroDeValidacao(res: Response, status: number, erro: string, mensagem: string) {
+    return res.status(status).json({
+        status,
+        erro,
         mensagem
     });
 }
 
-// Deixa o texto minúsculo e sem acentos: "Média" e "media" ficam iguais, "Documentação" casa com "documentacao".
+// Deixa o texto minúsculo, sem acentos e com hífen virando espaço:
+// "Média" e "media" ficam iguais, "Documentação" casa com "documentacao" e "em-andamento" casa com "Em andamento"
+// (os links do dashboard usam esse formato com hífen).
 function normalizar(texto: string): string {
-    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/-/g, " ")
+        .toLowerCase();
 }
 
 // Procura o valor digitado entre os valores válidos e devolve o valor oficial (ou undefined se não existir).
@@ -49,7 +55,7 @@ router.get("/demandas", (req: Request, res: Response) => {
     for (const nome of nomes) {
         const valor = req.query[nome];
         if (valor !== undefined && typeof valor !== "string") {
-            return erroDeValidacao(res, `O parâmetro ${nome} deve ser informado uma única vez, como texto`);
+            return erroDeValidacao(res, 400, "Bad Request", `O parâmetro ${nome} deve ser informado uma única vez, como texto`);
         }
     }
 
@@ -67,7 +73,7 @@ router.get("/demandas", (req: Request, res: Response) => {
     if (statusTexto !== "") {
         const status = acharValido(statusTexto, statusValidos);
         if (!status) {
-            return erroDeValidacao(res, "Status deve ser Aberta, Em andamento, Em revisão, Concluída ou Cancelada");
+            return erroDeValidacao(res, 400, "Bad Request", "Status deve ser Aberta, Em andamento, Em revisão, Concluída ou Cancelada");
         }
         resultado = resultado.filter((d) => d.status === status);
     }
@@ -76,7 +82,7 @@ router.get("/demandas", (req: Request, res: Response) => {
     if (prioridadeTexto !== "") {
         const prioridade = acharValido(prioridadeTexto, prioridadesValidas);
         if (!prioridade) {
-            return erroDeValidacao(res, "Prioridade deve ser Crítica, Alta, Média ou Baixa");
+            return erroDeValidacao(res, 400, "Bad Request", "Prioridade deve ser Crítica, Alta, Média ou Baixa");
         }
         resultado = resultado.filter((d) => d.prioridade === prioridade);
     }
@@ -85,7 +91,7 @@ router.get("/demandas", (req: Request, res: Response) => {
     if (tipoTexto !== "") {
         const tipo = acharValido(tipoTexto, tiposValidos);
         if (!tipo) {
-            return erroDeValidacao(res, "Tipo deve ser Tarefa, Defeito, Melhoria ou Documentação");
+            return erroDeValidacao(res, 400, "Bad Request", "Tipo deve ser Tarefa, Defeito, Melhoria ou Documentação");
         }
         resultado = resultado.filter((d) => d.tipo === tipo);
     }
@@ -95,7 +101,7 @@ router.get("/demandas", (req: Request, res: Response) => {
     if (projetoTexto !== "") {
         const projetoId = lerId(projetoTexto);
         if (projetoId === null) {
-            return erroDeValidacao(res, "projetoId deve ser um número inteiro positivo");
+            return erroDeValidacao(res, 400, "Bad Request", "projetoId deve ser um número inteiro positivo");
         }
         resultado = resultado.filter((d) => d.projetoId === projetoId);
     }
@@ -104,7 +110,7 @@ router.get("/demandas", (req: Request, res: Response) => {
     if (responsavelTexto !== "") {
         const responsavelId = lerId(responsavelTexto);
         if (responsavelId === null) {
-            return erroDeValidacao(res, "responsavelId deve ser um número inteiro positivo");
+            return erroDeValidacao(res, 400, "Bad Request", "responsavelId deve ser um número inteiro positivo");
         }
         resultado = resultado.filter((d) => d.responsavelId === responsavelId);
     }
@@ -123,11 +129,11 @@ router.get("/demandas", (req: Request, res: Response) => {
     if (ordenarTexto !== "") {
         const campo = camposOrdenaveis.find((item) => item === ordenarTexto);
         if (!campo) {
-            return erroDeValidacao(res, "ordenar deve ser titulo, dataCriacao ou prazoFinalizacao");
+            return erroDeValidacao(res, 400, "Bad Request", "ordenar deve ser titulo, dataCriacao ou prazoFinalizacao");
         }
         const direcao = ler("direcao").toLowerCase();
         if (direcao !== "" && direcao !== "asc" && direcao !== "desc") {
-            return erroDeValidacao(res, "direcao deve ser asc ou desc");
+            return erroDeValidacao(res, 400, "Bad Request", "direcao deve ser asc ou desc");
         }
         const fator = direcao === "desc" ? -1 : 1;
 

@@ -3,25 +3,40 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <!-- faz a página se ajustar à largura da tela em celulares -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Demandas</title>
     <link rel="icon" href="../assets/farol.svg" type="image/svg+xml">
+
+    <!-- 1. Bootstrap: usado para o grid (row/col) e utilitários como a sombra (shadow) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- 2. Padrão visual do grupo: cores, fonte, cabeçalho, botões, campos, card e etiquetas -->
     <link rel="stylesheet" href="../css/padrao.css">
+
+    <!-- 3. Regras exclusivas desta tela (carregado por último para poder sobrescrever os anteriores) -->
     <link rel="stylesheet" href="../css/listagem.css">
 </head>
+
+<!-- a classe pagina-demandas é usada no listagem.css para ajustar só esta tela (ex.: largura do container) -->
 <body class="pagina-demandas">
+
+    <!-- cabeçalho padrão, igual nas telas do sistema -->
     <header>
         <div class="row">
             <div class="col-12">
                 <div class="cabecalho">
+                    <!-- marca do sistema: ícone do farol (feito por CSS) + nome -->
                     <div class="marca">
                         <span class="marca-simbolo"></span>Farol</div>
 
+                    <!-- menu de navegação: a classe "ativo" destaca a tela em que o usuário está -->
                     <nav class="menu">
                         <a href="../index.html">Dashboard</a>
                         <a href="listagem.html" class="ativo">Demandas</a>
                     </nav>
+
+                    <!-- details e summary criam um menu que abre e fecha sem precisar de JS -->
                     <details class="detalhes-usuario-menu">
                         <summary class="detalhes-usuario-botao">Ana Souza</summary>
                         <ul class="detalhes-usuario-dropdown shadow">
@@ -33,15 +48,22 @@
         </div>
     </header>
 
+    <!-- conteúdo principal da página -->
     <main class="container">
+
+        <!-- topo: título à esquerda e botão de nova demanda à direita -->
         <div class="demandas-topo">
             <h1 class="demandas-titulo">Demandas</h1>
+            <!-- leva para a tela de cadastro -->
             <a href="cadastro.html" class="btn btn-primario">Nova demanda</a>
         </div>
 
+        <!-- linha de filtros: busca por texto e um select para cada campo filtrável -->
         <div class="demandas-filtros">
+            <!-- busca textual: quando houver backend, vai para ?busca= (procura no título e na descrição) -->
             <input class="entrada demandas-busca" type="text" placeholder="Buscar por título ou descrição">
 
+            <!-- a primeira opção de cada select funciona como rótulo/sem filtro -->
             <select class="entrada">
                 <option>Status</option>
                 <option>Aberta</option>
@@ -76,8 +98,10 @@
             </select>
         </div>
 
+        <!-- tabela dentro de um card (caixa branca do padrao.css) -->
         <div class="card demandas-tabela-card">
             <table class="demandas-tabela">
+                <!-- cabeçalho da tabela: as colunas com ⇅ são as que terão ordenação (por enquanto só visual) -->
                 <thead>
                     <tr>
                         <th><span class="demandas-cabecalho-ordenavel">Título <span class="seta-ordenar">⇅</span></span></th>
@@ -90,10 +114,14 @@
                         <th><span class="demandas-cabecalho-ordenavel">Prazo <span class="seta-ordenar">⇅</span></span></th>
                     </tr>
                 </thead>
+
+                <!-- linhas de exemplo: quando houver backend, serão geradas a partir de GET /demandas -->
                 <tbody>
+                    <!-- demanda 1: o título é um link para a tela de detalhes, passando o id na URL (?id=) -->
                     <tr>
                         <td><a href="detalhes.html?id=1" class="demandas-link">Corrigir login expirando</a></td>
                         <td>Defeito</td>
+                        <!-- etiqueta: as classes prioridade-* e status-* vêm do padrao.css e definem a cor -->
                         <td><span class="etiqueta alinhamento-etiqueta prioridade-critica">Crítica</span></td>
                         <td><span class="etiqueta alinhamento-etiqueta status-em-andamento">Em andamento</span></td>
                         <td>Sistema PI-II</td>
@@ -111,6 +139,7 @@
                         <td>10/08/2026</td>
                         <td>28/08/2026</td>
                     </tr>
+                    <!-- demanda sem responsável e sem prazo: mostra "Não atribuído" apagado (sem-valor) e "—" no prazo -->
                     <tr>
                         <td><a href="detalhes.html?id=3" class="demandas-link">Atualizar README</a></td>
                         <td>Documentação</td>
