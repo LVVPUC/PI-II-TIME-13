@@ -1,4 +1,5 @@
 // autor: Vinicius Hegues Baiocco
+// autor: Leonardo Varela Vacari
 
 // servidor basico do PI-II: por enquanto so responde uma mensagem, para mostrar que esta funcionando
 // para rodar, rode dentro da pasta backend: npm start (compila o TypeScript para lib/ e liga o servidor)
