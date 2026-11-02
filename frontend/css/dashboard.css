@@ -1,12 +1,12 @@
 /*
-index.css - regras exclusivas da tela Dashboard
+dashboard.css - regras exclusivas da tela Dashboard
 Autor: Guilherme Luis da Silveira
 
 So entra aqui o que NAO se repete nas outras quatro telas.
 Cor, fonte, cabecalho, botao e a caixa .card generica estao no padrao.css.
 
 Ordem de carregamento no <head>:
-  bootstrap.min.css  ->  padrao.css  ->  index.css
+  bootstrap.min.css  ->  padrao.css  ->  dashboard.css
 */
 
 
