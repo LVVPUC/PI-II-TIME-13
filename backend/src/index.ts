@@ -3,10 +3,25 @@
 // servidor basico do PI-II: por enquanto so responde uma mensagem, para mostrar que esta funcionando
 // para rodar, rode dentro da pasta backend: npm start (compila o TypeScript para lib/ e liga o servidor)
 
+// carrega o backend/.env para o process.env antes de qualquer outra coisa
+import "dotenv/config";
 import express, { Request, Response } from "express";
+import cors from "cors";
+import { initPool, closePool } from "./db";
+
+import rotaLogin from "./login";
+import rotaDashboard from "./dashboard";
+import rotaListagem from "./listagem";
+import rotaDetalhes from "./detalhes";
+import rotaCadastro from "./cadastro";
 
 const app = express();
-const porta = 3000;
+
+// porta vem do .env (PORT); se nao estiver definida, usa 3000
+const porta = Number(process.env.PORT) || 3000;
+
+// libera o frontend (que roda em outra origem, ex.: Live Server) a chamar esta API
+app.use(cors());
 
 // permite ler o corpo das requisicoes em JSON (req.body), usado nos POST e PUT
 app.use(express.json());
@@ -17,7 +32,37 @@ app.get("/", (req: Request, res: Response) => {
     res.send("Servidor do PI-II funcionando!");
 });
 
-// liga o servidor na porta e avisa no terminal que deu certo
-app.listen(porta, () => {
-    console.log(`Servidor rodando em http://localhost:${porta}`);
-});
+app.use(rotaLogin);
+app.use(rotaDashboard);
+app.use(rotaListagem);
+app.use(rotaDetalhes);
+app.use(rotaCadastro);
+
+// primeiro abre o pool de conexoes com o Oracle, so depois liga o servidor
+// assim nenhuma rota recebe requisicao sem o banco estar pronto
+async function iniciar() {
+    try {
+        await initPool();
+        console.log("Conectado ao banco Oracle");
+
+        app.listen(porta, () => {
+            console.log(`Servidor rodando em http://localhost:${porta}`);
+        });
+    } catch (erro) {
+        console.error("Nao foi possivel conectar ao banco:", erro);
+        process.exit(1);
+    }
+}
+
+// ao encerrar (Ctrl+C = SIGINT, ou o tsc-watch reiniciando = SIGTERM),
+// fecha o pool para devolver as conexoes ao Oracle antes de sair
+async function encerrar() {
+    console.log("Encerrando servidor...");
+    await closePool();
+    process.exit(0);
+}
+
+process.on("SIGINT", encerrar);
+process.on("SIGTERM", encerrar);
+
+iniciar();
