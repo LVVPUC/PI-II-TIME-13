@@ -33,6 +33,14 @@ app.get("/", (req: Request, res: Response) => {
     res.send("Servidor do PI-II funcionando!");
 });
 
+// rotas de cada tela: precisam vir ANTES do 404 abaixo, porque o Express testa na ordem
+// e o 404 responde qualquer requisicao que chegar nele
+app.use(rotaLogin);
+app.use(rotaDashboard);
+app.use(rotaListagem);
+app.use(rotaDetalhes);
+app.use(rotaCadastro);
+
 // rota que nao existe: devolve 404 no mesmo formato JSON das outras rotas
 app.use((req: Request, res: Response) => {
     res.status(404).json({ status: 404, erro: "Not Found", mensagem: "Rota não encontrada" });
@@ -40,16 +48,14 @@ app.use((req: Request, res: Response) => {
 
 // erro inesperado (ex.: falha no banco): devolve 500 em JSON em vez de HTML
 // precisa dos 4 parametros para o Express reconhecer como tratador de erro
-app.use((erro: Error, req: Request, res: Response, next: NextFunction) => {
+app.use((erro: Error & { type?: string }, req: Request, res: Response, next: NextFunction) => {
+    // corpo com JSON mal formado (ex.: {email:) e erro de quem enviou, entao e 400 e nao 500
+    if (erro.type === "entity.parse.failed") {
+        return res.status(400).json({ status: 400, erro: "Bad Request", mensagem: "JSON inválido no corpo da requisição" });
+    }
     console.error(erro);
-    res.status(500).json({ status: 500, erro: "Internal Server Error", mensagem: "Erro interno do servidor" });
+    return res.status(500).json({ status: 500, erro: "Internal Server Error", mensagem: "Erro interno do servidor" });
 });
-
-app.use(rotaLogin);
-app.use(rotaDashboard);
-app.use(rotaListagem);
-app.use(rotaDetalhes);
-app.use(rotaCadastro);
 
 // primeiro abre o pool de conexoes com o Oracle, so depois liga o servidor
 // assim nenhuma rota recebe requisicao sem o banco estar pronto
