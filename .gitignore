@@ -5,3 +5,6 @@ node_modules/
 
 # gerada pelo "tsc" a partir de backend/src, nao vai pro GitHub
 backend/lib/
+
+# arquivo de credenciais do banco, nao vai pro GitHub
+.env
