@@ -6,7 +6,7 @@
 
 // carrega o backend/.env para o process.env antes de qualquer outra coisa
 import "dotenv/config";
-import express, { Request, Response } from "express";
+import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import { initPool, closePool } from "./db";
 
@@ -31,6 +31,18 @@ app.use(express.json());
 // req = o que chegou no servidor, res = a resposta que ele devolve
 app.get("/", (req: Request, res: Response) => {
     res.send("Servidor do PI-II funcionando!");
+});
+
+// rota que nao existe: devolve 404 no mesmo formato JSON das outras rotas
+app.use((req: Request, res: Response) => {
+    res.status(404).json({ status: 404, erro: "Not Found", mensagem: "Rota não encontrada" });
+});
+
+// erro inesperado (ex.: falha no banco): devolve 500 em JSON em vez de HTML
+// precisa dos 4 parametros para o Express reconhecer como tratador de erro
+app.use((erro: Error, req: Request, res: Response, next: NextFunction) => {
+    console.error(erro);
+    res.status(500).json({ status: 500, erro: "Internal Server Error", mensagem: "Erro interno do servidor" });
 });
 
 app.use(rotaLogin);
