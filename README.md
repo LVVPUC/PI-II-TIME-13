@@ -23,13 +23,78 @@ O sistema organiza o fluxo de trabalho por meio de diferentes níveis de acesso 
 ## Professora Orientadora: Renata Antonia Tadeu Arantes
 
 
-## Como rodar o servidor (backend)
-Precisa do **Node.js 24 (LTS)**. Confira com `node --version`.
-
-```bash
-cd backend
-npm install      # só na primeira vez: baixa o Express e o TypeScript
-npm start        # compila o TypeScript (src/ -> lib/) e liga o servidor; recompila sozinho ao salvar
+## Estrutura do projeto
+```
+frontend/            telas do sistema (HTML, CSS e JS)
+├── index.html       tela de login (página inicial)
+├── pages/           dashboard, listagem, cadastro, edição e detalhes
+├── css/  js/        estilos e scripts, um por tela
+backend/             servidor (Node.js + Express + TypeScript)
+├── src/             código TypeScript: index.ts (servidor), db.ts (banco) e uma rota por tela
+├── exemplo.env      modelo do arquivo de configuração do banco
+database/
+├── script.sql       cria as tabelas e os perfis
+└── dados_teste.sql  insere os dados de teste (usuários, projetos, demandas e comentários)
 ```
 
-Abra http://localhost:3000 no navegador. Deve aparecer *Servidor do PI-II funcionando!*. Para desligar, aperte `Ctrl + C` no terminal.
+
+## Como rodar o projeto
+Precisa do **Node.js 24 (LTS)** (confira com `node --version`) e de acesso a um banco **Oracle**.
+
+### 1. Banco de dados
+No banco Oracle (ex.: pelo SQL Developer), rode os dois scripts nesta ordem:
+1. `database/script.sql`: cria as tabelas e os 3 perfis
+2. `database/dados_teste.sql`: insere os dados de teste
+
+Para recomeçar do zero, use o bloco **LIMPAR** que está comentado no início do `dados_teste.sql`.
+
+### 2. Configuração (.env)
+Dentro de `backend/`, copie o `exemplo.env` para um arquivo chamado `.env` e preencha com os dados do seu banco:
+```
+ORACLE_HOST=localhost
+ORACLE_PORT=1521
+ORACLE_SERVICE=XEPDB1
+ORACLE_USER=seu_usuario
+ORACLE_PASSWORD=sua_senha
+PORT=3000
+```
+O `.env` tem senha, então **não vai para o GitHub** (está no `.gitignore`). Cada um cria o seu.
+
+### 3. Servidor (backend)
+```bash
+cd backend
+npm install      # na primeira vez e sempre que o package.json mudar depois de um git pull
+npm start        # compila o TypeScript (src/ -> lib/) e liga o servidor; recompila sozinho ao salvar
+```
+O servidor só liga depois de conectar ao banco: se der certo, aparecem *Conectado ao banco Oracle* e *Servidor rodando em http://localhost:3000*. Se faltar alguma variável no `.env`, a mensagem de erro diz qual. Para desligar, aperte `Ctrl + C`.
+
+### 4. Telas (frontend)
+Abra o `frontend/index.html` com o **Live Server** do VS Code. A primeira tela é o login; depois de entrar, o sistema vai para o dashboard.
+
+
+## Usuários de teste
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Administrador | ana.souza@pi2.com | Admin@123 |
+| Líder de Projeto | carlos.lima@pi2.com | Lider@123 |
+| Líder de Projeto | beatriz.alves@pi2.com | Lider@456 |
+| Membro da Equipe | diego.martins@pi2.com | Membro@123 |
+| Membro da Equipe | fernanda.rocha@pi2.com | Membro@456 |
+| Membro da Equipe | gustavo.pereira@pi2.com | Membro@789 |
+| Membro da Equipe | helena.costa@pi2.com | Membro@000 |
+
+
+## Rotas da API
+Todas em `http://localhost:3000`. Os erros seguem sempre o mesmo formato: `{ "status": 404, "erro": "Not Found", "mensagem": "..." }`.
+
+| Método | Rota | Tela | O que faz |
+|---|---|---|---|
+| POST | `/login` | Login | confere e-mail e senha e devolve o usuário (sem a senha) |
+| GET | `/usuarios` | Login | lista os usuários sem a senha (aceita `?perfil=`) |
+| GET | `/dashboard` | Dashboard | indicadores e listas de demandas que pedem atenção |
+| GET | `/demandas` | Listagem | lista as demandas, com filtros, busca e ordenação pela query string |
+| GET | `/projetos` | Cadastro | lista os projetos |
+| POST | `/demandas` | Cadastro | cria uma demanda |
+| GET | `/demandas/:id` | Detalhes | devolve uma demanda |
+| GET | `/demandas/:id/comentarios` | Detalhes | lista os comentários da demanda |
+| POST | `/demandas/:id/comentarios` | Detalhes | adiciona um comentário |
