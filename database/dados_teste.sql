@@ -5,7 +5,7 @@
 --   Os ids sao gerados pelo banco (IDENTITY), entao as chaves estrangeiras sao buscadas por valores
 --     unicos: e-mail do usuario, nome do projeto e titulo da demanda
 --   Participa: cada projeto tem um lider e a sua equipe; o Administrador nao participa (enxerga todos)
---   Todos responsavel de demanda participa do projeto dela, e todo comentario é de alguem da equipe
+--   Todo responsavel de demanda participa do projeto dela, e todo comentario é de alguem da equipe
 --     (ou do Administrador)
 --   Historico: demandas Abertas nao tem alteracoes; nas demais, o status segue:
 --     Aberta -> Em andamento -> Em revisao -> Concluida/Cancelada, feito por alguem do projeto,
@@ -85,7 +85,7 @@ VALUES ('Falha no backup noturno', 'O job de backup termina com erro de espaço 
 INSERT INTO Demanda (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda, status_demanda, prazo_demanda, data_criacao_demanda, data_ultima_atualizacao, data_conclusao_demanda, id_projeto, id_responsavel)
 VALUES ('Revisar permissões de acesso', 'Auditar quem tem acesso de escrita às tabelas de produção.', 'Tarefa', 'Crítica', 'Em revisão', DATE '2026-10-21', TIMESTAMP '2026-09-29 10:00:00', TIMESTAMP '2026-10-14 11:05:00', NULL, (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
 INSERT INTO Demanda (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda, status_demanda, prazo_demanda, data_criacao_demanda, data_ultima_atualizacao, data_conclusao_demanda, id_projeto, id_responsavel)
-VALUES ('Otimizar consulta de relatórios', 'A consulta mensal de vendas demora mais de 30 segundos; criar índices adequados.', 'Melhoria', 'Alta', 'Aberta', DATE '2026-11-15', TIMESTAMP '2026-10-10 13:00:00', TIMESTAMP '2026-10-10 13:00:00', NULL, (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'));
+VALUES ('Otimizar consulta de relatórios', 'A consulta mensal de vendas demora mais de 30 segundos; criar índices adequados.', 'Melhoria', 'Alta', 'Aberta', DATE '2026-11-16', TIMESTAMP '2026-10-10 13:00:00', TIMESTAMP '2026-10-10 13:00:00', NULL, (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'));
 INSERT INTO Demanda (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda, status_demanda, prazo_demanda, data_criacao_demanda, data_ultima_atualizacao, data_conclusao_demanda, id_projeto, id_responsavel)
 VALUES ('Documentar endpoints da API', 'Descrever rotas, parâmetros e exemplos de resposta em JSON.', 'Documentação', 'Média', 'Aberta', NULL, TIMESTAMP '2026-10-08 09:00:00', TIMESTAMP '2026-10-08 09:00:00', NULL, (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'));
 INSERT INTO Demanda (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda, status_demanda, prazo_demanda, data_criacao_demanda, data_ultima_atualizacao, data_conclusao_demanda, id_projeto, id_responsavel)
