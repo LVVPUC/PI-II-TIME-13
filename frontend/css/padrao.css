@@ -5,7 +5,7 @@ Autor: Vinicius Hegues Baiocco / Leonardo Varela Vacari
 Contem apenas o que se repete nas cinco telas:
 cores, fonte, cabecalho, botoes, campos e card.
 O que for especifico de cada tela vai no .css da propria
-tela (css/login.css, css/index.css, ...), carregado depois:
+tela (css/login.css, css/dashboard.css, ...), carregado depois:
 
 <link rel="stylesheet" href="../css/padrao.css">
 <link rel="stylesheet" href="../css/login.css">

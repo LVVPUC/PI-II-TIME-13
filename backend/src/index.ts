@@ -1,12 +1,28 @@
 // autor: Vinicius Hegues Baiocco
+// autor: Leonardo Varela Vacari
 
 // servidor basico do PI-II: por enquanto so responde uma mensagem, para mostrar que esta funcionando
 // para rodar, rode dentro da pasta backend: npm start (compila o TypeScript para lib/ e liga o servidor)
 
-import express, { Request, Response } from "express";
+// carrega o backend/.env para o process.env antes de qualquer outra coisa
+import "dotenv/config";
+import express, { Request, Response, NextFunction } from "express";
+import cors from "cors";
+import { initPool, closePool } from "./db";
+
+import rotaLogin from "./login";
+import rotaDashboard from "./dashboard";
+import rotaListagem from "./listagem";
+import rotaDetalhes from "./detalhes";
+import rotaCadastro from "./cadastro";
 
 const app = express();
-const porta = 3000;
+
+// porta vem do .env (PORT); se nao estiver definida, usa 3000
+const porta = Number(process.env.PORT) || 3000;
+
+// libera o frontend (que roda em outra origem, ex.: Live Server) a chamar esta API
+app.use(cors());
 
 // permite ler o corpo das requisicoes em JSON (req.body), usado nos POST e PUT
 app.use(express.json());
@@ -17,7 +33,55 @@ app.get("/", (req: Request, res: Response) => {
     res.send("Servidor do PI-II funcionando!");
 });
 
-// liga o servidor na porta e avisa no terminal que deu certo
-app.listen(porta, () => {
-    console.log(`Servidor rodando em http://localhost:${porta}`);
+// rotas de cada tela: precisam vir ANTES do 404 abaixo, porque o Express testa na ordem
+// e o 404 responde qualquer requisicao que chegar nele
+app.use(rotaLogin);
+app.use(rotaDashboard);
+app.use(rotaListagem);
+app.use(rotaDetalhes);
+app.use(rotaCadastro);
+
+// rota que nao existe: devolve 404 no mesmo formato JSON das outras rotas
+app.use((req: Request, res: Response) => {
+    res.status(404).json({ status: 404, erro: "Not Found", mensagem: "Rota não encontrada" });
 });
+
+// erro inesperado (ex.: falha no banco): devolve 500 em JSON em vez de HTML
+// precisa dos 4 parametros para o Express reconhecer como tratador de erro
+app.use((erro: Error & { type?: string }, req: Request, res: Response, next: NextFunction) => {
+    // corpo com JSON mal formado (ex.: {email:) e erro de quem enviou, entao e 400 e nao 500
+    if (erro.type === "entity.parse.failed") {
+        return res.status(400).json({ status: 400, erro: "Bad Request", mensagem: "JSON inválido no corpo da requisição" });
+    }
+    console.error(erro);
+    return res.status(500).json({ status: 500, erro: "Internal Server Error", mensagem: "Erro interno do servidor" });
+});
+
+// primeiro abre o pool de conexoes com o Oracle, so depois liga o servidor
+// assim nenhuma rota recebe requisicao sem o banco estar pronto
+async function iniciar() {
+    try {
+        await initPool();
+        console.log("Conectado ao banco Oracle");
+
+        app.listen(porta, () => {
+            console.log(`Servidor rodando em http://localhost:${porta}`);
+        });
+    } catch (erro) {
+        console.error("Nao foi possivel conectar ao banco:", erro);
+        process.exit(1);
+    }
+}
+
+// ao encerrar (Ctrl+C = SIGINT, ou o tsc-watch reiniciando = SIGTERM),
+// fecha o pool para devolver as conexoes ao Oracle antes de sair
+async function encerrar() {
+    console.log("Encerrando servidor...");
+    await closePool();
+    process.exit(0);
+}
+
+process.on("SIGINT", encerrar);
+process.on("SIGTERM", encerrar);
+
+iniciar();

@@ -55,7 +55,7 @@ formulario.addEventListener("submit",function(event){
     let faltaNaSenha = "";
 
     if (campoSenha.validity.tooShort) {
-        // se mudar o minlength no login.html, mude o numero aqui tambem
+        // se mudar o minlength no index.html (tela de login), mude o numero aqui tambem
         faltaNaSenha += "\n• pelo menos 8 caracteres";
     }
     // o maximo e conferido aqui, e nao pelo validity: o tooLong so funciona com maxlength
@@ -84,6 +84,6 @@ formulario.addEventListener("submit",function(event){
         formularioValido = false;
     }
     if (formularioValido) {
-        window.location.href = "../index.html";
+        window.location.href = "pages/dashboard.html";
     }
 });
