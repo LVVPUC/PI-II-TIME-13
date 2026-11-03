@@ -1,23 +1,26 @@
 -- AUTOR: Vinicius Hegues Baiocco
--- Dados de teste do PI-II: os mesmos usuarios, projetos, demandas e comentarios do backend/src/dados.ts
---
--- Como usar:
---   1. Rode antes o database/script.sql (cria as tabelas e os 3 perfis)
---   2. Rode este arquivo inteiro (no SQL Developer: F5 / "Executar Script")
---   3. Para comecar do zero de novo, rode o bloco "LIMPAR" abaixo e depois este arquivo outra vez
---
--- Observacoes:
---   - As chaves estrangeiras sao buscadas por valores unicos (e-mail, nome do projeto, titulo da demanda),
---     entao o script nao depende de qual id o banco gerou
---   - Senhas em texto puro, iguais as do dados.ts, enquanto o login nao usa hash (bcrypt)
---   - A tabela Projeto nao tem descricao nem lider: o lider de cada projeto (liderId do dados.ts)
---     entra na tabela Participa, junto com os responsaveis das demandas daquele projeto
---   - Historico fica vazio: o dados.ts ainda nao tem alteracoes registradas
+-- Dados de teste do banco do PI-II
 
--- ============================================================
--- LIMPAR (opcional): apaga os dados de teste e reinicia os ids em 1
--- Tire os comentarios (--) das linhas abaixo para usar. Os perfis nao sao apagados.
--- ============================================================
+-- Regras seguidas pelos dados:
+--   Os ids sao gerados pelo banco (IDENTITY), entao as chaves estrangeiras sao buscadas por valores
+--     unicos: e-mail do usuario, nome do projeto e titulo da demanda
+--   Participa: cada projeto tem um lider e a sua equipe; o Administrador nao participa (enxerga todos)
+--   Todos responsavel de demanda participa do projeto dela, e todo comentario é de alguem da equipe
+--     (ou do Administrador)
+--   Historico: demandas Abertas nao tem alteracoes; nas demais, o status segue:
+--     Aberta -> Em andamento -> Em revisao -> Concluida/Cancelada, feito por alguem do projeto,
+--     e a ultima alteracao é igual a data_ultima_atualizacao da demanda
+--   No historico, o campo "responsavel" guarda o id do usuario (como texto, buscado pelo e-mail)
+--   e o "prazo" guarda AAAA-MM-DD
+--   Senhas em texto puro enquanto o login nao usa hash (bcrypt)
+--   As datas sao de outubro/2026 (data de referencia dos testes: 16/10/2026)
+--   As demandas, usuarios e senhas sao os mesmos usados hoje pelo backend, para os testes darem
+--     o mesmo resultado quando as rotas passarem a ler do banco
+
+
+-- LIMPAR: apaga os dados de teste e reinicia os ids em 1
+-- Tire os comentarios das linhas abaixo para usar.
+
 -- DELETE FROM Historico;
 -- DELETE FROM Comentario;
 -- DELETE FROM Demanda;
@@ -31,9 +34,9 @@
 -- ALTER TABLE Historico  MODIFY id_historico  GENERATED ALWAYS AS IDENTITY (START WITH 1);
 -- COMMIT;
 
--- ============================================================
--- Usuarios (7)
--- ============================================================
+
+-- Usuario (7)
+
 INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Ana Souza', 'ana.souza@pi2.com', 'Admin@123', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Administrador'));
 INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Carlos Lima', 'carlos.lima@pi2.com', 'Lider@123', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Líder de Projeto'));
 INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Beatriz Alves', 'beatriz.alves@pi2.com', 'Lider@456', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Líder de Projeto'));
@@ -42,18 +45,18 @@ INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALU
 INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Gustavo Pereira', 'gustavo.pereira@pi2.com', 'Membro@789', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
 INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Helena Costa', 'helena.costa@pi2.com', 'Membro@000', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
 
--- ============================================================
--- Projetos (5)
--- ============================================================
+
+-- Projeto (5)
+
 INSERT INTO Projeto (nome_projeto) VALUES ('Portal do Cliente');
 INSERT INTO Projeto (nome_projeto) VALUES ('App de Entregas');
 INSERT INTO Projeto (nome_projeto) VALUES ('Migração de Banco');
 INSERT INTO Projeto (nome_projeto) VALUES ('Site Institucional');
 INSERT INTO Projeto (nome_projeto) VALUES ('Intranet Corporativa');
 
--- ============================================================
--- Participa (14): lider do projeto + responsaveis das demandas dele
--- ============================================================
+
+-- Participa (15)
+
 INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente')); -- Carlos Lima em Portal do Cliente
 INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente')); -- Diego Martins em Portal do Cliente
 INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente')); -- Fernanda Rocha em Portal do Cliente
@@ -68,10 +71,11 @@ INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM U
 INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional')); -- Fernanda Rocha em Site Institucional
 INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional')); -- Gustavo Pereira em Site Institucional
 INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Intranet Corporativa')); -- Carlos Lima em Intranet Corporativa
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'helena.costa@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Intranet Corporativa')); -- Helena Costa em Intranet Corporativa
 
--- ============================================================
--- Demandas (20), na mesma ordem do dados.ts: em banco novo, os ids ficam iguais (1 a 20)
--- ============================================================
+
+-- Demanda (20)
+
 INSERT INTO Demanda (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda, status_demanda, prazo_demanda, data_criacao_demanda, data_ultima_atualizacao, data_conclusao_demanda, id_projeto, id_responsavel)
 VALUES ('Implementar autenticação de dois fatores', 'Adicionar segundo fator por e-mail no login do portal para reforçar a segurança.', 'Tarefa', 'Crítica', 'Aberta', DATE '2026-10-19', TIMESTAMP '2026-10-12 09:30:00', TIMESTAMP '2026-10-12 09:30:00', NULL, (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'));
 INSERT INTO Demanda (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda, status_demanda, prazo_demanda, data_criacao_demanda, data_ultima_atualizacao, data_conclusao_demanda, id_projeto, id_responsavel)
@@ -113,9 +117,9 @@ VALUES ('Remover módulo de notificações antigo', 'Módulo substituído pelo n
 INSERT INTO Demanda (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda, status_demanda, prazo_demanda, data_criacao_demanda, data_ultima_atualizacao, data_conclusao_demanda, id_projeto, id_responsavel)
 VALUES ('Redesenhar página inicial', 'Nova identidade visual cancelada por decisão da diretoria.', 'Melhoria', 'Média', 'Cancelada', DATE '2026-10-15', TIMESTAMP '2026-09-15 14:00:00', TIMESTAMP '2026-10-01 10:00:00', NULL, (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'));
 
--- ============================================================
--- Comentarios (10)
--- ============================================================
+
+-- Comentario (10)
+
 INSERT INTO Comentario (texto_comentario, data_hora_comentario, id_usuario, id_demanda) VALUES ('Prioridade máxima: está afetando vendas.', TIMESTAMP '2026-10-14 17:00:00', (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'), (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Erro 500 ao finalizar pedido'));
 INSERT INTO Comentario (texto_comentario, data_hora_comentario, id_usuario, id_demanda) VALUES ('Precisamos de um responsável ainda hoje.', TIMESTAMP '2026-10-15 08:30:00', (SELECT id_usuario FROM Usuario WHERE email_usuario = 'ana.souza@pi2.com'), (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Erro 500 ao finalizar pedido'));
 INSERT INTO Comentario (texto_comentario, data_hora_comentario, id_usuario, id_demanda) VALUES ('Identifiquei que os logs antigos estão ocupando o disco.', TIMESTAMP '2026-10-13 14:25:00', (SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Falha no backup noturno'));
@@ -126,5 +130,44 @@ INSERT INTO Comentario (texto_comentario, data_hora_comentario, id_usuario, id_d
 INSERT INTO Comentario (texto_comentario, data_hora_comentario, id_usuario, id_demanda) VALUES ('Correção enviada para revisão.', TIMESTAMP '2026-10-15 08:55:00', (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Botão de login sem foco por teclado'));
 INSERT INTO Comentario (texto_comentario, data_hora_comentario, id_usuario, id_demanda) VALUES ('Integração concluída e testada em homologação.', TIMESTAMP '2026-10-04 17:50:00', (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Integrar gateway de pagamento'));
 INSERT INTO Comentario (texto_comentario, data_hora_comentario, id_usuario, id_demanda) VALUES ('Cancelada conforme decisão da diretoria.', TIMESTAMP '2026-10-01 10:00:00', (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'), (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Redesenhar página inicial'));
+
+
+-- Historico (35)
+
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com')), TIMESTAMP '2026-10-05 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Falha no backup noturno'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-10-13 14:20:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Falha no backup noturno'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com')), TIMESTAMP '2026-09-29 10:05:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Revisar permissões de acesso'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-10-02 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Revisar permissões de acesso'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em andamento', 'Em revisão', TIMESTAMP '2026-10-14 11:05:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Revisar permissões de acesso'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com')), TIMESTAMP '2026-09-28 10:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Tela de rastreamento de entrega'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-10-01 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Tela de rastreamento de entrega'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('prazo', '2026-10-20', '2026-10-30', TIMESTAMP '2026-10-14 17:10:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Tela de rastreamento de entrega'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com')), TIMESTAMP '2026-09-25 08:30:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Corrigir cálculo de frete'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-09-26 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Corrigir cálculo de frete'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('prioridade', 'Média', 'Alta', TIMESTAMP '2026-10-12 10:30:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Corrigir cálculo de frete'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com')), TIMESTAMP '2026-10-02 10:30:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Atualizar política de privacidade'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-10-09 16:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Atualizar política de privacidade'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com')), TIMESTAMP '2026-10-01 10:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Botão de login sem foco por teclado'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-10-06 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Botão de login sem foco por teclado'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em andamento', 'Em revisão', TIMESTAMP '2026-10-15 08:50:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Botão de login sem foco por teclado'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com')), TIMESTAMP '2026-09-20 14:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Melhorar contraste das cores do dashboard'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-09-24 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Melhorar contraste das cores do dashboard'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em andamento', 'Em revisão', TIMESTAMP '2026-10-11 09:15:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Melhorar contraste das cores do dashboard'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com')), TIMESTAMP '2026-08-25 09:30:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Criar manual do usuário'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-09-01 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Criar manual do usuário'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em andamento', 'Em revisão', TIMESTAMP '2026-09-25 17:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Criar manual do usuário'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em revisão', 'Concluída', TIMESTAMP '2026-09-29 15:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Criar manual do usuário'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com')), TIMESTAMP '2026-08-30 11:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Integrar gateway de pagamento'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-09-02 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Integrar gateway de pagamento'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em andamento', 'Em revisão', TIMESTAMP '2026-10-03 16:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Integrar gateway de pagamento'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em revisão', 'Concluída', TIMESTAMP '2026-10-04 18:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Integrar gateway de pagamento'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com')), TIMESTAMP '2026-09-01 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Migrar tabelas de usuários'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-09-03 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Migrar tabelas de usuários'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em andamento', 'Em revisão', TIMESTAMP '2026-10-11 15:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Migrar tabelas de usuários'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em revisão', 'Concluída', TIMESTAMP '2026-10-12 12:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Migrar tabelas de usuários'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Cancelada', TIMESTAMP '2026-09-18 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Remover módulo de notificações antigo'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('responsavel', NULL, TO_CHAR((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com')), TIMESTAMP '2026-09-15 14:30:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Redesenhar página inicial'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Aberta', 'Em andamento', TIMESTAMP '2026-09-20 09:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Redesenhar página inicial'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'));
+INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, data_hora_alteracao, id_demanda, id_usuario) VALUES ('status', 'Em andamento', 'Cancelada', TIMESTAMP '2026-10-01 10:00:00', (SELECT id_demanda FROM Demanda WHERE titulo_demanda = 'Redesenhar página inicial'), (SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'));
 
 COMMIT;
