@@ -2,8 +2,8 @@
 
 // Rotas da tela:
 // GET /demandas/:id -> Busca uma demanda pelo id no Oracle. Respostas: 200 (demanda), 400 (id inválido), 404 (não existe), 500 (falha no banco).
-// GET /demandas/:id/comentarios -> Retorna todos os comentários vinculados a aquela demanda (200) e (404) caso a demanda não exista
-// POST /demandas/:id/comentarios -> Faz um comentário verificando se a demanda existe (404), se o usuário existe (404) e verficando se os campos
+// GET /demandas/:id/comentarios -> Retorna todos os comentários vinculados a aquela demanda (200) / lista vazia [] e (404) caso a demanda não exista.
+// POST /demandas/:id/comentarios -> Faz um comentário verificando se a demanda existe (404), se o usuário existe (404) e verficando se os campos.
 // foram informados corretamente (400)
 
 import { Router, Request, Response, NextFunction } from "express";
@@ -76,24 +76,47 @@ router.get("/demandas/:id", async (req: Request, res: Response, next: NextFuncti
     }
 });
 
-router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
+router.get("/demandas/:id/comentarios", async (req:Request, res:Response, next:NextFunction) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
         return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     }
 
-    // some() retorna true / false, é útil nesse caso pois não vamos utilizar o objeto demanda, só queremos 
-    // saber se ele existe, se fosse uilizado o find ele retornaria o objeto inteiro mesmo que nós não fossemos utilizar
-    const demanda = demandas.some((elemento) => elemento.id === demandaId);
+    let conn;
+    try {
+        conn = await getConn();
 
-    if (!demanda) {
-        return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
-    } 
-    // Pega todos os comentários com demandaID igual o ID do parâmetro
-    const comentariosDemanda = comentarios.filter((elemento) => elemento.demandaId === demandaId);  
+        const resultadoDemanda = await conn.execute(
+            `SELECT id_demanda
+                FROM Demanda
+                WHERE id_demanda = :id`,
+            { id: demandaId } 
+        )
+        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
+        const resultadoComentario = await conn.execute(
+            `SELECT id_comentario           AS "id",
+                    texto_comentario        AS "comentario",
+                    TO_CHAR(data_hora_comentario,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
+                    id_usuario              AS "usuario",
+                    id_demanda              AS "demanda"
+                FROM Comentario
+                WHERE id_demanda = :id`,
+            { id: demandaId } 
+        );
 
-    return res.status(200).json(comentariosDemanda);
+        // execute() devolve um objeto de resultado, não só os dados: além das linhas ele traz
+        // metadados da execução (metaData com o nome das colunas, rowsAffected etc.).
+        // Por isso envia apenas .rows, que é o array com os comentários. Se a demanda não tiver
+        // nenhum, rows é [] e a resposta é 200 com lista vazia (a demanda existe, só não tem comentários).
+        return res.status(200).json(resultadoComentario.rows);
+    } catch (erro) {
+        return next (erro);
+    } finally {
+        if (conn) await conn.close();
+    }
 });
 
 router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
