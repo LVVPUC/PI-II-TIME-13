@@ -1,12 +1,14 @@
 // Autor: Leonardo Varela Vacari
 
 // Rotas da tela:
-// GET /demandas/:id -> Retorna todos os campos de uma demanda (200) e (404) caso a demanda não exista
+// GET /demandas/:id -> Busca uma demanda pelo id no Oracle. Respostas: 200 (demanda), 400 (id inválido), 404 (não existe), 500 (falha no banco).
 // GET /demandas/:id/comentarios -> Retorna todos os comentários vinculados a aquela demanda (200) e (404) caso a demanda não exista
 // POST /demandas/:id/comentarios -> Faz um comentário verificando se a demanda existe (404), se o usuário existe (404) e verficando se os campos
 // foram informados corretamente (400)
 
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
+
+import { getConn } from "./db";
 
 import {demandas, comentarios, usuarios, Comentario} from "./dados";
 
@@ -21,20 +23,57 @@ function erroDeValidacao(res: Response, status: number, erro: string, mensagem: 
     });
 }
 
-router.get("/demandas/:id", (req:Request, res:Response) => {
+router.get("/demandas/:id", async (req: Request, res: Response, next: NextFunction) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
         return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     }
 
-    const demanda = demandas.find((elemento) => elemento.id === demandaId); // Achar a demanda no array
+    // Declarada fora do try para o finally conseguir fechá-la.
+    let conn;
+    try {
+        // Pega uma conexão já aberta do pool. Precisa ser devolvida no finally.
+        conn = await getConn();
+        // AS renomeia a coluna do banco para o nome que o front espera.
+        // As aspas duplas preservam maiúsculas/minúsculas: sem elas o Oracle devolveria tudo em MAIÚSCULO.
+        // TO_CHAR devolve as datas já como texto no formato ISO (AAAA-MM-DDTHH:MM:SS).
+        // Sem ele o driver converteria para Date do JS e o JSON sairia em UTC ("...000Z"),
+        // podendo deslocar o horário e mudar o formato que o front recebe
+        const resultado = await conn.execute(
+            `SELECT id_demanda            AS "id",
+                    titulo_demanda        AS "titulo",
+                    descricao_demanda     AS "descricao",
+                    tipo_demanda          AS "tipo",
+                    prioridade_demanda    AS "prioridade",
+                    status_demanda        AS "status",
+                    id_projeto            AS "projetoId",
+                    id_responsavel        AS "responsavelId",
+                    TO_CHAR(data_criacao_demanda,    'YYYY-MM-DD"T"HH24:MI:SS') AS "dataCriacao",
+                    TO_CHAR(data_ultima_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+                    TO_CHAR(prazo_demanda,           'YYYY-MM-DD')              AS "prazoFinalizacao",
+                    TO_CHAR(data_conclusao_demanda,  'YYYY-MM-DD"T"HH24:MI:SS') AS "dataConclusao"
+                FROM Demanda
+                WHERE id_demanda = :id`,
+            // :id é uma bind variable: o valor viaja separado do SQL, o que impede SQL injeciton.
+            { id: demandaId } 
+        );
 
-    if (!demanda) { // Caso não exista retorna 404
-        return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        // rows vem vazio quando nenhuma demanda tem esse id.
+        if (!resultado.rows || resultado.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
+        // id é chave primária, então há no máximo 1 linha
+        return res.status(200).json(resultado.rows[0]);
+    } catch (erro) {
+        // Falha inesperada (banco fora do ar, SQL inválido), passa erro ao handler do index.ts,
+        // que responde 500.
+        return next(erro);
+    } finally {
+        // Roda sempre (sucesso, 404 ou erro) e devolve a conexão ao pool.
+        // Sem isso o pool esgota e o servidor deixa de responder.
+        if (conn) await conn.close();
     }
-
-    return res.status(200).json(demanda);
 });
 
 router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
