@@ -6,8 +6,9 @@
 // POST /login -> confere e-mail e senha no banco e cria a sessao: devolve o usuario sem a senha (200),
 // campos faltando (400) ou e-mail/senha incorretos (401)
 // GET /usuarios/eu -> devolve quem esta logado (200) ou pede login (401)
+// POST /logout -> encerra a sessao (200)
 
-import { Router, Request, Response, NextFunction } from "express";
+import { Router, Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import { usuarios } from "./dados";
 import { getConn } from "./db";
@@ -49,7 +50,7 @@ router.get("/usuarios", (req: Request, res: Response) => {
     return res.status(200).json(semsenha);
 });
 
-router.post("/login", async (req: Request, res: Response, next: NextFunction) => {
+router.post("/login", async (req: Request, res: Response) => {
     // no express o req.body fica undefined quando a requisição chega sem corpo:
     // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
     const { email, senha } = req.body || {};
@@ -100,8 +101,9 @@ router.post("/login", async (req: Request, res: Response, next: NextFunction) =>
             perfil: usuario.perfil
         });
     } catch (erro) {
-        // falha inesperada (ex.: banco fora do ar): manda para o tratador de erro do index.ts, que responde 500
-        return next(erro);
+        // falha inesperada (ex.: banco fora do ar): mostra no terminal o que quebrou e responde 500
+        console.error(erro);
+        return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
     } finally {
         // roda sempre e devolve a conexao ao pool; sem isso o pool esgota e o servidor trava
         if (conn) await conn.close();
@@ -111,6 +113,22 @@ router.post("/login", async (req: Request, res: Response, next: NextFunction) =>
 // exigirLogin roda antes: se chegou aqui, res.locals.usuario ja esta preenchido
 router.get("/usuarios/eu", exigirLogin, (req: Request, res: Response) => {
     return res.status(200).json(res.locals.usuario);
+});
+
+// POST e nao GET: sair muda algo no servidor, e um GET pode ser disparado sem querer (link, imagem, outro site)
+router.post("/logout", (req: Request, res: Response) => {
+    // destroy risca a sessao na memoria do servidor: o cookie que o navegador tem deixa de valer.
+    // a funcao entregue para o destroy (callback) so roda quando ele terminar de apagar,
+    // por isso a resposta fica dentro dela
+    req.session.destroy((erro) => {
+        if (erro) {
+            console.error(erro);
+            return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
+        }
+        // pede ao navegador para apagar o cookie (connect.sid e o nome padrao do express-session)
+        res.clearCookie("connect.sid");
+        return res.status(200).json({ mensagem: "Sessão encerrada." });
+    });
 });
 
 export default router;

@@ -54,11 +54,14 @@ export async function exigirLogin(req: Request, res: Response, next: NextFunctio
         }
         // res.locals guarda dados so durante esta requisicao: a rota seguinte le res.locals.usuario
         res.locals.usuario = resultado.rows[0];
-        // tudo certo: next() vazio passa para a proxima funcao da rota
+        // next() é o "pode seguir" do porteiro, parecido com um continue:
+        // o porteiro termina e o Express chama a proxima funcao da rota (a que vem depois do exigirLogin)
+        // sem ele a requisicao ficaria parada aqui, sem resposta
         return next();
     } catch (erro) {
-        // falha inesperada (ex.: banco fora do ar): vai para o tratador de erro do index.ts (500)
-        return next(erro);
+        // falha inesperada (ex.: banco fora do ar): mostra no terminal o que quebrou e responde 500
+        console.error(erro);
+        return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
     } finally {
         // roda sempre e devolve a conexao ao pool
         if (conn) await conn.close();
