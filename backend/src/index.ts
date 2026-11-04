@@ -8,6 +8,7 @@
 import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
+import session from "express-session";
 import { initPool, closePool } from "./db";
 
 import rotaLogin from "./login";
@@ -27,6 +28,22 @@ const porta = Number(process.env.PORT) || 3000;
 app.use(cors({
     origin: ["http://127.0.0.1:5501", "http://localhost:5501"],
     credentials: true
+}));
+
+// segredo que assina o cookie do login: sem ele a sessao nao funciona,
+// entao o servidor para aqui com uma mensagem clara em vez de quebrar so no primeiro login
+if (!process.env.SESSION_SECRET) {
+    throw new Error("Variável faltando no backend/.env: SESSION_SECRET. Use o backend/exemplo.env como modelo.");
+}
+
+// sessao de login: o navegador guarda so um cookie com o numero da sessao,
+// e o que importa (ex.: req.session.usuarioId) fica na memoria do servidor.
+// por ficar na memoria, todo mundo e deslogado quando o servidor reinicia (ex.: ao salvar um .ts)
+// sem prazo: o cookie vale ate fechar o navegador
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,              // so regrava a sessao se algo mudou
+    saveUninitialized: false    // so cria sessao (e cookie) para quem fez login
 }));
 
 // permite ler o corpo das requisicoes em JSON (req.body), usado nos POST e PUT
