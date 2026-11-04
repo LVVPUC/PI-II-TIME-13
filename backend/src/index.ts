@@ -21,8 +21,13 @@ const app = express();
 // porta vem do .env (PORT); se nao estiver definida, usa 3000
 const porta = Number(process.env.PORT) || 3000;
 
-// libera o frontend (que roda em outra origem, ex.: Live Server) a chamar esta API
-app.use(cors());
+// libera so o Live Server (porta 5501) a chamar esta API
+// localhost e 127.0.0.1 sao o mesmo endereco escrito de dois jeitos, por isso os dois
+// credentials: true deixa o navegador enviar e receber o cookie do login
+app.use(cors({
+    origin: ["http://127.0.0.1:5501", "http://localhost:5501"],
+    credentials: true
+}));
 
 // permite ler o corpo das requisicoes em JSON (req.body), usado nos POST e PUT
 app.use(express.json());
