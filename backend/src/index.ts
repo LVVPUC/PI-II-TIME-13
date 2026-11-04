@@ -46,6 +46,15 @@ app.use(session({
     saveUninitialized: false    // so cria sessao (e cookie) para quem fez login
 }));
 
+// o tipo do req.session (SessionData) vem do express-session e nao tem usuarioId:
+// este bloco acrescenta o campo nesse tipo, para o TypeScript aceitar req.session.usuarioId.
+// nao gera codigo nenhum, so serve para o TypeScript conferir, e vale para todos os arquivos
+declare module "express-session" {
+    interface SessionData {
+        usuarioId: number;
+    }
+}
+
 // permite ler o corpo das requisicoes em JSON (req.body), usado nos POST e PUT
 app.use(express.json());
 

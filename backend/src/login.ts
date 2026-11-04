@@ -3,13 +3,24 @@
 // Rotas da tela:
 // GET /usuarios -> lista os usuarios sem a senha (200)
 // GET /usuarios?perfil=Administrador -> lista so os usuarios daquele perfil (200)
-// POST /login -> confere e-mail e senha: devolve o usuario sem a senha (200),
+// POST /login -> confere e-mail e senha no banco e cria a sessao: devolve o usuario sem a senha (200),
 // campos faltando (400) ou e-mail/senha incorretos (401)
 
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
+import bcrypt from "bcryptjs";
 import { usuarios } from "./dados";
+import { getConn } from "./db";
 
 const router = Router();
+
+// formato de cada linha que o SELECT do login devolve
+interface UsuarioBanco {
+    id: number;
+    nome: string;
+    email: string;
+    senha: string;
+    perfil: string;
+}
 
 // Devolve os erros com o código HTTP informado e o JSON padronizado.
 function erroDeValidacao(res: Response, status: number, erro: string, mensagem: string) {
@@ -36,7 +47,7 @@ router.get("/usuarios", (req: Request, res: Response) => {
     return res.status(200).json(semsenha);
 });
 
-router.post("/login", (req: Request, res: Response) => {
+router.post("/login", async (req: Request, res: Response, next: NextFunction) => {
     // no express o req.body fica undefined quando a requisição chega sem corpo:
     // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
     const { email, senha } = req.body || {};
@@ -46,17 +57,53 @@ router.post("/login", (req: Request, res: Response) => {
     }
     // trim tira espacos das pontas e toLowerCase deixa minusculo: faz " Ana.Souza@pi2.com  " funcionar
     const emailpadrao = email.trim().toLowerCase();
-    const usuario = usuarios.find((item) => item.email === emailpadrao);
-    // mesma mensagem para e-mail inexistente e senha errada: não permite descobrir quais e-mails existem
-    if (!usuario || usuario.senha !== senha) {
-        return erroDeValidacao(res, 401, "Unauthorized", "E-mail ou senha incorretos.");
+
+    // declarada fora do try para o finally conseguir fechar
+    let conn;
+    try {
+        // pega uma conexao ja aberta do pool (db.ts)
+        conn = await getConn();
+        // JOIN Perfil: a tabela Usuario so tem o numero do perfil, o nome dele esta na tabela Perfil
+        // AS "nome" com aspas: sem elas o Oracle devolveria as colunas em MAIUSCULO
+        // :email e uma bind variable: o valor vai separado do SQL, o que impede SQL injection
+        const resultado = await conn.execute<UsuarioBanco>(
+            `
+            SELECT u.id_usuario AS "id", u.nome_usuario AS "nome", u.email_usuario AS "email", u.senha_usuario AS "senha", p.tipo_perfil AS "perfil"
+            FROM Usuario u
+            JOIN Perfil p ON p.id_perfil = u.id_perfil
+            WHERE LOWER(u.email_usuario) = :email
+            `, { email: emailpadrao }
+        );
+
+        // mesma mensagem para e-mail inexistente e senha errada: não permite descobrir quais e-mails existem
+        if (!resultado.rows || resultado.rows.length === 0) {
+            return erroDeValidacao(res, 401, "Unauthorized", "E-mail ou senha incorretos.");
+        }
+        // email e unico no banco, entao ha no maximo 1 linha
+        const usuario = resultado.rows[0];
+
+        // o banco guarda o hash: o compare refaz a conta com a senha digitada e confere com o hash salvo
+        const senhaCerta = await bcrypt.compare(senha, usuario.senha);
+        if (!senhaCerta) {
+            return erroDeValidacao(res, 401, "Unauthorized", "E-mail ou senha incorretos.");
+        }
+
+        // esta linha cria o login: o express-session guarda o id na memoria do servidor
+        // e manda para o navegador o cookie com o numero da sessao
+        req.session.usuarioId = usuario.id;
+        return res.status(200).json({
+            id: usuario.id,
+            nome: usuario.nome,
+            email: usuario.email,
+            perfil: usuario.perfil
+        });
+    } catch (erro) {
+        // falha inesperada (ex.: banco fora do ar): manda para o tratador de erro do index.ts, que responde 500
+        return next(erro);
+    } finally {
+        // roda sempre e devolve a conexao ao pool; sem isso o pool esgota e o servidor trava
+        if (conn) await conn.close();
     }
-    return res.status(200).json({
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        perfil: usuario.perfil
-    });
 });
 
 export default router;
