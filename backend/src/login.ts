@@ -5,11 +5,13 @@
 // GET /usuarios?perfil=Administrador -> lista so os usuarios daquele perfil (200)
 // POST /login -> confere e-mail e senha no banco e cria a sessao: devolve o usuario sem a senha (200),
 // campos faltando (400) ou e-mail/senha incorretos (401)
+// GET /usuarios/eu -> devolve quem esta logado (200) ou pede login (401)
 
 import { Router, Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 import { usuarios } from "./dados";
 import { getConn } from "./db";
+import { exigirLogin } from "./autenticacao";
 
 const router = Router();
 
@@ -104,6 +106,11 @@ router.post("/login", async (req: Request, res: Response, next: NextFunction) =>
         // roda sempre e devolve a conexao ao pool; sem isso o pool esgota e o servidor trava
         if (conn) await conn.close();
     }
+});
+
+// exigirLogin roda antes: se chegou aqui, res.locals.usuario ja esta preenchido
+router.get("/usuarios/eu", exigirLogin, (req: Request, res: Response) => {
+    return res.status(200).json(res.locals.usuario);
 });
 
 export default router;
