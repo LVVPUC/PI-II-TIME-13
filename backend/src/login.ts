@@ -34,7 +34,7 @@ function erroDeValidacao(res: Response, status: number, erro: string, mensagem: 
     });
 }
 
-router.get("/usuarios", (req: Request, res: Response) => {
+router.get("/usuarios", exigirLogin, (req: Request, res: Response) => {
     // monta cada usuario de novo só com os campos que podem sair do servidor (sem a senha)
     const semsenha = usuarios.map((item) => ({
         id: item.id,
