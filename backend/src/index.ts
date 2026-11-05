@@ -1,7 +1,7 @@
 // autor: Vinicius Hegues Baiocco
 // autor: Leonardo Varela Vacari
 
-// servidor basico do PI-II: por enquanto so responde uma mensagem, para mostrar que esta funcionando
+// servidor do PI-II: conecta ao banco Oracle, liga a sessao de login e registra as rotas de cada tela
 // para rodar, rode dentro da pasta backend: npm start (compila o TypeScript para lib/ e liga o servidor)
 
 // carrega o backend/.env para o process.env antes de qualquer outra coisa
