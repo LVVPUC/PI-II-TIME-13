@@ -4,6 +4,7 @@
 import { Router, Request, Response } from "express";
 // Os arrays de dados.ts funcionam como dados de teste compartilhados, sem banco nesta etapa.
 import { demandas, projetos, usuarios, Demanda, TipoDemanda, PrioridadeDemanda } from "./dados";
+import { exigirLogin } from "./autenticacao";
 
 // Agrupa as rotas de cadastro para o servidor conectar depois no index.ts.
 const router = Router();
@@ -22,12 +23,12 @@ const tiposValidos: TipoDemanda[] = ["Tarefa", "Defeito", "Melhoria", "Documenta
 const prioridadesValidas: PrioridadeDemanda[] = ["Crítica", "Alta", "Média", "Baixa"];
 
 // Lista todos os projetos disponíveis para escolher no cadastro.
-router.get("/projetos", (_req: Request, res: Response) => {
+router.get("/projetos", exigirLogin, (_req: Request, res: Response) => {
     return res.status(200).json(projetos);
 });
 
 // Recebe os campos da nova demanda, valida e a guarda no array em memória.
-router.post("/demandas", (req: Request, res: Response) => {
+router.post("/demandas", exigirLogin, (req: Request, res: Response) => {
     // Se não houver um objeto JSON no corpo, tratamos como objeto vazio.
     const entrada: Record<string, unknown> = req.body !== null &&
         typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
