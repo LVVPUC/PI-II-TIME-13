@@ -22,11 +22,15 @@ const app = express();
 // porta vem do .env (PORT); se nao estiver definida, usa 3000
 const porta = Number(process.env.PORT) || 3000;
 
-// libera so o Live Server (porta 5501) a chamar esta API
+// libera so o Live Server a chamar esta API
+// 5500 e a porta padrao do Live Server; 5501 e para quem mudou a porta no VS Code
 // localhost e 127.0.0.1 sao o mesmo endereco escrito de dois jeitos, por isso os dois
 // credentials: true deixa o navegador enviar e receber o cookie do login
 app.use(cors({
-    origin: ["http://127.0.0.1:5501", "http://localhost:5501"],
+    origin: [
+        "http://127.0.0.1:5500", "http://localhost:5500",
+        "http://127.0.0.1:5501", "http://localhost:5501"
+    ],
     credentials: true
 }));
 
