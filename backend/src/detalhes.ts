@@ -7,10 +7,9 @@
 // foram informados corretamente (400)
 
 import { Router, Request, Response, NextFunction } from "express";
+import oracledb from "oracledb";
 
 import { getConn } from "./db";
-
-import {demandas, comentarios, usuarios, Comentario} from "./dados";
 
 const router = Router()
 
@@ -96,6 +95,7 @@ router.get("/demandas/:id/comentarios", async (req:Request, res:Response, next:N
         if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
             return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         }
+        
         const resultadoComentario = await conn.execute(
             `SELECT id_comentario           AS "id",
                     texto_comentario        AS "comentario",
@@ -119,77 +119,100 @@ router.get("/demandas/:id/comentarios", async (req:Request, res:Response, next:N
     }
 });
 
-router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
+router.post("/demandas/:id/comentarios",  async (req:Request, res:Response, next:NextFunction) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
         return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     }
 
-    const demanda = demandas.some((elemento) => elemento.id === demandaId);
+    let conn;
+    try {
+        conn = await getConn();
 
-    if (!demanda) {
-        return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
-    } 
+        const resultadoDemanda = await conn.execute(
+            `SELECT id_demanda
+                FROM Demanda
+                WHERE id_demanda = :id`,
+            { id: demandaId } 
+        )
+        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
+        
+        // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
+        const {usuarioId, texto} = req.body || {}; // Pega apenas o usuarioId e texto pois id da demanda vem no parâmetro, id do comentário e data/hora são gerados automaticamente
+        
+        if (!usuarioId && !texto) {
+            return erroDeValidacao(res, 400, "Bad Request", "Usuário e texto não informados");
+        }
+        
+        if (!usuarioId) {
+            return erroDeValidacao(res, 400, "Bad Request", "Usuário não informado");
+        }
+        
+        if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+            return erroDeValidacao(res, 400, "Bad Request", "ID do usuário deve ser um número inteiro positivo");
+        }
+        
+        const resultadoUsuario = await conn.execute(
+            `SELECT id_usuario 
+            FROM Usuario
+            WHERE id_usuario = :usuarioID`,
+            { usuarioId: usuarioId } 
+        )
 
-    // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
-    const {usuarioId, texto} = req.body || {}; // Pega apenas o usuarioId e texto pois id da demanda vem no parâmetro, id do comentário e data/hora são gerados automaticamente
+        if (!resultadoUsuario.rows || resultadoUsuario.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Usuário não encontrado");
+        }
+        
+        if (!texto) {
+            return erroDeValidacao(res, 400, "Bad Request", "Texto não informado");
+        }
+        
+        // Verifica se texto é string
+        if (typeof texto !== "string") {
+            return erroDeValidacao(res, 400, "Bad Request", "Comentário deve ser texto");
+        }
 
-    const usuario = usuarios.some((elemento) => elemento.id === usuarioId); 
+        // Verificação se o comentário atinge as limitações de tamanho
+        if (texto.trim().length < 20 || texto.trim().length > 300) {
+            return erroDeValidacao(res, 400, "Bad Request", "Comentário não está dentro do limite de tamanho [20 - 300]");
+        }
+        
+        const resultadoInsert = await conn.execute(
+            `INSERT INTO Comentario (texto_comentario, id_usuario, id_demanda)
+            VALUES (:texto, :usuarioId, :demandaId)
+            RETURNING id_comentario INTO :idGerado`,
+            {
+                texto: texto.trim(),
+                usuarioId: usuarioId,
+                demandaId: demandaId,
+                idGerado: {type: oracledb.NUMBER, dir: oracledb.BIND_OUT}
+            }, 
+            {autoCommit:true}
+        );
 
-    if (!usuarioId && !texto) {
-        return erroDeValidacao(res, 400, "Bad Request", "Usuário e texto não informados");
+        const idGerado = (resultadoInsert.outBinds as { idGerado: number[] }).idGerado[0];
+
+        const resultadoComentario = await conn.execute(
+    `SELECT id_comentario    AS "id",
+            texto_comentario AS "comentario",
+            TO_CHAR(data_hora_comentario, 'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
+            id_usuario       AS "usuario",
+            id_demanda       AS "demanda"
+       FROM Comentario
+      WHERE id_comentario = :id`,
+    { id: idGerado }
+);
+
+return res.status(201).json(resultadoComentario.rows![0]);
+
+    } catch (erro) {
+        return next(erro);
+    } finally {
+        if (conn) await conn.close();
     }
-
-    if (!usuarioId) {
-        return erroDeValidacao(res, 400, "Bad Request", "Usuário não informado");
-    }
-
-    if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
-        return erroDeValidacao(res, 400, "Bad Request", "ID do usuário deve ser um número inteiro positivo");
-    }
-
-    if (!usuario) {
-        return erroDeValidacao(res, 404, "Not Found", "Usuário não encontrado");
-    }
-
-    if (!texto) {
-        return erroDeValidacao(res, 400, "Bad Request", "Texto não informado");
-    }
-
-    // Verifica se texto é string
-    if (typeof texto !== "string") {
-        return erroDeValidacao(res, 400, "Bad Request", "Comentário deve ser texto");
-    }
-
-    // Verificação se o comentário atinge as limitações de tamanho
-    if (texto.trim().length < 20 || texto.trim().length > 300) {
-        return erroDeValidacao(res, 400, "Bad Request", "Comentário não está dentro do limite de tamanho [20 - 300]");
-    }
-
-    const id = comentarios.length + 1;
-
-    // Retorna objeto de data, hora e milissegundos
-    // 2026-10-16T18:04:35.123Z
-    const momentoAtual = new Date();
-
-    // Retorna uma string com o fuso da Suécia que força a formatação internacional, o timezone ajusta os valores do fuso para o de Brasília
-    // 2026-10-16 15:04:35
-    const dataHoraBruta = momentoAtual.toLocaleString('sv-SE', {timeZone: 'America/Sao_Paulo'});
-
-    // Substitui o espaço em branco por T (Time) indicado pela ISO 8601
-    const dataHora = dataHoraBruta.replace(' ', 'T');
-
-    const novoComentario:Comentario = {
-        id: id, 
-        demandaId: demandaId, 
-        usuarioId: usuarioId, 
-        texto: texto, 
-        dataHora: dataHora
-    };
-    
-    comentarios.push(novoComentario);
-    return res.status(201).json(novoComentario);
 });
-
-export default router;
+    
+    export default router;
