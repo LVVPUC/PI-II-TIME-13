@@ -9,6 +9,7 @@
 
 import { Router, Request, Response } from "express";
 import { demandas, Demanda, StatusDemanda, PrioridadeDemanda, TipoDemanda } from "./dados";
+import { exigirLogin } from "./autenticacao";
 
 const router = Router();
 
@@ -49,7 +50,7 @@ function lerId(valor: string): number | null {
     return Number.isInteger(numero) && numero > 0 ? numero : null;
 }
 
-router.get("/demandas", (req: Request, res: Response) => {
+router.get("/demandas", exigirLogin, (req: Request, res: Response) => {
     // Cada parâmetro precisa ser um texto único: "?status=A&status=B" chegaria como lista e é recusado.
     const nomes = ["status", "prioridade", "tipo", "projetoId", "responsavelId", "busca", "ordenar", "direcao"];
     for (const nome of nomes) {
