@@ -46,7 +46,10 @@ if (!process.env.SESSION_SECRET) {
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,              // so regrava a sessao se algo mudou
-    saveUninitialized: false    // so cria sessao (e cookie) para quem fez login
+    saveUninitialized: false,   // so cria sessao (e cookie) para quem fez login
+    // lax: o navegador so manda o cookie para o mesmo site (127.0.0.1:5501 e :3000 sao o mesmo site,
+    // a porta nao conta). escrito aqui porque nem todo navegador aplica isso sozinho (o Firefox nao)
+    cookie: { sameSite: "lax" }
 }));
 
 // o tipo do req.session (SessionData) vem do express-session e nao tem usuarioId:
