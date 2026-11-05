@@ -8,6 +8,7 @@
 import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
+import session from "express-session";
 import { initPool, closePool } from "./db";
 
 import rotaLogin from "./login";
@@ -21,8 +22,44 @@ const app = express();
 // porta vem do .env (PORT); se nao estiver definida, usa 3000
 const porta = Number(process.env.PORT) || 3000;
 
-// libera o frontend (que roda em outra origem, ex.: Live Server) a chamar esta API
-app.use(cors());
+// libera qualquer origem (Live Server em qualquer porta, outras ferramentas) a chamar esta API,
+// combinado com o professor para a fase de desenvolvimento
+// origin: true repete na resposta a origem que fez o pedido: com cookie o navegador nao aceita "*"
+// credentials: true deixa o navegador enviar e receber o cookie do login
+// um site de fora ate consegue chamar, mas o navegador nao manda o cookie de outro site (SameSite=Lax),
+// entao ele cai no 401 das rotas protegidas
+app.use(cors({
+    origin: true,
+    credentials: true
+}));
+
+// segredo que assina o cookie do login: sem ele a sessao nao funciona,
+// entao o servidor para aqui com uma mensagem clara em vez de quebrar so no primeiro login
+if (!process.env.SESSION_SECRET) {
+    throw new Error("Variável faltando no backend/.env: SESSION_SECRET. Use o backend/exemplo.env como modelo.");
+}
+
+// sessao de login: o navegador guarda so um cookie com o numero da sessao,
+// e o que importa (ex.: req.session.usuarioId) fica na memoria do servidor.
+// por ficar na memoria, todo mundo e deslogado quando o servidor reinicia (ex.: ao salvar um .ts)
+// sem prazo: o cookie vale ate fechar o navegador
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,              // so regrava a sessao se algo mudou
+    saveUninitialized: false,   // so cria sessao (e cookie) para quem fez login
+    // lax: o navegador so manda o cookie para o mesmo site (127.0.0.1:5501 e :3000 sao o mesmo site,
+    // a porta nao conta). escrito aqui porque nem todo navegador aplica isso sozinho (o Firefox nao)
+    cookie: { sameSite: "lax" }
+}));
+
+// o tipo do req.session (SessionData) vem do express-session e nao tem usuarioId:
+// este bloco acrescenta o campo nesse tipo, para o TypeScript aceitar req.session.usuarioId.
+// nao gera codigo nenhum, so serve para o TypeScript conferir, e vale para todos os arquivos
+declare module "express-session" {
+    interface SessionData {
+        usuarioId: number;
+    }
+}
 
 // permite ler o corpo das requisicoes em JSON (req.body), usado nos POST e PUT
 app.use(express.json());

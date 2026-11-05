@@ -9,6 +9,7 @@
 import { Router, Request, Response } from "express";
 
 import {demandas, comentarios, usuarios, Comentario} from "./dados";
+import { exigirLogin } from "./autenticacao";
 
 const router = Router()
 
@@ -21,7 +22,7 @@ function erroDeValidacao(res: Response, status: number, erro: string, mensagem: 
     });
 }
 
-router.get("/demandas/:id", (req:Request, res:Response) => {
+router.get("/demandas/:id", exigirLogin, (req:Request, res:Response) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
@@ -37,7 +38,7 @@ router.get("/demandas/:id", (req:Request, res:Response) => {
     return res.status(200).json(demanda);
 });
 
-router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
+router.get("/demandas/:id/comentarios", exigirLogin, (req:Request, res:Response) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
@@ -57,7 +58,7 @@ router.get("/demandas/:id/comentarios", (req:Request, res:Response) => {
     return res.status(200).json(comentariosDemanda);
 });
 
-router.post("/demandas/:id/comentarios", (req: Request, res:Response) => {
+router.post("/demandas/:id/comentarios", exigirLogin, (req: Request, res:Response) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
