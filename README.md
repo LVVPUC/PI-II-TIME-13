@@ -63,18 +63,20 @@ ORACLE_PASSWORD=sua_senha
 PORT=3000
 SESSION_SECRET=qualquer_texto_longo_e_aleatorio
 ```
-- `ORACLE_SERVICE`: `XEPDB1` no Oracle XE, `FREEPDB1` no Oracle Free.
-- `SESSION_SECRET`: segredo que assina o cookie do login. Pode ser qualquer texto, desde que só você saiba (não use o do `exemplo.env`).
+- `ORACLE_SERVICE`: `XEPDB1` no Oracle XE e `FREEPDB1` no Oracle Free (o `FREE` também funciona, mas é o banco raiz; prefira o `FREEPDB1`).
+- `SESSION_SECRET`: segredo que assina o cookie do login. Pode ser qualquer texto, desde que só você saiba. Não use o do `exemplo.env`: ele é público, e quem conhece o segredo consegue fabricar cookies de login válidos.
+
+Sem o `SESSION_SECRET` ou alguma variável do Oracle, o servidor não liga e a mensagem diz qual falta. Se os dados do Oracle estiverem errados, ele liga, mas as rotas que usam o banco respondem 500 e o motivo (`ORA-...`) aparece no terminal.
 
 O `.env` tem senha, então **não vai para o GitHub** (está no `.gitignore`). Cada um cria o seu.
 
 ### 3. Servidor (backend)
 ```bash
-cd backend
+cd backend       # rode sempre dentro da pasta backend do código
 npm install      # na primeira vez e sempre que o package.json mudar depois de um git pull
 npm start        # compila o TypeScript (src/ -> lib/) e liga o servidor; recompila sozinho ao salvar
 ```
-O servidor só liga depois de conectar ao banco: se der certo, aparecem *Conectado ao banco Oracle* e *Servidor rodando em http://localhost:3000*. Se faltar alguma variável no `.env`, a mensagem de erro diz qual. Para desligar, aperte `Ctrl + C`.
+Ao ligar, aparecem *Conectado ao banco Oracle* e *Servidor rodando em http://localhost:3000*. Para desligar, aperte `Ctrl + C`.
 
 ### 4. Telas (frontend)
 Abra o `frontend/index.html` com o **Live Server** do VS Code. A primeira tela é o login; depois de entrar, o sistema vai para o dashboard.
