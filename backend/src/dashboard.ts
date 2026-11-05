@@ -4,6 +4,7 @@
 
 import { Router, Request, Response } from "express";
 import { demandas, Demanda } from "./dados"; // demandas = array compartilhado; Demanda = tipo usado nas funcoes auxiliares
+import { exigirLogin } from "./autenticacao";
 
 const router = Router(); // a "gaveta" de rotas; o index.ts encaixa com app.use(dashboardRouter)
 
@@ -74,7 +75,7 @@ function comQuantidade(lista: Demanda[]) {
 // Rotas
 // ----------
 
-router.get("/dashboard", (req: Request, res: Response) => {
+router.get("/dashboard", exigirLogin, (req: Request, res: Response) => {
     const hoje = formatarData(new Date());
     const limite = somarDias(hoje, DIAS_PROXIMO_PRAZO);
 
