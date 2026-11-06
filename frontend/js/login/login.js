@@ -111,7 +111,7 @@ async function login(email, senha) {
 
         // 3. resposta.ok e true so para status 200 a 299: 400 e 401 caem aqui
         if (!resposta.ok) {
-            // a mensagem vem pronta do servidor (ex.: "E-mail ou senha incorretos.")
+            // a mensagem vem pronta do servidor (ex.: "E-mail e/ou senha incorretos.")
             mostrarErro(campoSenha, erroSenha, dados.mensagem);
             return;
         }

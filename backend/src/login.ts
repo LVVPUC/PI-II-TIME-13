@@ -80,7 +80,7 @@ router.post("/login", async (req: Request, res: Response) => {
 
         // mesma mensagem para e-mail inexistente e senha errada: não permite descobrir quais e-mails existem
         if (!resultado.rows || resultado.rows.length === 0) {
-            return erroDeValidacao(res, 401, "Unauthorized", "E-mail ou senha incorretos.");
+            return erroDeValidacao(res, 401, "Unauthorized", "E-mail e/ou senha incorretos.");
         }
         // email e unico no banco, entao ha no maximo 1 linha
         const usuario = resultado.rows[0];
@@ -88,7 +88,7 @@ router.post("/login", async (req: Request, res: Response) => {
         // o banco guarda o hash: o compare refaz a conta com a senha digitada e confere com o hash salvo
         const senhaCerta = await bcrypt.compare(senha, usuario.senha);
         if (!senhaCerta) {
-            return erroDeValidacao(res, 401, "Unauthorized", "E-mail ou senha incorretos.");
+            return erroDeValidacao(res, 401, "Unauthorized", "E-mail e/ou senha incorretos.");
         }
 
         // esta linha cria o login: o express-session guarda o id na memoria do servidor
