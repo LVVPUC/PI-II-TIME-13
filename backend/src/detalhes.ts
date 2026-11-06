@@ -31,32 +31,31 @@ router.get("/demandas/:id", async (req: Request, res: Response, next: NextFuncti
 
     // Declarada fora do try para o finally conseguir fechá-la.
     let conn;
+    // AS renomeia a coluna do banco para o nome que o front espera.
+    // As aspas duplas preservam maiúsculas/minúsculas: sem elas o Oracle devolveria tudo em MAIÚSCULO.
+    // TO_CHAR devolve as datas já como texto no formato ISO (AAAA-MM-DDTHH:MM:SS).
+    // Sem ele o driver converteria para Date do JS e o JSON sairia em UTC ("...000Z"),
+    // podendo deslocar o horário e mudar o formato que o front recebe
     try {
         // Pega uma conexão já aberta do pool. Precisa ser devolvida no finally.
         conn = await getConn();
-        // AS renomeia a coluna do banco para o nome que o front espera.
-        // As aspas duplas preservam maiúsculas/minúsculas: sem elas o Oracle devolveria tudo em MAIÚSCULO.
-        // TO_CHAR devolve as datas já como texto no formato ISO (AAAA-MM-DDTHH:MM:SS).
-        // Sem ele o driver converteria para Date do JS e o JSON sairia em UTC ("...000Z"),
-        // podendo deslocar o horário e mudar o formato que o front recebe
-        const resultado = await conn.execute(
-            `SELECT id_demanda            AS "id",
-                    titulo_demanda        AS "titulo",
-                    descricao_demanda     AS "descricao",
-                    tipo_demanda          AS "tipo",
-                    prioridade_demanda    AS "prioridade",
-                    status_demanda        AS "status",
-                    id_projeto            AS "projetoId",
-                    id_responsavel        AS "responsavelId",
-                    TO_CHAR(data_criacao_demanda,    'YYYY-MM-DD"T"HH24:MI:SS') AS "dataCriacao",
-                    TO_CHAR(data_ultima_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
-                    TO_CHAR(prazo_demanda,           'YYYY-MM-DD')              AS "prazoFinalizacao",
-                    TO_CHAR(data_conclusao_demanda,  'YYYY-MM-DD"T"HH24:MI:SS') AS "dataConclusao"
-                FROM Demanda
-                WHERE id_demanda = :id`,
-            // :id é uma bind variable: o valor viaja separado do SQL, o que impede SQL injeciton.
-            { id: demandaId } 
-        );
+
+        const sqlBuscarDeamanda = `SELECT id_demanda          AS "id",
+                        titulo_demanda        AS "titulo",
+                        descricao_demanda     AS "descricao",
+                        tipo_demanda          AS "tipo",
+                        prioridade_demanda    AS "prioridade",
+                        status_demanda        AS "status",
+                        id_projeto            AS "projetoId",
+                        id_responsavel        AS "responsavelId",
+                        TO_CHAR(data_criacao_demanda,    'YYYY-MM-DD"T"HH24:MI:SS') AS "dataCriacao",
+                        TO_CHAR(data_ultima_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+                        TO_CHAR(prazo_demanda,           'YYYY-MM-DD')              AS "prazoFinalizacao",
+                        TO_CHAR(data_conclusao_demanda,  'YYYY-MM-DD"T"HH24:MI:SS') AS "dataConclusao"
+                    FROM Demanda
+                    WHERE id_demanda = :id`
+
+        const resultado = await conn.execute(sqlBuscarDeamanda, { id: demandaId } );
 
         // rows vem vazio quando nenhuma demanda tem esse id.
         if (!resultado.rows || resultado.rows.length === 0) {
@@ -85,27 +84,25 @@ router.get("/demandas/:id/comentarios", async (req:Request, res:Response, next:N
     let conn;
     try {
         conn = await getConn();
+        
+        const sqlBuscarDemanda = `SELECT id_demanda
+                    FROM Demanda
+                    WHERE id_demanda = :id`
 
-        const resultadoDemanda = await conn.execute(
-            `SELECT id_demanda
-                FROM Demanda
-                WHERE id_demanda = :id`,
-            { id: demandaId } 
-        )
+        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
+
         if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
             return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         }
         
-        const resultadoComentario = await conn.execute(
-            `SELECT id_comentario           AS "id",
-                    texto_comentario        AS "comentario",
-                    TO_CHAR(data_hora_comentario,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
-                    id_usuario              AS "usuario",
-                    id_demanda              AS "demanda"
-                FROM Comentario
-                WHERE id_demanda = :id`,
-            { id: demandaId } 
-        );
+        const sqlBuscarComentario = `SELECT id_comentario           AS "id",
+                texto_comentario        AS "comentario",
+                TO_CHAR(data_hora_comentario,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
+                id_usuario              AS "usuario",
+                id_demanda              AS "demanda"
+            FROM Comentario
+            WHERE id_demanda = :id`
+        const resultadoComentario = await conn.execute(sqlBuscarComentario, { id: demandaId } );
 
         // execute() devolve um objeto de resultado, não só os dados: além das linhas ele traz
         // metadados da execução (metaData com o nome das colunas, rowsAffected etc.).
@@ -130,12 +127,12 @@ router.post("/demandas/:id/comentarios",  async (req:Request, res:Response, next
     try {
         conn = await getConn();
 
-        const resultadoDemanda = await conn.execute(
-            `SELECT id_demanda
-                FROM Demanda
-                WHERE id_demanda = :id`,
-            { id: demandaId } 
-        )
+        const sqlBuscarDemanda = `SELECT id_demanda
+                    FROM Demanda
+                    WHERE id_demanda = :id`
+        
+        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
+
         if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
             return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         }
@@ -155,12 +152,11 @@ router.post("/demandas/:id/comentarios",  async (req:Request, res:Response, next
             return erroDeValidacao(res, 400, "Bad Request", "ID do usuário deve ser um número inteiro positivo");
         }
         
-        const resultadoUsuario = await conn.execute(
-            `SELECT id_usuario 
+        const sqlBuscarUsuario = `SELECT id_usuario 
             FROM Usuario
-            WHERE id_usuario = :usuarioID`,
-            { usuarioId: usuarioId } 
-        )
+            WHERE id_usuario = :usuarioID`
+
+        const resultadoUsuario = await conn.execute(sqlBuscarUsuario, { usuarioId: usuarioId } );
 
         if (!resultadoUsuario.rows || resultadoUsuario.rows.length === 0) {
             return erroDeValidacao(res, 404, "Not Found", "Usuário não encontrado");
@@ -180,10 +176,11 @@ router.post("/demandas/:id/comentarios",  async (req:Request, res:Response, next
             return erroDeValidacao(res, 400, "Bad Request", "Comentário não está dentro do limite de tamanho [20 - 300]");
         }
         
-        const resultadoInsert = await conn.execute(
-            `INSERT INTO Comentario (texto_comentario, id_usuario, id_demanda)
+        const sqlInserirComentario = `INSERT INTO Comentario (texto_comentario, id_usuario, id_demanda)
             VALUES (:texto, :usuarioId, :demandaId)
-            RETURNING id_comentario INTO :idGerado`,
+            RETURNING id_comentario INTO :idGerado`
+
+        const resultadoInsert = await conn.execute(sqlInserirComentario,
             {
                 texto: texto.trim(),
                 usuarioId: usuarioId,
@@ -195,18 +192,17 @@ router.post("/demandas/:id/comentarios",  async (req:Request, res:Response, next
 
         const idGerado = (resultadoInsert.outBinds as { idGerado: number[] }).idGerado[0];
 
-        const resultadoComentario = await conn.execute(
-    `SELECT id_comentario    AS "id",
+        const sqlBuscarComentario = `SELECT id_comentario    AS "id",
             texto_comentario AS "comentario",
             TO_CHAR(data_hora_comentario, 'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
             id_usuario       AS "usuario",
             id_demanda       AS "demanda"
        FROM Comentario
-      WHERE id_comentario = :id`,
-    { id: idGerado }
-);
+      WHERE id_comentario = :id`
 
-return res.status(201).json(resultadoComentario.rows![0]);
+        const resultadoComentario = await conn.execute(sqlBuscarComentario, { id: idGerado } );
+
+        return res.status(201).json(resultadoComentario.rows![0]);
 
     } catch (erro) {
         return next(erro);
