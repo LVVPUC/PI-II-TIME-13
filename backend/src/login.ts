@@ -61,6 +61,19 @@ router.post("/login", async (req: Request, res: Response) => {
     // trim tira espacos das pontas e toLowerCase deixa minusculo: faz " Ana.Souza@pi2.com  " funcionar
     const emailpadrao = email.trim().toLowerCase();
 
+    // mesmas regras de formato do login.js e do index.html: quem pula o front (Postman, F12) cai aqui
+    // 254 e o tamanho maximo de um e-mail; a regex e a mesma do pattern do campo (algo@algo.algo)
+    if (emailpadrao.length > 254 || !/.+@.+\..+/.test(emailpadrao)) {
+        return erroDeValidacao(res, 400, "Bad Request", "Digite um e-mail válido, como usuario@equipe.com");
+    }
+    // o bcrypt so usa os primeiros 72 bytes da senha, e o front ja limita em 64.
+    // as regras de forca (minimo 8, maiuscula, numero...) nao entram aqui: elas sao para CRIAR senha,
+    // e entram na rota de cadastro/troca de senha quando ela existir.
+    // no login so importa se a senha bate com o hash (senha fora das regras ja cai no 401)
+    if (senha.length > 64) {
+        return erroDeValidacao(res, 400, "Bad Request", "A senha deve ter no máximo 64 caracteres.");
+    }
+
     // declarada fora do try para o finally conseguir fechar
     let conn;
     try {
@@ -80,7 +93,7 @@ router.post("/login", async (req: Request, res: Response) => {
 
         // mesma mensagem para e-mail inexistente e senha errada: não permite descobrir quais e-mails existem
         if (!resultado.rows || resultado.rows.length === 0) {
-            return erroDeValidacao(res, 401, "Unauthorized", "E-mail ou senha incorretos.");
+            return erroDeValidacao(res, 401, "Unauthorized", "E-mail e/ou senha incorretos.");
         }
         // email e unico no banco, entao ha no maximo 1 linha
         const usuario = resultado.rows[0];
@@ -88,7 +101,7 @@ router.post("/login", async (req: Request, res: Response) => {
         // o banco guarda o hash: o compare refaz a conta com a senha digitada e confere com o hash salvo
         const senhaCerta = await bcrypt.compare(senha, usuario.senha);
         if (!senhaCerta) {
-            return erroDeValidacao(res, 401, "Unauthorized", "E-mail ou senha incorretos.");
+            return erroDeValidacao(res, 401, "Unauthorized", "E-mail e/ou senha incorretos.");
         }
 
         // esta linha cria o login: o express-session guarda o id na memoria do servidor
