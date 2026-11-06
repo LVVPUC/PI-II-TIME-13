@@ -83,7 +83,43 @@ formulario.addEventListener("submit",function(event){
         mostrarErro(campoSenha, erroSenha, "A senha precisa ter:" + faltaNaSenha);
         formularioValido = false;
     }
+    // formato certo: agora quem confere se o e-mail e a senha existem e o servidor
     if (formularioValido) {
-        window.location.href = "pages/dashboard.html";
+        login(campoUsuario.value, senha);
     }
 });
+
+// manda e-mail e senha para o servidor (POST /login) e decide o que fazer com a resposta
+async function login(email, senha) {
+    try {
+        // 1. manda o pedido e espera a resposta
+        // location.hostname e o host que esta na barra (127.0.0.1 ou localhost): usar o mesmo
+        // no servidor faz o cookie do login ir e voltar
+        const resposta = await fetch(`http://${location.hostname}:3000/login`, {
+            method: "POST",
+            // credentials: "include" deixa o navegador guardar o cookie do login que vem na resposta
+            credentials: "include",
+            // avisa o servidor que o corpo e JSON
+            headers: { "Content-Type": "application/json" },
+            // JSON.stringify transforma o objeto em texto, que e o que viaja pela rede
+            body: JSON.stringify({ email: email, senha: senha })
+        });
+
+        // 2. abre o JSON que o servidor mandou
+        // deu certo: { id, nome, email, perfil } | deu errado: { status, erro, mensagem }
+        const dados = await resposta.json();
+
+        // 3. resposta.ok e true so para status 200 a 299: 400 e 401 caem aqui
+        if (!resposta.ok) {
+            // a mensagem vem pronta do servidor (ex.: "E-mail e/ou senha incorretos.")
+            mostrarErro(campoSenha, erroSenha, dados.mensagem);
+            return;
+        }
+
+        // 4. login certo: o navegador ja guardou o cookie, pode ir para o dashboard
+        window.location.href = "pages/dashboard.html";
+    } catch (erro) {
+        // 5. o fetch so cai aqui quando nem consegue falar com o servidor (desligado, porta errada)
+        mostrarErro(campoSenha, erroSenha, "Não foi possível conectar ao servidor.");
+    }
+}

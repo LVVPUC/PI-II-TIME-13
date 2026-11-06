@@ -12,7 +12,7 @@
 --     e a ultima alteracao é igual a data_ultima_atualizacao da demanda
 --   No historico, o campo "responsavel" guarda o id do usuario (como texto, buscado pelo e-mail)
 --   e o "prazo" guarda AAAA-MM-DD
---   Senhas em texto puro enquanto o login nao usa hash (bcrypt)
+--   Senhas guardadas com hash bcrypt (custo 10); as senhas em texto, para fazer login, estao no README
 --   As datas sao de outubro/2026 (data de referencia dos testes: 16/10/2026)
 --   As demandas, usuarios e senhas sao os mesmos usados hoje pelo backend, para os testes darem
 --     o mesmo resultado quando as rotas passarem a ler do banco
@@ -37,13 +37,13 @@
 
 -- Usuario (7)
 
-INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Ana Souza', 'ana.souza@pi2.com', 'Admin@123', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Administrador'));
-INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Carlos Lima', 'carlos.lima@pi2.com', 'Lider@123', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Líder de Projeto'));
-INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Beatriz Alves', 'beatriz.alves@pi2.com', 'Lider@456', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Líder de Projeto'));
-INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Diego Martins', 'diego.martins@pi2.com', 'Membro@123', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
-INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Fernanda Rocha', 'fernanda.rocha@pi2.com', 'Membro@456', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
-INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Gustavo Pereira', 'gustavo.pereira@pi2.com', 'Membro@789', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
-INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Helena Costa', 'helena.costa@pi2.com', 'Membro@000', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
+INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Ana Souza', 'ana.souza@pi2.com', '$2b$10$FGaiDRPTxcdvT99GoK5OouiTFSEsqLmW2P/ZaQi4.ato2vS2m48My', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Administrador'));
+INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Carlos Lima', 'carlos.lima@pi2.com', '$2b$10$tpaXfi9u78Jyj4FFza3Zyei7bh8z8X451X6d2cVxauGj3Xc5p3gVi', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Líder de Projeto'));
+INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Beatriz Alves', 'beatriz.alves@pi2.com', '$2b$10$kKmEB.wR8Io1wU4UI9G8le5oa016wlS1W9kYUzd6E0/qp5ZhEE88K', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Líder de Projeto'));
+INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Diego Martins', 'diego.martins@pi2.com', '$2b$10$ItqjWlv6g7ij7BVIwfVv7.BbITG4MABjdOaOlFG/JPE/qS2tkUuvq', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
+INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Fernanda Rocha', 'fernanda.rocha@pi2.com', '$2b$10$Hk6V36doDoQ9ngxhJ8bZuuQVRWk0kgf.pZwpdjTqXIs1Jsjx3tzzm', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
+INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Gustavo Pereira', 'gustavo.pereira@pi2.com', '$2b$10$89gAUbDWV2trzu604CQSiusmOkYCb0BcrumEljHs3FzI659KjptIm', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
+INSERT INTO Usuario (nome_usuario, email_usuario, senha_usuario, id_perfil) VALUES ('Helena Costa', 'helena.costa@pi2.com', '$2b$10$JsFkGn3X78BlrWhbNczJzuwIw/RJrhhN7cawKUjHSo/zf4j0aYE8O', (SELECT id_perfil FROM Perfil WHERE tipo_perfil = 'Membro da Equipe'));
 
 
 -- Projeto (5)
@@ -57,21 +57,36 @@ INSERT INTO Projeto (nome_projeto) VALUES ('Intranet Corporativa');
 
 -- Participa (15)
 
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente')); -- Carlos Lima em Portal do Cliente
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente')); -- Diego Martins em Portal do Cliente
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente')); -- Fernanda Rocha em Portal do Cliente
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente')); -- Gustavo Pereira em Portal do Cliente
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'App de Entregas')); -- Beatriz Alves em App de Entregas
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'App de Entregas')); -- Diego Martins em App de Entregas
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'App de Entregas')); -- Gustavo Pereira em App de Entregas
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco')); -- Carlos Lima em Migração de Banco
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco')); -- Fernanda Rocha em Migração de Banco
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco')); -- Gustavo Pereira em Migração de Banco
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional')); -- Beatriz Alves em Site Institucional
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional')); -- Fernanda Rocha em Site Institucional
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional')); -- Gustavo Pereira em Site Institucional
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Intranet Corporativa')); -- Carlos Lima em Intranet Corporativa
-INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'helena.costa@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Intranet Corporativa')); -- Helena Costa em Intranet Corporativa
+-- Carlos Lima em Portal do Cliente
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente'));
+-- Diego Martins em Portal do Cliente
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente'));
+-- Fernanda Rocha em Portal do Cliente
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente'));
+-- Gustavo Pereira em Portal do Cliente
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Portal do Cliente'));
+-- Beatriz Alves em App de Entregas
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'App de Entregas'));
+-- Diego Martins em App de Entregas
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'diego.martins@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'App de Entregas'));
+-- Gustavo Pereira em App de Entregas
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'App de Entregas'));
+-- Carlos Lima em Migração de Banco
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco'));
+-- Fernanda Rocha em Migração de Banco
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco'));
+-- Gustavo Pereira em Migração de Banco
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Migração de Banco'));
+-- Beatriz Alves em Site Institucional
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'beatriz.alves@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional'));
+-- Fernanda Rocha em Site Institucional
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'fernanda.rocha@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional'));
+-- Gustavo Pereira em Site Institucional
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'gustavo.pereira@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Site Institucional'));
+-- Carlos Lima em Intranet Corporativa
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'carlos.lima@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Intranet Corporativa'));
+-- Helena Costa em Intranet Corporativa
+INSERT INTO Participa (id_usuario, id_projeto) VALUES ((SELECT id_usuario FROM Usuario WHERE email_usuario = 'helena.costa@pi2.com'), (SELECT id_projeto FROM Projeto WHERE nome_projeto = 'Intranet Corporativa'));
 
 
 -- Demanda (20)

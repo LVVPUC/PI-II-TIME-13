@@ -10,6 +10,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import oracledb from "oracledb";
 
 import { getConn } from "./db";
+import { exigirLogin } from "./autenticacao";
 
 const router = Router()
 
