@@ -23,7 +23,7 @@ function erroDeValidacao(res: Response, status: number, erro: string, mensagem: 
     });
 }
 
-router.get("/demandas/:id", async (req: Request, res: Response, next: NextFunction) => {
+router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
@@ -75,7 +75,7 @@ router.get("/demandas/:id", async (req: Request, res: Response, next: NextFuncti
     }
 });
 
-router.get("/demandas/:id/comentarios", async (req:Request, res:Response, next:NextFunction) => {
+router.get("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Response, next:NextFunction) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
@@ -117,7 +117,7 @@ router.get("/demandas/:id/comentarios", async (req:Request, res:Response, next:N
     }
 });
 
-router.post("/demandas/:id/comentarios",  async (req:Request, res:Response, next:NextFunction) => {
+router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Response, next:NextFunction) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
