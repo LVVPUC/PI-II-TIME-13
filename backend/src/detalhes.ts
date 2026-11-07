@@ -305,5 +305,100 @@ router.put("/demandas/:id/concluir", exigirLogin, async (req: Request, res: Resp
     } finally {
         if (conn) await conn.close();
     }
-})
+});
+
+router.put("/demandas/:id/cancelar", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
+    const demandaId = Number(req.params.id);
+
+    if (!Number.isInteger(demandaId) || demandaId <= 0) {
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    }
+
+    let conn;
+
+    try{
+        conn = await getConn();
+
+        const sqlBuscarDemanda = `SELECT 
+                id_demanda
+            FROM Demanda
+            WHERE id_demanda = :id`
+            
+        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
+    
+        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
+        
+        const usuarioId = res.locals.usuario.id;
+
+        const perfil = res.locals.usuario.perfil;
+        
+        if (perfil === "Membro da Equipe") {
+            return erroDeValidacao(res, 403, "Forbidden", "Apenas Administradores e Líderes de Projeto podem cancelar uma demanda")
+        }
+
+        if (perfil === "Líder de Projeto") {
+            // Líder só conclui demandas dos projetos em que participa (Administrador pula essa checagem).
+            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
+            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
+            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
+            const sqlAcessoDemanda = `SELECT 1 
+                FROM Demanda d 
+                JOIN Participa pa ON pa.id_projeto = d.id_projeto
+                WHERE d.id_demanda = :demandaID
+                AND pa.id_usuario = :usuarioId`
+            
+             const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
+
+            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
+                return erroDeValidacao(res, 403, "Forbidden", "Você só pode cancelar demandas dos projetos em que participa");
+            }
+        }
+            
+        const sqlStatusDemanda = `SELECT 
+                status_demanda AS "status"
+            FROM demanda
+            WHERE id_demanda = :id`
+        
+        // O <{ status: string }> diz ao TypeScript o formato de cada linha de rows. Sem ele, cada linha
+        // seria do tipo unknown e rows[0].status não compilaria. A chave "status" bate com o AS "status" do SQL.
+        // A tipagem só vale na compilação, quem garante o nome da chave em execução é o alias entre aspas.
+        const resultadoStatusDemanda = await conn.execute<{ status: string }>(sqlStatusDemanda, { id: demandaId });
+                
+        const statusAtual = resultadoStatusDemanda.rows![0].status;
+
+        if (statusAtual == "Concluída") {
+            return erroDeValidacao(res, 409, "Conflict", "Uma demanda concluída não pode ser cancelada");
+        }
+                
+        const sqlCancelarDemanda = `UPDATE Demanda SET
+                status_demanda         = 'Cancelada',
+                data_conclusao_demanda = SYSTIMESTAMP
+            WHERE id_demanda = :id`
+        
+       await conn.execute(sqlCancelarDemanda, { id: demandaId });
+
+       const sqlRegistrarHistorico = `INSERT INTO 
+                Historico (campo_alterado, valor_anterior, valor_novo, id_demanda, id_usuario)
+            VALUES ('status', :anterior, 'Concluída', :demandaId, :usuarioId)`
+
+        // autoCommit só no último comando: o UPDATE e o INSERT são gravados juntos.
+        // Se o INSERT falhar, o close() desfaz o UPDATE também, e o banco não fica pela metade.
+        await conn.execute(sqlRegistrarHistorico,
+            { anterior: statusAtual, demandaId: demandaId, usuarioId: usuarioId },
+            { autoCommit: true }
+        );
+
+        // 204 (No Content): deu certo e não há corpo para devolver.
+        // res.status() só define o código, quem envia a resposta é o .end(). 
+        // Sem ele a requisição ficaria pendurada até o timeout, com o front esperando para sempre.
+        return res.status(204).end();
+
+    } catch (erro) {
+        return next(erro);
+    } finally {
+        if (conn) await conn.close();
+    }
+});
     export default router;
