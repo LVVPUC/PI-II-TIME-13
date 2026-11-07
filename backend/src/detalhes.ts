@@ -1,10 +1,12 @@
 // Autor: Leonardo Varela Vacari
 
-// Rotas da tela:
-// GET /demandas/:id -> Busca uma demanda pelo id no Oracle. Respostas: 200 (demanda), 400 (id inválido), 404 (não existe), 500 (falha no banco).
-// GET /demandas/:id/comentarios -> Retorna todos os comentários vinculados a aquela demanda (200) / lista vazia [] e (404) caso a demanda não exista.
-// POST /demandas/:id/comentarios -> Faz um comentário verificando se a demanda existe (404), se o usuário existe (404) e verficando se os campos.
-// foram informados corretamente (400)
+// Rotas da tela (todas exigem login: sem sessão válida o exigirLogin responde 401 antes da rota rodar):
+// GET /demandas/:id -> Busca uma demanda pelo id no Oracle. Respostas: 200 (demanda), 400 (id inválido), 401 (não logado),
+// 404 (não existe), 500 (falha no banco).
+// GET /demandas/:id/comentarios -> Retorna todos os comentários vinculados a aquela demanda. Respostas: 200 (lista, ou [] se
+// não houver comentários), 400 (id inválido), 401 (não logado), 404 (demanda não existe), 500 (falha no banco).
+// POST /demandas/:id/comentarios -> Cria um comentário na demanda em nome do usuário logado (o id vem da sessão, não do corpo).
+// Respostas: 201 (comentário criado), 400 (id ou texto inválido), 401 (não logado), 404 (demanda não existe), 500 (falha no banco).
 
 import { Router, Request, Response, NextFunction } from "express";
 import oracledb from "oracledb";
@@ -144,31 +146,9 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
         }
         
         // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
-        const {usuarioId, texto} = req.body || {}; // Pega apenas o usuarioId e texto pois id da demanda vem no parâmetro, id do comentário e data/hora são gerados automaticamente
-        
-        if (!usuarioId && !texto) {
-            return erroDeValidacao(res, 400, "Bad Request", "Usuário e texto não informados");
-        }
-        
-        if (!usuarioId) {
-            return erroDeValidacao(res, 400, "Bad Request", "Usuário não informado");
-        }
-        
-        if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
-            return erroDeValidacao(res, 400, "Bad Request", "ID do usuário deve ser um número inteiro positivo");
-        }
-        
-        const sqlBuscarUsuario = `SELECT 
-                id_usuario 
-            FROM Usuario
-            WHERE id_usuario = :usuarioID`
-
-        const resultadoUsuario = await conn.execute(sqlBuscarUsuario, { usuarioId: usuarioId } );
-
-        if (!resultadoUsuario.rows || resultadoUsuario.rows.length === 0) {
-            return erroDeValidacao(res, 404, "Not Found", "Usuário não encontrado");
-        }
-        
+        const {texto} = req.body || {}; // Do corpo vem só o texto: id da demanda vem na URL, usuário vem da sessão (exigirLogin), id e data/hora do comentário são gerados pelo banco
+        const usuarioId = res.locals.usuario.id;
+   
         if (!texto) {
             return erroDeValidacao(res, 400, "Bad Request", "Texto não informado");
         }
@@ -220,4 +200,110 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
     }
 });
     
+router.put("/demandas/:id/concluir", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
+    const demandaId = Number(req.params.id);
+
+    if (!Number.isInteger(demandaId) || demandaId <= 0) {
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    }
+
+    let conn;
+
+    try{
+        conn = await getConn();
+
+        const sqlBuscarDemanda = `SELECT 
+                id_demanda
+            FROM Demanda
+            WHERE id_demanda = :id`
+            
+        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
+    
+        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
+        
+        const usuarioId = res.locals.usuario.id;
+
+        const perfil = res.locals.usuario.perfil;
+        
+        if (perfil === "Membro da Equipe") {
+            return erroDeValidacao(res, 403, "Forbidden", "Apenas Administradores e Líderes de Projeto podem concluir uma demanda")
+        }
+
+        if (perfil === "Líder de Projeto") {
+            // Líder só conclui demandas dos projetos em que participa (Administrador pula essa checagem).
+            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
+            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
+            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
+            const sqlAcessoDemanda = `SELECT 1 
+                FROM Demanda d 
+                JOIN Participa pa ON pa.id_projeto = d.id_projeto
+                WHERE d.id_demanda = :demandaID
+                AND pa.id_usuario = :usuarioId`
+            
+             const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
+
+            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
+                return erroDeValidacao(res, 403, "Forbidden", "Você só pode concluir demandas dos projetos em que participa");
+            }
+        }
+            
+        const sqlStatusDemanda = `SELECT 
+                status_demanda AS "status"
+            FROM demanda
+            WHERE id_demanda = :id`
+        
+        // O <{ status: string }> diz ao TypeScript o formato de cada linha de rows. Sem ele, cada linha
+        // seria do tipo unknown e rows[0].status não compilaria. A chave "status" bate com o AS "status" do SQL.
+        // A tipagem só vale na compilação, quem garante o nome da chave em execução é o alias entre aspas.
+        const resultadoStatusDemanda = await conn.execute<{ status: string }>(sqlStatusDemanda, { id: demandaId });
+                
+        const statusAtual = resultadoStatusDemanda.rows![0].status;
+
+        if (statusAtual == "Aberta") {
+            return erroDeValidacao(res, 409, "Conflict", "Uma demanda em aberto não pode ser concluída");
+        }
+                
+        if (statusAtual == "Em andamento") {
+            return erroDeValidacao(res, 409, "Conflict", "Uma demanda em andamento não pode ser concluída");
+        }
+                
+        if (statusAtual == "Cancelada") {
+            return erroDeValidacao(res, 409, "Conflict", "Uma demanda cancelada não pode ser concluída");
+        }
+                
+        if (statusAtual == "Concluída") {
+            return erroDeValidacao(res, 409, "Conflict", "Demanda já está concluída");
+        }
+                
+        const sqlConcluirDemanda = `UPDATE Demanda SET
+                status_demanda         = 'Concluída',
+                data_conclusao_demanda = SYSTIMESTAMP
+            WHERE id_demanda = :id`
+        
+       await conn.execute(sqlConcluirDemanda, { id: demandaId });
+
+       const sqlRegistrarHistorico = `INSERT INTO 
+                Historico (campo_alterado, valor_anterior, valor_novo, id_demanda, id_usuario)
+            VALUES ('status', :anterior, 'Concluída', :demandaId, :usuarioId)`
+
+        // autoCommit só no último comando: o UPDATE e o INSERT são gravados juntos.
+        // Se o INSERT falhar, o close() desfaz o UPDATE também, e o banco não fica pela metade.
+        await conn.execute(sqlRegistrarHistorico,
+            { anterior: statusAtual, demandaId: demandaId, usuarioId: usuarioId },
+            { autoCommit: true }
+        );
+
+        // 204 (No Content): deu certo e não há corpo para devolver.
+        // res.status() só define o código, quem envia a resposta é o .end(). 
+        // Sem ele a requisição ficaria pendurada até o timeout, com o front esperando para sempre.
+        return res.status(204).end();
+
+    } catch (erro) {
+        return next(erro);
+    } finally {
+        if (conn) await conn.close();
+    }
+})
     export default router;
