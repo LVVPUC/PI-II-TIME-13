@@ -11,7 +11,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import oracledb from "oracledb";
 
 import { getConn } from "./db";
-import { exigirLogin } from "./autenticacao";
+import { exigirLogin, exigirAdminOuLider, podeAcessarDemanda } from "./autenticacao";
 
 const router = Router()
 
@@ -42,7 +42,7 @@ router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         // Pega uma conexão já aberta do pool. Precisa ser devolvida no finally.
         conn = await getConn();
         
-        const sqlBuscarDeamanda = `SELECT 
+        const sqlBuscarDemanda = `SELECT 
                 id_demanda            AS "id",
                 titulo_demanda        AS "titulo",
                 descricao_demanda     AS "descricao",
@@ -58,32 +58,17 @@ router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
             FROM Demanda
             WHERE id_demanda = :id`
 
-        const resultado = await conn.execute(sqlBuscarDeamanda, { id: demandaId } );
+        const resultado = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
 
         // rows vem vazio quando nenhuma demanda tem esse id.
         if (!resultado.rows || resultado.rows.length === 0) {
             return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         }
 
-        const perfil = res.locals.usuario.perfil;
-        
-        if (perfil === "Membro da Equipe" || perfil === "Líder de Projeto") {
-            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
-            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
-            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
-            const sqlAcessoDemanda = `SELECT 1 
-                    FROM Demanda d 
-                    JOIN Participa pa ON pa.id_projeto = d.id_projeto
-                    WHERE d.id_demanda = :demandaID
-                    AND pa.id_usuario = :usuarioId`
-            
-            const usuarioId = res.locals.usuario.id;
-    
-            const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
-    
-            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
-                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
-            }
+        // Administrador acessa qualquer demanda; Líder e Membro só as dos projetos em que participam
+        const temAcesso = await podeAcessarDemanda(conn, res.locals.usuario, demandaId);
+        if (!temAcesso) {
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
 
         // id é chave primária, então há no máximo 1 linha
@@ -123,25 +108,10 @@ router.get("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Res
             return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         }
 
-        const perfil = res.locals.usuario.perfil;
-        
-        if (perfil === "Membro da Equipe" || perfil === "Líder de Projeto") {
-            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
-            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
-            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
-            const sqlAcessoDemanda = `SELECT 1 
-                    FROM Demanda d 
-                    JOIN Participa pa ON pa.id_projeto = d.id_projeto
-                    WHERE d.id_demanda = :demandaID
-                    AND pa.id_usuario = :usuarioId`
-            
-            const usuarioId = res.locals.usuario.id;
-    
-            const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
-    
-            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
-                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
-            }
+        // Administrador acessa qualquer demanda; Líder e Membro só as dos projetos em que participam
+        const temAcesso = await podeAcessarDemanda(conn, res.locals.usuario, demandaId);
+        if (!temAcesso) {
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
         
         const sqlBuscarComentario = `SELECT 
@@ -191,25 +161,10 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
             return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         }
 
-        const perfil = res.locals.usuario.perfil;
-        
-        if (perfil === "Membro da Equipe" || perfil === "Líder de Projeto") {
-            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
-            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
-            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
-            const sqlAcessoDemanda = `SELECT 1 
-                    FROM Demanda d 
-                    JOIN Participa pa ON pa.id_projeto = d.id_projeto
-                    WHERE d.id_demanda = :demandaID
-                    AND pa.id_usuario = :usuarioId`
-            
-            const usuarioId = res.locals.usuario.id;
-    
-            const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
-    
-            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
-                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
-            }
+        // Administrador acessa qualquer demanda; Líder e Membro só as dos projetos em que participam
+        const temAcesso = await podeAcessarDemanda(conn, res.locals.usuario, demandaId);
+        if (!temAcesso) {
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
 
         // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
@@ -267,7 +222,7 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
     }
 });
     
-router.put("/demandas/:id/concluir", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
+router.put("/demandas/:id/concluir", exigirLogin, exigirAdminOuLider, async (req: Request, res: Response, next: NextFunction) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
@@ -292,28 +247,11 @@ router.put("/demandas/:id/concluir", exigirLogin, async (req: Request, res: Resp
         
         const usuarioId = res.locals.usuario.id;
 
-        const perfil = res.locals.usuario.perfil;
-        
-        if (perfil !== "Administrador" && perfil !== "Líder de Projeto") {
-            return erroDeValidacao(res, 403, "Forbidden", "Apenas Administradores e Líderes de Projeto podem concluir uma demanda")
-        }
-
-        if (perfil === "Líder de Projeto") {
-            // Líder só conclui demandas dos projetos em que participa (Administrador pula essa checagem).
-            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
-            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
-            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
-            const sqlAcessoDemanda = `SELECT 1 
-                FROM Demanda d 
-                JOIN Participa pa ON pa.id_projeto = d.id_projeto
-                WHERE d.id_demanda = :demandaID
-                AND pa.id_usuario = :usuarioId`
-            
-             const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
-
-            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
-                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
-            }
+        // o perfil (só Administrador e Líder) já foi conferido pelo exigirAdminOuLider na rota;
+        // aqui o Líder só conclui demandas dos projetos em que participa (Administrador pode todas)
+        const temAcesso = await podeAcessarDemanda(conn, res.locals.usuario, demandaId);
+        if (!temAcesso) {
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
             
         const sqlStatusDemanda = `SELECT 
@@ -374,7 +312,7 @@ router.put("/demandas/:id/concluir", exigirLogin, async (req: Request, res: Resp
     }
 });
 
-router.put("/demandas/:id/cancelar", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
+router.put("/demandas/:id/cancelar", exigirLogin, exigirAdminOuLider, async (req: Request, res: Response, next: NextFunction) => {
     const demandaId = Number(req.params.id);
 
     if (!Number.isInteger(demandaId) || demandaId <= 0) {
@@ -399,28 +337,11 @@ router.put("/demandas/:id/cancelar", exigirLogin, async (req: Request, res: Resp
         
         const usuarioId = res.locals.usuario.id;
 
-        const perfil = res.locals.usuario.perfil;
-        
-        if (perfil !== "Administrador" && perfil !== "Líder de Projeto") {
-            return erroDeValidacao(res, 403, "Forbidden", "Apenas Administradores e Líderes de Projeto podem cancelar uma demanda")
-        }
-
-        if (perfil === "Líder de Projeto") {
-            // Líder só cancela demandas dos projetos em que participa (Administrador pula essa checagem).
-            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
-            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
-            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
-            const sqlAcessoDemanda = `SELECT 1 
-                FROM Demanda d 
-                JOIN Participa pa ON pa.id_projeto = d.id_projeto
-                WHERE d.id_demanda = :demandaID
-                AND pa.id_usuario = :usuarioId`
-            
-             const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
-
-            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
-                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
-            }
+        // o perfil (só Administrador e Líder) já foi conferido pelo exigirAdminOuLider na rota;
+        // aqui o Líder só cancela demandas dos projetos em que participa (Administrador pode todas)
+        const temAcesso = await podeAcessarDemanda(conn, res.locals.usuario, demandaId);
+        if (!temAcesso) {
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
             
         const sqlStatusDemanda = `SELECT 
@@ -443,9 +364,9 @@ router.put("/demandas/:id/cancelar", exigirLogin, async (req: Request, res: Resp
             return erroDeValidacao(res, 409, "Conflict", "Demanda já está cancelada");
         }
                 
+        // so muda o status: uma demanda cancelada nao foi concluida, entao nao ganha data de conclusao
         const sqlCancelarDemanda = `UPDATE Demanda SET
-                status_demanda         = 'Cancelada',
-                data_conclusao_demanda = SYSTIMESTAMP
+                status_demanda = 'Cancelada'
             WHERE id_demanda = :id`
         
        await conn.execute(sqlCancelarDemanda, { id: demandaId });
