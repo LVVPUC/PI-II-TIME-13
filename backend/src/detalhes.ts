@@ -43,6 +43,27 @@ router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         // Pega uma conexão já aberta do pool. Precisa ser devolvida no finally.
         conn = await getConn();
 
+        const perfil = res.locals.usuario.perfil;
+        
+        if (perfil === "Membro da Equipe" || perfil === "Líder de Projeto") {
+            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
+            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
+            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
+            const sqlAcessoDemanda = `SELECT 1 
+                    FROM Demanda d 
+                    JOIN Participa pa ON pa.id_projeto = d.id_projeto
+                    WHERE d.id_demanda = :demandaID
+                    AND pa.id_usuario = :usuarioId`
+            
+            const usuarioId = res.locals.usuario.id;
+    
+            const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
+    
+            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
+                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
+            }
+        }
+
         const sqlBuscarDeamanda = `SELECT 
                 id_demanda            AS "id",
                 titulo_demanda        AS "titulo",
@@ -86,8 +107,30 @@ router.get("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Res
     }
 
     let conn;
+
     try {
         conn = await getConn();
+
+        const perfil = res.locals.usuario.perfil;
+        
+        if (perfil === "Membro da Equipe" || perfil === "Líder de Projeto") {
+            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
+            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
+            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
+            const sqlAcessoDemanda = `SELECT 1 
+                    FROM Demanda d 
+                    JOIN Participa pa ON pa.id_projeto = d.id_projeto
+                    WHERE d.id_demanda = :demandaID
+                    AND pa.id_usuario = :usuarioId`
+            
+            const usuarioId = res.locals.usuario.id;
+    
+            const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
+    
+            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
+                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
+            }
+        }
         
         const sqlBuscarDemanda = `SELECT 
                 id_demanda
@@ -131,8 +174,30 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
     }
 
     let conn;
+
     try {
         conn = await getConn();
+
+        const perfil = res.locals.usuario.perfil;
+        
+        if (perfil === "Membro da Equipe" || perfil === "Líder de Projeto") {
+            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
+            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
+            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
+            const sqlAcessoDemanda = `SELECT 1 
+                    FROM Demanda d 
+                    JOIN Participa pa ON pa.id_projeto = d.id_projeto
+                    WHERE d.id_demanda = :demandaID
+                    AND pa.id_usuario = :usuarioId`
+            
+            const usuarioId = res.locals.usuario.id;
+    
+            const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
+    
+            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
+                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
+            }
+        }
 
         const sqlBuscarDemanda = `SELECT 
                 id_demanda
@@ -245,7 +310,7 @@ router.put("/demandas/:id/concluir", exigirLogin, async (req: Request, res: Resp
              const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
 
             if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
-                return erroDeValidacao(res, 403, "Forbidden", "Você só pode concluir demandas dos projetos em que participa");
+                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
             }
         }
             
@@ -352,7 +417,7 @@ router.put("/demandas/:id/cancelar", exigirLogin, async (req: Request, res: Resp
              const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
 
             if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
-                return erroDeValidacao(res, 403, "Forbidden", "Você só pode cancelar demandas dos projetos em que participa");
+                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
             }
         }
             
