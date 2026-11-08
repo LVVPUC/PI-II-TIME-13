@@ -1,12 +1,11 @@
 // Autor: Leonardo Varela Vacari
 
-// Rotas da tela (todas exigem login: sem sessão válida o exigirLogin responde 401 antes da rota rodar):
-// GET /demandas/:id -> Busca uma demanda pelo id no Oracle. Respostas: 200 (demanda), 400 (id inválido), 401 (não logado),
-// 404 (não existe), 500 (falha no banco).
-// GET /demandas/:id/comentarios -> Retorna todos os comentários vinculados a aquela demanda. Respostas: 200 (lista, ou [] se
-// não houver comentários), 400 (id inválido), 401 (não logado), 404 (demanda não existe), 500 (falha no banco).
-// POST /demandas/:id/comentarios -> Cria um comentário na demanda em nome do usuário logado (o id vem da sessão, não do corpo).
-// Respostas: 201 (comentário criado), 400 (id ou texto inválido), 401 (não logado), 404 (demanda não existe), 500 (falha no banco).
+// Rotas da tela (todas exigem login):
+// GET  /demandas/:id             -> Busca a demanda.               Respostas: 200, 400, 401, 403, 404, 500
+// GET  /demandas/:id/comentarios -> Lista os comentários.          Respostas: 200, 400, 401, 403, 404, 500
+// POST /demandas/:id/comentarios -> Cria um comentário.            Respostas: 201, 400, 401, 403, 404, 500
+// PUT  /demandas/:id/concluir    -> Conclui a demanda.             Respostas: 204, 400, 401, 403, 404, 409, 500
+// PUT  /demandas/:id/cancelar    -> Cancela a demanda.             Respostas: 204, 400, 401, 403, 404, 409, 500
 
 import { Router, Request, Response, NextFunction } from "express";
 import oracledb from "oracledb";
@@ -42,28 +41,7 @@ router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
     try {
         // Pega uma conexão já aberta do pool. Precisa ser devolvida no finally.
         conn = await getConn();
-
-        const perfil = res.locals.usuario.perfil;
         
-        if (perfil === "Membro da Equipe" || perfil === "Líder de Projeto") {
-            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
-            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
-            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
-            const sqlAcessoDemanda = `SELECT 1 
-                    FROM Demanda d 
-                    JOIN Participa pa ON pa.id_projeto = d.id_projeto
-                    WHERE d.id_demanda = :demandaID
-                    AND pa.id_usuario = :usuarioId`
-            
-            const usuarioId = res.locals.usuario.id;
-    
-            const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
-    
-            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
-                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
-            }
-        }
-
         const sqlBuscarDeamanda = `SELECT 
                 id_demanda            AS "id",
                 titulo_demanda        AS "titulo",
@@ -86,8 +64,31 @@ router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         if (!resultado.rows || resultado.rows.length === 0) {
             return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         }
+
+        const perfil = res.locals.usuario.perfil;
+        
+        if (perfil === "Membro da Equipe" || perfil === "Líder de Projeto") {
+            // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
+            // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
+            // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
+            const sqlAcessoDemanda = `SELECT 1 
+                    FROM Demanda d 
+                    JOIN Participa pa ON pa.id_projeto = d.id_projeto
+                    WHERE d.id_demanda = :demandaID
+                    AND pa.id_usuario = :usuarioId`
+            
+            const usuarioId = res.locals.usuario.id;
+    
+            const resultadoAcesso = await conn.execute(sqlAcessoDemanda, { demandaId: demandaId, usuarioId: usuarioId });
+    
+            if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
+                return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
+            }
+        }
+
         // id é chave primária, então há no máximo 1 linha
         return res.status(200).json(resultado.rows[0]);
+
     } catch (erro) {
         // Falha inesperada (banco fora do ar, SQL inválido), passa erro ao handler do index.ts,
         // que responde 500.
@@ -110,6 +111,17 @@ router.get("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Res
 
     try {
         conn = await getConn();
+        
+        const sqlBuscarDemanda = `SELECT 
+                id_demanda
+            FROM Demanda
+            WHERE id_demanda = :id`
+
+        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
+
+        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
 
         const perfil = res.locals.usuario.perfil;
         
@@ -130,17 +142,6 @@ router.get("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Res
             if (!resultadoAcesso.rows || resultadoAcesso.rows.length === 0) {
                 return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
             }
-        }
-        
-        const sqlBuscarDemanda = `SELECT 
-                id_demanda
-            FROM Demanda
-            WHERE id_demanda = :id`
-
-        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
-
-        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
-            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         }
         
         const sqlBuscarComentario = `SELECT 
@@ -159,6 +160,7 @@ router.get("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Res
         // Por isso envia apenas .rows, que é o array com os comentários. Se a demanda não tiver
         // nenhum, rows é [] e a resposta é 200 com lista vazia (a demanda existe, só não tem comentários).
         return res.status(200).json(resultadoComentario.rows);
+
     } catch (erro) {
         return next (erro);
     } finally {
@@ -177,6 +179,17 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
 
     try {
         conn = await getConn();
+        
+        const sqlBuscarDemanda = `SELECT 
+                id_demanda
+            FROM Demanda
+            WHERE id_demanda = :id`
+        
+        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
+
+        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
 
         const perfil = res.locals.usuario.perfil;
         
@@ -199,17 +212,6 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
             }
         }
 
-        const sqlBuscarDemanda = `SELECT 
-                id_demanda
-            FROM Demanda
-            WHERE id_demanda = :id`
-        
-        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
-
-        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
-            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
-        }
-        
         // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
         const {texto} = req.body || {}; // Do corpo vem só o texto: id da demanda vem na URL, usuário vem da sessão (exigirLogin), id e data/hora do comentário são gerados pelo banco
         const usuarioId = res.locals.usuario.id;
@@ -292,7 +294,7 @@ router.put("/demandas/:id/concluir", exigirLogin, async (req: Request, res: Resp
 
         const perfil = res.locals.usuario.perfil;
         
-        if (perfil === "Membro da Equipe") {
+        if (perfil !== "Administrador" && perfil !== "Líder de Projeto") {
             return erroDeValidacao(res, 403, "Forbidden", "Apenas Administradores e Líderes de Projeto podem concluir uma demanda")
         }
 
@@ -399,12 +401,12 @@ router.put("/demandas/:id/cancelar", exigirLogin, async (req: Request, res: Resp
 
         const perfil = res.locals.usuario.perfil;
         
-        if (perfil === "Membro da Equipe") {
+        if (perfil !== "Administrador" && perfil !== "Líder de Projeto") {
             return erroDeValidacao(res, 403, "Forbidden", "Apenas Administradores e Líderes de Projeto podem cancelar uma demanda")
         }
 
         if (perfil === "Líder de Projeto") {
-            // Líder só conclui demandas dos projetos em que participa (Administrador pula essa checagem).
+            // Líder só cancela demandas dos projetos em que participa (Administrador pula essa checagem).
             // O JOIN liga a demanda ao seu projeto e a tabela Participa diz quais usuários estão nele:
             // se o usuário logado participa do projeto da demanda, volta 1 linha; se não, volta vazio.
             // SELECT 1 porque só importa se a linha existe, nenhuma coluna é usada.
@@ -436,6 +438,10 @@ router.put("/demandas/:id/cancelar", exigirLogin, async (req: Request, res: Resp
         if (statusAtual == "Concluída") {
             return erroDeValidacao(res, 409, "Conflict", "Uma demanda concluída não pode ser cancelada");
         }
+
+        if (statusAtual == "Cancelada") {
+            return erroDeValidacao(res, 409, "Conflict", "Demanda já está cancelada");
+        }
                 
         const sqlCancelarDemanda = `UPDATE Demanda SET
                 status_demanda         = 'Cancelada',
@@ -446,7 +452,7 @@ router.put("/demandas/:id/cancelar", exigirLogin, async (req: Request, res: Resp
 
        const sqlRegistrarHistorico = `INSERT INTO 
                 Historico (campo_alterado, valor_anterior, valor_novo, id_demanda, id_usuario)
-            VALUES ('status', :anterior, 'Concluída', :demandaId, :usuarioId)`
+            VALUES ('status', :anterior, 'Cancelada', :demandaId, :usuarioId)`
 
         // autoCommit só no último comando: o UPDATE e o INSERT são gravados juntos.
         // Se o INSERT falhar, o close() desfaz o UPDATE também, e o banco não fica pela metade.
