@@ -48,6 +48,7 @@ const sqlDemanda =
     'TO_CHAR(data_conclusao_demanda, \'YYYY-MM-DD"T"HH24:MI:SS\') AS "dataConclusao" ' +
     'FROM Demanda WHERE id_demanda = :id';
 
+// Mantém os erros desta rota no formato JSON usado pelo restante da API.
 function erroDeValidacao(res: Response, status: number, erro: string, mensagem: string) {
     return res.status(status).json({ status, erro, mensagem });
 }
@@ -55,22 +56,24 @@ function erroDeValidacao(res: Response, status: number, erro: string, mensagem: 
 function idValido(valor: unknown): valor is number {
     return typeof valor === "number" && Number.isSafeInteger(valor) && valor > 0;
 }
+// Lê a identidade que exigirLogin colocou na resposta após validar a sessão.
 function usuarioLogado(res: Response): UsuarioLogado {
     return res.locals.usuario as UsuarioLogado;
 }
+// Aceita apenas datas reais no formato AAAA-MM-DD; não verifica feriados.
 function dataValida(valor: string): boolean {
     // A expressão confere o formato; a conversão detecta datas impossíveis, como 31/02.
     if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
     const data = new Date(valor + "T00:00:00.000Z");
     return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor;
 }
+// Usa a data de São Paulo para comparar prazos mesmo se o servidor rodar em outro fuso.
 function hojeEmSaoPaulo(): string {
-    // A regra de prazo usa a data do projeto, independentemente do fuso do servidor.
     return new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 }
 
-// O navegador também verifica o prazo, mas a API precisa repetir a regra:
-// uma chamada direta ao POST ou PUT não passa pelas validações da página.
+// Consulta a BrasilAPI para saber se a data informada consta como feriado nacional.
+// O navegador também verifica, mas uma chamada direta à API ignora a validação da página.
 async function ehFeriadoNacional(data: string): Promise<boolean> {
     const ano = data.slice(0, 4);
     const resposta = await fetch(`https://brasilapi.com.br/api/feriados/v1/${ano}`, {
@@ -84,6 +87,8 @@ async function ehFeriadoNacional(data: string): Promise<boolean> {
     );
 }
 
+// Prazo vazio é permitido. Para feriado ou falha na consulta, envia o erro HTTP
+// e devolve false para impedir que o POST ou PUT continue até a gravação.
 async function validarFeriado(res: Response, prazo: string | null): Promise<boolean> {
     if (prazo === null) return true;
     try {
@@ -98,8 +103,9 @@ async function validarFeriado(res: Response, prazo: string | null): Promise<bool
     }
 }
 
-// Reaproveitada no POST e no PUT para manter as mesmas regras de campos e tamanho.
+// Reaproveitada no POST e no PUT para validar campos, tipos e prazo antes de acessar o banco.
 // O corpo é tratado como desconhecido porque uma chamada direta à API pode ignorar o formulário.
+// A verificação de feriado ocorre depois, em validarFeriado.
 function validarEntrada(corpo: unknown, prazoAnterior: string | null = null): { valor?: Entrada; mensagem?: string } {
     const entrada: Record<string, unknown> = corpo !== null && typeof corpo === "object" && !Array.isArray(corpo)
         ? corpo as Record<string, unknown> : {};
@@ -130,22 +136,26 @@ function validarEntrada(corpo: unknown, prazoAnterior: string | null = null): { 
         responsavelId: idValido(responsavelId) ? responsavelId : null, prazoFinalizacao: prazo } };
 }
 
+// Confere na tabela Participa se o usuário está vinculado ao projeto informado.
 async function participa(conn: oracledb.Connection, usuarioId: number, projetoId: number): Promise<boolean> {
-    // Participa é a relação entre usuários e projetos no script.sql.
     const resultado = await conn.execute('SELECT 1 FROM Participa WHERE id_usuario = :usuarioId AND id_projeto = :projetoId',
         { usuarioId, projetoId });
     return !!resultado.rows?.length;
 }
+// Verifica a existência do projeto antes de cadastrar ou mover uma demanda.
 async function projetoExiste(conn: oracledb.Connection, projetoId: number): Promise<boolean> {
     const resultado = await conn.execute('SELECT 1 FROM Projeto WHERE id_projeto = :id', { id: projetoId });
     return !!resultado.rows?.length;
 }
+// Busca a demanda no Oracle com os nomes de campos esperados pelo frontend.
+// Retorna undefined quando não há registro para o ID.
 async function buscarDemanda(conn: oracledb.Connection, id: number): Promise<DemandaBanco | undefined> {
     const resultado = await conn.execute<DemandaBanco>(sqlDemanda, { id });
     return resultado.rows?.[0];
 }
+// Aplica o fluxo de status do escopo e limita as transições feitas por membros.
+// Manter o mesmo status permite editar outros campos sem forçar uma transição.
 function transicaoValida(atual: string, proximo: string, membro: boolean): boolean {
-    // Membros avançam somente até "Em revisão"; conclusão e cancelamento exigem líder ou administrador.
     if (atual === proximo) return true;
     if (atual === "Aberta" && proximo === "Em andamento") return true;
     if (atual === "Em andamento" && proximo === "Em revisão") return true;
