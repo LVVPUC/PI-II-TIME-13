@@ -10,7 +10,66 @@ const campoDescricao = document.querySelector("#descricao");
 const campoTipo = document.querySelector("#select-tipo");
 const campoPrioridade = document.querySelector("#select-prioridade");
 const campoProjeto = document.querySelector("#select-projeto");
+const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
+const avisoCadastro = document.querySelector("#aviso-cadastro");
+const botaoCadastrar = formulario.querySelector('button[type="submit"]');
+// A API roda na porta 3000 do mesmo computador que abriu a página.
+const apiCadastro = `http://${location.hostname}:3000`;
+// Evita o envio antes de confirmar o login e carregar os projetos permitidos.
+botaoCadastrar.disabled = true;
+
+// Centraliza as chamadas à API. O cookie de sessão identifica quem está fazendo a requisição.
+// Em respostas de erro, o backend envia { mensagem }; o throw leva esse texto ao catch da tela.
+async function consultarCadastro(caminho, opcoes = {}) {
+    const resposta = await fetch(apiCadastro + caminho, { credentials: "include", ...opcoes });
+    if (!resposta.headers.get("content-type")?.includes("application/json")) {
+        throw new Error("A rota " + apiCadastro + caminho + " respondeu HTTP " + resposta.status +
+            " sem JSON. Confira o endereço do site e do backend.");
+    }
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.mensagem || "Não foi possível consultar o servidor");
+    return dados;
+}
+
+// A lista depende do projeto selecionado: só participantes dele podem ser responsáveis.
+// A opção vazia continua disponível porque o responsável é opcional no cadastro.
+async function carregarResponsaveis() {
+    campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
+    if (!campoProjeto.value) return;
+    const projetoId = campoProjeto.value;
+    try {
+        const usuarios = await consultarCadastro("/projetos/" + projetoId + "/usuarios");
+        // Se o usuário trocou de projeto enquanto a consulta rodava, ignora a resposta antiga.
+        if (campoProjeto.value !== projetoId) return;
+        usuarios.forEach(usuario => campoResponsavel.add(new Option(usuario.nome, String(usuario.id))));
+    } catch (erro) {
+        avisoCadastro.textContent = erro.message;
+    }
+}
+
+// Busca o perfil e os projetos em paralelo. O bloqueio aqui orienta a interface;
+// a autorização verdadeira também é conferida pelo backend no POST.
+async function iniciarCadastro() {
+    try {
+        const [usuario, projetos] = await Promise.all([
+            consultarCadastro("/usuarios/eu"),
+            consultarCadastro("/projetos")
+        ]);
+        if (usuario.perfil !== "Administrador" && usuario.perfil !== "Líder de Projeto") {
+            avisoCadastro.textContent = "Seu perfil não permite criar demandas.";
+            formulario.querySelectorAll("input, select, button").forEach(campo => campo.disabled = true);
+            return;
+        }
+        campoProjeto.replaceChildren(new Option("Escolha um projeto", ""));
+        projetos.forEach(projeto => campoProjeto.add(new Option(projeto.nome, String(projeto.id))));
+        botaoCadastrar.disabled = false;
+    } catch (erro) {
+        avisoCadastro.textContent = erro.message;
+    }
+}
+campoProjeto.addEventListener("change", carregarResponsaveis);
+iniciarCadastro();
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
 const erroDescricao = document.querySelector("#erroDescricao");
@@ -217,10 +276,33 @@ formulario.addEventListener("submit", async function (event) {
             formValido = false;
         }
     }
-    // Só chega aqui com tudo válido. Por enquanto apenas redireciona para a lista;
-    // nada é salvo ainda (falta enviar os dados ao backend, ver TO DO).
     if (formValido) {
-        window.location.href = "listagem.html";
+        // Impede dois cadastros por clique duplo enquanto o servidor processa o pedido.
+        botaoCadastrar.disabled = true;
+        avisoCadastro.textContent = "";
+        try {
+            const novaDemanda = await consultarCadastro("/demandas", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                // Selects entregam texto; os IDs são números na API.
+                // Campos opcionais vazios viram null, como nas colunas do banco.
+                body: JSON.stringify({
+                    titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
+                    responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
+                    prazoFinalizacao: prazo || null
+                })
+            });
+            // O banco gera o ID. A resposta devolve esse ID para abrir a demanda criada.
+            // PRÓXIMO PASSO: trocar o redirecionamento automático para edição por
+            // um aviso de "Cadastro realizado com sucesso". Ao clicar em OK,
+            // levar ao dashboard. Confirmar com a equipe a permissão de perfis
+            // que podem cadastrar, mas talvez não possam editar.
+            window.location.href = "edicao.html?id=" + novaDemanda.id;
+        } catch (erro) {
+            // A mensagem do backend aparece na própria página e permite tentar novamente.
+            avisoCadastro.textContent = erro.message;
+            botaoCadastrar.disabled = false;
+        }
     }
 });
 
@@ -236,7 +318,3 @@ formulario.addEventListener("reset", function () {
         mostrarContadorInicial(campoDescricao, erroDescricao, MAXIMO_DESCRICAO);
     }, 0);
 });
-//TO DO
-//
-//- Botar mensagem de quando cadastro der certo
-//- Mandar para o backend

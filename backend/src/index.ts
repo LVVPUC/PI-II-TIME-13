@@ -75,8 +75,8 @@ app.get("/", (req: Request, res: Response) => {
 app.use(rotaLogin);
 app.use(rotaDashboard);
 app.use(rotaListagem);
-app.use(rotaDetalhes);
 app.use(rotaCadastro);
+app.use(rotaDetalhes);
 
 // rota que nao existe: devolve 404 no mesmo formato JSON das outras rotas
 app.use((req: Request, res: Response) => {

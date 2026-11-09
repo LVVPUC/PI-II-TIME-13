@@ -10,8 +10,125 @@ const campoDescricao = document.querySelector("#descricao");
 const campoTipo = document.querySelector("#select-tipo");
 const campoPrioridade = document.querySelector("#select-prioridade");
 const campoProjeto = document.querySelector("#select-projeto");
+const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
 const campoStatus = document.querySelector("#select-status");
+const avisoEdicao = document.querySelector("#aviso-edicao");
+const botaoSalvar = formulario.querySelector('button[type="submit"]');
+const botaoLimpar = formulario.querySelector('button[type="reset"]');
+// O ID vem da URL: edicao.html?id=12. Sem ele não sabemos qual demanda carregar.
+const apiEdicao = `http://${location.hostname}:3000`;
+const demandaId = Number(new URLSearchParams(location.search).get("id"));
+// "completa": administrador/líder; "status": membro responsável; "nenhuma": só leitura.
+let permissaoEdicao = "nenhuma";
+// Um prazo que já venceu pode permanecer igual durante a edição de outros campos.
+let prazoOriginal = "";
+
+// Todas as consultas incluem o cookie de login. Respostas 4xx/5xx viram mensagens na tela.
+async function consultarEdicao(caminho, opcoes = {}) {
+    const resposta = await fetch(apiEdicao + caminho, { credentials: "include", ...opcoes });
+    if (!resposta.headers.get("content-type")?.includes("application/json")) {
+        throw new Error("A rota " + apiEdicao + caminho + " respondeu HTTP " + resposta.status +
+            " sem JSON. Confira o endereço do site e do backend.");
+    }
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.mensagem || "Não foi possível consultar o servidor");
+    return dados;
+}
+
+// Os campos começam desabilitados no HTML e só são liberados depois da resposta da API.
+// Esta regra melhora a interface; o PUT confere a permissão novamente no servidor.
+function ajustarPermissao(permissao) {
+    permissaoEdicao = permissao;
+    formulario.querySelectorAll("input, select").forEach(campo => {
+        campo.disabled = permissao !== "completa";
+    });
+    campoStatus.disabled = permissao === "nenhuma";
+    botaoSalvar.disabled = permissao === "nenhuma";
+    botaoLimpar.disabled = permissao !== "completa";
+    if (permissao === "nenhuma") avisoEdicao.textContent = "Você pode consultar esta demanda, mas não tem permissão para editá-la.";
+    if (permissao === "status") avisoEdicao.textContent = "Você pode alterar apenas o status desta demanda.";
+}
+
+// Quando o projeto muda, também mudam os usuários que podem ser atribuídos.
+async function carregarResponsaveisEdicao(responsavelSelecionado = "") {
+    campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
+    if (!campoProjeto.value || permissaoEdicao !== "completa") return;
+    const projetoId = campoProjeto.value;
+    const usuarios = await consultarEdicao("/projetos/" + projetoId + "/usuarios");
+    if (campoProjeto.value !== projetoId) return;
+    usuarios.forEach(usuario => campoResponsavel.add(new Option(usuario.nome, String(usuario.id))));
+    campoResponsavel.value = String(responsavelSelecionado || "");
+}
+
+// Mostra apenas o status atual, a próxima etapa do fluxo e, para quem pode,
+// a opção de cancelar. O backend repete essa validação ao salvar.
+function limitarStatus(statusAtual, permissao) {
+    const proximos = {
+        "Aberta": "Em andamento",
+        "Em andamento": "Em revisão",
+        "Em revisão": "Concluída"
+    };
+    [...campoStatus.options].forEach(opcao => {
+        const atual = opcao.value === statusAtual;
+        const seguinte = opcao.value === proximos[statusAtual];
+        const retornoRevisao = permissao === "completa" && statusAtual === "Em revisão" &&
+            opcao.value === "Em andamento";
+        const cancelar = permissao === "completa" && opcao.value === "Cancelada" &&
+            statusAtual !== "Concluída" && statusAtual !== "Cancelada";
+        opcao.disabled = !atual && !seguinte && !retornoRevisao && !cancelar;
+    });
+    campoStatus.value = statusAtual;
+}
+
+// Carrega os dados atuais pelo GET /demandas/:id e preenche o formulário.
+// O backend acrescenta permissaoEdicao à demanda, calculada pelo perfil e pelo projeto.
+async function iniciarEdicao() {
+    ajustarPermissao("nenhuma");
+    avisoEdicao.textContent = "";
+    if (!Number.isSafeInteger(demandaId) || demandaId <= 0) {
+        avisoEdicao.textContent = "Abra a edição a partir de uma demanda válida.";
+        return;
+    }
+    try {
+        const demanda = await consultarEdicao("/demandas/" + demandaId);
+        const permissao = demanda.permissaoEdicao;
+        document.querySelector("#titulo-demanda").textContent = "Editar Demanda #" + demanda.id;
+        campoTitulo.value = demanda.titulo;
+        campoDescricao.value = demanda.descricao;
+        campoTipo.value = demanda.tipo;
+        campoPrioridade.value = demanda.prioridade;
+        campoPrazo.value = demanda.prazoFinalizacao || "";
+        prazoOriginal = campoPrazo.value;
+        const projetos = await consultarEdicao("/projetos");
+        campoProjeto.replaceChildren(new Option("Escolha um projeto", ""));
+        projetos.forEach(projeto => campoProjeto.add(new Option(projeto.nome, String(projeto.id))));
+        campoProjeto.value = String(demanda.projetoId);
+        if (permissao !== "completa") {
+            // Quem não pode atribuir responsável vê o ID atual, sem consultar a lista de usuários.
+            campoResponsavel.replaceChildren(new Option(
+                demanda.responsavelId === null ? "Sem responsável" : "Responsável #" + demanda.responsavelId,
+                demanda.responsavelId === null ? "" : String(demanda.responsavelId)
+            ));
+        }
+        ajustarPermissao(permissao);
+        if (permissao === "completa") await carregarResponsaveisEdicao(demanda.responsavelId);
+        limitarStatus(demanda.status, permissao);
+        atualizarAvisoTitulo();
+        atualizarAvisoDescricao();
+    } catch (erro) {
+        ajustarPermissao("nenhuma");
+        avisoEdicao.textContent = erro.message;
+    }
+}
+campoProjeto.addEventListener("change", async () => {
+    try {
+        await carregarResponsaveisEdicao();
+    } catch (erro) {
+        avisoEdicao.textContent = erro.message;
+    }
+});
+iniciarEdicao();
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
 const erroDescricao = document.querySelector("#erroDescricao");
@@ -166,6 +283,27 @@ else {
 formulario.addEventListener("submit", async function (event) {
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
+    if (permissaoEdicao === "nenhuma") return;
+    if (permissaoEdicao === "status") {
+        // Membro responsável envia somente o status. Enviar outros campos seria recusado pelo PUT.
+        botaoSalvar.disabled = true;
+        try {
+            await consultarEdicao("/demandas/" + demandaId, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: campoStatus.value })
+            });
+            // PRÓXIMO PASSO: após salvar, mostrar confirmação em um balão/modal;
+            // clicar em OK deverá levar ao dashboard, também para edição só de status.
+            await iniciarEdicao();
+            avisoEdicao.textContent = "Status atualizado com sucesso.";
+        } catch (erro) {
+            avisoEdicao.textContent = erro.message;
+            botaoSalvar.disabled = false;
+        }
+        return;
+    }
+    // Administrador e líder enviam o formulário completo após as validações existentes.
     limparErros();
     // trim() remove espaços das pontas, evitando que "     " passe como texto válido.
     const titulo = campoTitulo.value.trim();
@@ -202,13 +340,13 @@ formulario.addEventListener("submit", async function (event) {
         formValido = false;
     }
     // Prazo: opcional. Só valida se algo foi preenchido.
-    // Cuidado: ao editar uma demanda que JÁ está atrasada, essa regra impede salvar
-    if (prazo !== "" && prazo < dataDeHoje()) {
+    // Um prazo antigo e vencido pode continuar igual; apenas um novo prazo passado é bloqueado.
+    if (prazo !== "" && prazo !== prazoOriginal && prazo < dataDeHoje()) {
         mostrarErro(campoPrazo, erroPrazo, "O prazo não pode ser uma data no passado");
         dicaPrazo.classList.add("oculto");
         formValido = false;
     }
-    if (prazo !== "" && prazo >= dataDeHoje()) {
+    if (prazo !== "" && prazo !== prazoOriginal && prazo >= dataDeHoje()) {
         try {
             if (await ehFeriadoNacional(prazo)) {
                 mostrarErro(campoPrazo, erroPrazo, "O dia selecionado é um feriado nacional");
@@ -227,27 +365,37 @@ formulario.addEventListener("submit", async function (event) {
         mostrarErro(campoStatus, erroStatus, "Selecione um status");
         formValido = false;
     }
-    // Só chega aqui com tudo válido. Por enquanto mostra um alerta e volta para a lista;
-    // nada é salvo ainda (falta enviar os dados ao backend).
     if (formValido) {
-        alert("Demanda editada com sucesso!");
-        window.location.href = "listagem.html";
+        // O PUT grava no Oracle; após o sucesso, recarregamos os valores e as permissões atuais.
+        botaoSalvar.disabled = true;
+        avisoEdicao.textContent = "";
+        try {
+            await consultarEdicao("/demandas/" + demandaId, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
+                    responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
+                    prazoFinalizacao: prazo || null, status
+                })
+            });
+            // PRÓXIMO PASSO: substituir a mensagem no rodapé por um balão/modal
+            // de "Demanda editada com sucesso"; após OK, abrir o dashboard.
+            await iniciarEdicao();
+            avisoEdicao.textContent = "Demanda atualizada com sucesso.";
+        } catch (erro) {
+            avisoEdicao.textContent = erro.message;
+            botaoSalvar.disabled = false;
+        }
     }
 });
 
 // ============================================================
 // 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
 // ============================================================
-formulario.addEventListener("reset", function () {
+formulario.addEventListener("reset", function (event) {
+    // Recarrega do banco em vez de voltar aos campos vazios originais do HTML.
+    event.preventDefault();
     limparErros();
-
-    // Aguarda o navegador restaurar os valores dos campos.
-    setTimeout(function () {
-        mostrarContadorInicial(campoTitulo, erroTitulo, MAXIMO_TITULO);
-        mostrarContadorInicial(campoDescricao, erroDescricao, MAXIMO_DESCRICAO);
-    }, 0);
+    iniciarEdicao();
 });
-//TO DO
-//
-//- Botar mensagem de quando a edição der certo
-//- Mandar para o backend
