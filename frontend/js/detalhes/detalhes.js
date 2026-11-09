@@ -72,27 +72,69 @@ form.addEventListener('submit', (event) => {
     }
 });
 
-// Lê o status uma vez só pra usar nas regras dos botões abaixo (operador ternário)
-const statusAtual = statusDemanda ? statusDemanda.textContent.trim() : "";
+function atualizarBotoes(status) {
+    // Concluir: só habilitado em revisão (não pode pular etapas do fluxo)
+    botaoConcluir.disabled = status !== "Em revisão";
 
-// Concluir: só habilitado em revisão (não pode pular etapas do fluxo)
-if (botaoConcluir) {
-    if (statusAtual !== "Em revisão") {
-        botaoConcluir.disabled = true;
-    } else {
-        botaoConcluir.disabled = false;
-    }
-}
-
-// Demanda finalizada: não pode mais cancelar nem editar
-if (statusAtual === "Concluída" || statusAtual === "Cancelada") {
-    if (botaoCancelar) {
+    // Demanda finalizada: não pode mais cancelar nem editar
+    if (status === "Concluída" || status === "Cancelada") {
         botaoCancelar.disabled = true;
-    }
-    if (botaoEditar) {
-        /* pelo fato de botaoEditar ser um link é necessário desabilitar a página que ele referencia */
         botaoEditar.removeAttribute('href');
-        botaoEditar.setAttribute('aria-disabled', 'true'); /* avisa os leitores de tela que o link está desabilitado */
+        botaoEditar.setAttribute('aria-disabled', 'true');
         botaoEditar.classList.add('disabled');
     }
 }
+
+// "2026-08-10T14:20:00" ou "2026-09-14" -> "10/08/2026"
+// cortar o texto evita o new Date(), que leria "2026-09-14" como UTC e poderia mostrar o dia anterior
+function formatarData(texto) {
+    if (!texto) return "—";
+    const [ano, mes, dia] = texto.slice(0, 10).split("-");
+    return `${dia}/${mes}/${ano}`;
+}
+
+// "Em revisão" -> "em-revisao", "Crítica" -> "critica" (bate com as classes do padrao.css)
+function paraClasse(texto) {
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replaceAll(" ", "-");
+}
+
+function preencherDemanda(demanda) {
+    document.getElementById("numero-demanda").textContent = `Demanda #${demanda.id}`;
+    document.getElementById("titulo-demanda").textContent = demanda.titulo;
+    document.getElementById("descricao-demanda").textContent = demanda.descricao;
+    document.getElementById("tipo-demanda").textContent = demanda.tipo;
+    document.getElementById("data-criacao").textContent = formatarData(demanda.dataCriacao);
+    document.getElementById("ultima-atualizacao").textContent = formatarData(demanda.dataAtualizacao);
+    document.getElementById("prazo-finalizacao").textContent = formatarData(demanda.prazoFinalizacao);
+
+    const prioridade = document.getElementById("prioridade-demanda");
+    prioridade.textContent = demanda.prioridade;
+    prioridade.className = `etiqueta alinhamento-etiqueta prioridade-${paraClasse(demanda.prioridade)}`;
+
+    statusDemanda.textContent = demanda.status;
+    statusDemanda.className = `etiqueta alinhamento-etiqueta status-${paraClasse(demanda.status)}`;
+
+    // leva o id para a tela de edição
+    botaoEditar.href = `edicao.html?id=${encodeURIComponent(demanda.id)}`;
+}
+
+const demandaId = new URLSearchParams(location.search).get("id");
+
+async function carregarDemanda() {
+    try {
+        const demanda = await detalhesDemanda(demandaId);
+        preencherDemanda(demanda);
+        atualizarBotoes(demanda.status);
+    } catch (erro) {
+        // 401: não está logado (ou o servidor reiniciou)
+        if (erro.status === 401) {
+            window.location.href = "../index.html";
+            return;
+        }
+        // 400 (sem id / id inválido), 403, 404, 500 ou servidor desligado:
+        // troca a página pela mensagem, para não ficar mostrando os dados de exemplo do HTML
+        document.querySelector("main").textContent = erro.message;
+    }
+}
+
+carregarDemanda();
