@@ -1,5 +1,13 @@
 // Autor: Felipe Piva Silva - 26006616
-// Cadastro e edição de demandas persistidas no Oracle.
+
+// Rotas das telas de cadastro e edição (todas exigem login):
+// GET /projetos -> Lista os projetos permitidos ao usuário (200).
+// GET /projetos/:id/usuarios -> Lista os participantes que podem ser responsáveis (200); retorna 400 para ID inválido, 403 sem permissão e 404 se o projeto não existir.
+// POST /demandas -> Valida e cadastra a demanda no banco (201); retorna 400 para dados inválidos e 403 sem permissão.
+// GET /demandas/:id -> Retorna os dados da demanda e a permissão de edição (200); retorna 400 para ID inválido, 403 sem acesso e 404 se não existir.
+// PUT /demandas/:id -> Edita a demanda, aplica as regras de status e registra o histórico (200); retorna 400 para dados ou transição inválidos, 403 sem permissão e 404 se não existir.
+// Todas as rotas retornam 401 quando o usuário não está autenticado.
+
 // PRÓXIMOS PASSOS (alinhar com a equipe):
 // - Confirmar a matriz de permissões de cadastro e edição. Se algum perfil puder
 //   cadastrar sem poder editar, manter as regras distintas no POST e no PUT.
