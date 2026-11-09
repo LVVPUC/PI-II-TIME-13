@@ -221,6 +221,61 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
         if (conn) await conn.close();
     }
 });
+
+router.get("/demandas/:id/historico", exigirLogin, async (req:Request, res:Response, next:NextFunction) => {
+    const demandaId = Number(req.params.id);
+
+    if (!Number.isInteger(demandaId) || demandaId <= 0) {
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    }
+
+    let conn;
+
+    try {
+        conn = await getConn();
+        
+        const sqlBuscarDemanda = `SELECT 
+                id_demanda
+            FROM Demanda
+            WHERE id_demanda = :id`
+
+        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
+
+        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
+
+        // Administrador acessa qualquer demanda; Líder e Membro só as dos projetos em que participam
+        const temAcesso = await podeAcessarDemanda(conn, res.locals.usuario, demandaId);
+        if (!temAcesso) {
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
+        }
+        
+        const sqlBuscarHistorico = `SELECT 
+                id_historico            AS "id",
+                campo_alterado          AS "campo_alterado",
+                valor_anterior          AS "valor_anterior",
+                valor_novo              AS "valor_novo",
+                TO_CHAR(data_hora_alteracao,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
+                id_usuario              AS "usuario",
+                id_demanda              AS "demanda"
+            FROM Historico
+            WHERE id_demanda = :id`
+
+        const resultadoComentario = await conn.execute(sqlBuscarHistorico, { id: demandaId } );
+
+        // execute() devolve um objeto de resultado, não só os dados: além das linhas ele traz
+        // metadados da execução (metaData com o nome das colunas, rowsAffected etc.).
+        // Por isso envia apenas .rows, que é o array com os comentários. Se a demanda não tiver
+        // nenhum, rows é [] e a resposta é 200 com lista vazia (a demanda existe, só não tem comentários).
+        return res.status(200).json(resultadoComentario.rows);
+
+    } catch (erro) {
+        return next (erro);
+    } finally {
+        if (conn) await conn.close();
+    }
+});
     
 router.put("/demandas/:id/concluir", exigirLogin, exigirAdminOuLider, async (req: Request, res: Response, next: NextFunction) => {
     const demandaId = Number(req.params.id);
@@ -393,4 +448,5 @@ router.put("/demandas/:id/cancelar", exigirLogin, exigirAdminOuLider, async (req
         if (conn) await conn.close();
     }
 });
-    export default router;
+
+export default router;
