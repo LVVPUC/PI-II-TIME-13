@@ -1,5 +1,6 @@
 // Autor: Leonardo Varela Vacari
 
+
 // Seleciona os elementos do HTML
 const form = document.querySelector('#form-comentario');
 
@@ -120,17 +121,13 @@ function preencherDemanda(demanda) {
 
 const demandaId = new URLSearchParams(location.search).get("id");
 
+
 async function carregarDemanda() {
     try {
         const demanda = await detalhesDemanda(demandaId);
         preencherDemanda(demanda);
         atualizarBotoes(demanda.status);
     } catch (erro) {
-        // 401: não está logado (ou o servidor reiniciou)
-        if (erro.status === 401) {
-            window.location.href = "../index.html";
-            return;
-        }
         // 400 (sem id / id inválido), 403, 404, 500 ou servidor desligado:
         // troca a página pela mensagem, para não ficar mostrando os dados de exemplo do HTML
         document.querySelector("main").textContent = erro.message;

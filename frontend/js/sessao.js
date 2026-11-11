@@ -24,7 +24,7 @@ async function conferirSessao() {
         if (!resposta.ok) {
             console.warn("Ninguém logado: a página continua aberta (modo desenvolvimento).");
             // ANTES DA ENTREGA: descomentar a linha abaixo para mandar quem nao logou para o login
-            // window.location.href = "../index.html";
+            window.location.href = "../index.html";
             return;
         }
 
