@@ -42,21 +42,27 @@ router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         // Pega uma conexão já aberta do pool. Precisa ser devolvida no finally.
         conn = await getConn();
         
+        // LEFT JOIN em Usuario pois id_responsavel pode ser NULL (demanda sem responsável);
+        // com INNER JOIN essa demanda sumiria do resultado
         const sqlBuscarDemanda = `SELECT 
-                id_demanda            AS "id",
-                titulo_demanda        AS "titulo",
-                descricao_demanda     AS "descricao",
-                tipo_demanda          AS "tipo",
-                prioridade_demanda    AS "prioridade",
-                status_demanda        AS "status",
-                id_projeto            AS "projetoId",
-                id_responsavel        AS "responsavelId",
-                TO_CHAR(data_criacao_demanda,    'YYYY-MM-DD"T"HH24:MI:SS') AS "dataCriacao",
-                TO_CHAR(data_ultima_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
-                TO_CHAR(prazo_demanda,           'YYYY-MM-DD')              AS "prazoFinalizacao",
-                TO_CHAR(data_conclusao_demanda,  'YYYY-MM-DD"T"HH24:MI:SS') AS "dataConclusao"
-            FROM Demanda
-            WHERE id_demanda = :id`
+                d.id_demanda            AS "id",
+                d.titulo_demanda        AS "titulo",
+                d.descricao_demanda     AS "descricao",
+                d.tipo_demanda          AS "tipo",
+                d.prioridade_demanda    AS "prioridade",
+                d.status_demanda        AS "status",
+                p.nome_projeto          AS "nome_projeto",
+                u.nome_usuario          AS "nome_responsavel",
+                TO_CHAR(d.data_criacao_demanda,    'YYYY-MM-DD"T"HH24:MI:SS') AS "dataCriacao",
+                TO_CHAR(d.data_ultima_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+                TO_CHAR(d.prazo_demanda,           'YYYY-MM-DD')              AS "prazoFinalizacao",
+                TO_CHAR(d.data_conclusao_demanda,  'YYYY-MM-DD"T"HH24:MI:SS') AS "dataConclusao"
+            FROM Demanda d
+            INNER JOIN 
+                Projeto p ON d.id_projeto = p.id_projeto
+            LEFT JOIN
+                Usuario u ON d.id_responsavel = u.id_usuario
+            WHERE d.id_demanda = :id`
 
         const resultado = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
 
@@ -115,15 +121,74 @@ router.get("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Res
         }
         
         const sqlBuscarComentario = `SELECT 
-                id_comentario           AS "id",
-                texto_comentario        AS "comentario",
-                TO_CHAR(data_hora_comentario,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
-                id_usuario              AS "usuario",
-                id_demanda              AS "demanda"
-            FROM Comentario
-            WHERE id_demanda = :id`
+                c.id_comentario           AS "id",
+                c.texto_comentario        AS "comentario",
+                TO_CHAR(c.data_hora_comentario,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
+                u.nome_usuario            AS "nome_usuario"
+            FROM Comentario c
+            INNER JOIN
+                Usuario u ON c.id_usuario = u.id_usuario
+            WHERE c.id_demanda = :id
+            ORDER BY c.data_hora_comentario DESC`
 
         const resultadoComentario = await conn.execute(sqlBuscarComentario, { id: demandaId } );
+
+        // execute() devolve um objeto de resultado, não só os dados: além das linhas ele traz
+        // metadados da execução (metaData com o nome das colunas, rowsAffected etc.).
+        // Por isso envia apenas .rows, que é o array com os comentários. Se a demanda não tiver
+        // nenhum, rows é [] e a resposta é 200 com lista vazia (a demanda existe, só não tem comentários).
+        return res.status(200).json(resultadoComentario.rows);
+        
+    } catch (erro) {
+        return next (erro);
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+router.get("/demandas/:id/historico", exigirLogin, async (req:Request, res:Response, next:NextFunction) => {
+    const demandaId = Number(req.params.id);
+
+    if (!Number.isInteger(demandaId) || demandaId <= 0) {
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    }
+
+    let conn;
+
+    try {
+        conn = await getConn();
+        
+        const sqlBuscarDemanda = `SELECT 
+                id_demanda
+            FROM Demanda
+            WHERE id_demanda = :id`
+
+        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
+
+        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
+
+        // Administrador acessa qualquer demanda; Líder e Membro só as dos projetos em que participam
+        const temAcesso = await podeAcessarDemanda(conn, res.locals.usuario, demandaId);
+        if (!temAcesso) {
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
+        }
+        
+        const sqlBuscarHistorico = `SELECT 
+                h.id_historico            AS "id",
+                h.campo_alterado          AS "campo_alterado",
+                h.valor_anterior          AS "valor_anterior",
+                h.valor_novo              AS "valor_novo",
+                TO_CHAR(h.data_hora_alteracao,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
+                u.nome_usuario            AS "nome_usuario"
+            FROM Historico h
+            INNER JOIN
+                Usuario u ON h.id_usuario = u.id_usuario
+            WHERE h.id_demanda = :id
+            ORDER BY h.data_hora_alteracao DESC`
+
+        const resultadoComentario = await conn.execute(sqlBuscarHistorico, { id: demandaId } );
 
         // execute() devolve um objeto de resultado, não só os dados: além das linhas ele traz
         // metadados da execução (metaData com o nome das colunas, rowsAffected etc.).
@@ -222,61 +287,6 @@ router.post("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Re
     }
 });
 
-router.get("/demandas/:id/historico", exigirLogin, async (req:Request, res:Response, next:NextFunction) => {
-    const demandaId = Number(req.params.id);
-
-    if (!Number.isInteger(demandaId) || demandaId <= 0) {
-        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
-    }
-
-    let conn;
-
-    try {
-        conn = await getConn();
-        
-        const sqlBuscarDemanda = `SELECT 
-                id_demanda
-            FROM Demanda
-            WHERE id_demanda = :id`
-
-        const resultadoDemanda = await conn.execute(sqlBuscarDemanda, { id: demandaId } );
-
-        if (!resultadoDemanda.rows || resultadoDemanda.rows.length === 0) {
-            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
-        }
-
-        // Administrador acessa qualquer demanda; Líder e Membro só as dos projetos em que participam
-        const temAcesso = await podeAcessarDemanda(conn, res.locals.usuario, demandaId);
-        if (!temAcesso) {
-            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
-        }
-        
-        const sqlBuscarHistorico = `SELECT 
-                id_historico            AS "id",
-                campo_alterado          AS "campo_alterado",
-                valor_anterior          AS "valor_anterior",
-                valor_novo              AS "valor_novo",
-                TO_CHAR(data_hora_alteracao,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
-                id_usuario              AS "usuario",
-                id_demanda              AS "demanda"
-            FROM Historico
-            WHERE id_demanda = :id`
-
-        const resultadoComentario = await conn.execute(sqlBuscarHistorico, { id: demandaId } );
-
-        // execute() devolve um objeto de resultado, não só os dados: além das linhas ele traz
-        // metadados da execução (metaData com o nome das colunas, rowsAffected etc.).
-        // Por isso envia apenas .rows, que é o array com os comentários. Se a demanda não tiver
-        // nenhum, rows é [] e a resposta é 200 com lista vazia (a demanda existe, só não tem comentários).
-        return res.status(200).json(resultadoComentario.rows);
-
-    } catch (erro) {
-        return next (erro);
-    } finally {
-        if (conn) await conn.close();
-    }
-});
-    
 router.put("/demandas/:id/concluir", exigirLogin, exigirAdminOuLider, async (req: Request, res: Response, next: NextFunction) => {
     const demandaId = Number(req.params.id);
 
