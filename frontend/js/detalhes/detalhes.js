@@ -73,13 +73,15 @@ form.addEventListener('submit', (event) => {
     }
 });
 
-function atualizarBotoes(status) {
-    // Concluir: só habilitado em revisão (não pode pular etapas do fluxo)
-    botaoConcluir.disabled = status !== "Em revisão";
+function atualizarBotoes(status, perfil) {
+    const podeGerenciar = perfil === "Administrador" || perfil === "Líder de Projeto";
+    const finalizada = status === "Concluída" || status === "Cancelada";
 
-    // Demanda finalizada: não pode mais cancelar nem editar
-    if (status === "Concluída" || status === "Cancelada") {
-        botaoCancelar.disabled = true;
+    botaoConcluir.disabled = !podeGerenciar || status !== "Em revisão";
+    botaoCancelar.disabled = !podeGerenciar || finalizada;
+
+    // Editar: sem checagem de perfil, só bloqueia se já finalizada
+    if (finalizada) {
         botaoEditar.removeAttribute('href');
         botaoEditar.setAttribute('aria-disabled', 'true');
         botaoEditar.classList.add('disabled');
@@ -107,6 +109,8 @@ function preencherDemanda(demanda) {
     document.getElementById("data-criacao").textContent = formatarData(demanda.dataCriacao);
     document.getElementById("ultima-atualizacao").textContent = formatarData(demanda.dataAtualizacao);
     document.getElementById("prazo-finalizacao").textContent = formatarData(demanda.prazoFinalizacao);
+    document.getElementById("responsavel-demanda").textContent = demanda.nome_responsavel;
+    document.getElementById("projeto-demanda").textContent = demanda.nome_projeto;
 
     const prioridade = document.getElementById("prioridade-demanda");
     prioridade.textContent = demanda.prioridade;
@@ -125,8 +129,9 @@ const demandaId = new URLSearchParams(location.search).get("id");
 async function carregarDemanda() {
     try {
         const demanda = await detalhesDemanda(demandaId);
+        const usuario = await sessaoAtual; // vem do sessao.js (null se ninguém logado)
         preencherDemanda(demanda);
-        atualizarBotoes(demanda.status);
+        atualizarBotoes(demanda.status, usuario?.perfil);
     } catch (erro) {
         // 400 (sem id / id inválido), 403, 404, 500 ou servidor desligado:
         // troca a página pela mensagem, para não ficar mostrando os dados de exemplo do HTML

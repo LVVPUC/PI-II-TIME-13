@@ -25,14 +25,16 @@ async function conferirSessao() {
             console.warn("Ninguém logado: a página continua aberta (modo desenvolvimento).");
             // ANTES DA ENTREGA: descomentar a linha abaixo para mandar quem nao logou para o login
             window.location.href = "../index.html";
-            return;
+            return null;
         }
 
         // 4. tem alguem logado: troca o nome fixo do HTML pelo nome de quem entrou
         nomeUsuario.innerText = dados.nome;
+        return dados;
     } catch (erro) {
         // 5. servidor desligado: a pagina continua aberta, bom para mexer so no visual
         console.warn("Servidor desligado: não foi possível conferir quem está logado.");
+        return null;
     }
 }
 
@@ -52,4 +54,5 @@ async function sair(event) {
 }
 
 linkSair.addEventListener("click", sair);
-conferirSessao();
+// as telas que precisam de id/perfil do usuario fazem: const usuario = await sessaoAtual;
+const sessaoAtual = conferirSessao();
