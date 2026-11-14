@@ -12,6 +12,9 @@
     <!-- confere quem esta logado, mostra o nome e faz o "Sair" funcionar -->
     <script src="../js/sessao.js" defer></script>
     <script src="../js/detalhes/apiDetalhes.js" defer></script>
+    <!-- JS do Bootstrap: necessário para os modais funcionarem (abrir, fechar, animação).
+         Precisa vir ANTES do detalhes.js, pois ele usa "new bootstrap.Modal" -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="../js/detalhes/detalhes.js" defer></script>
 </head>
 <body>
@@ -130,10 +133,8 @@
 
                     <!--ações que mudam o estado da demanda-->
                     <section class="detalhes-acoes-demanda">
-                        <!-- TODO: Implementar pop-up de confirmação para concluir demanda -->
                         <button id="botao-concluir" class="btn btn-concluir" type="button">Concluir</button>
                         <a href="edicao.html" id="botao-editar" class="btn btn-secundario">Editar</a>
-                        <!-- TODO: Implementar pop-up de confirmação para cancelar demanda -->
                         <button id="botao-cancelar" class="btn btn-perigo" type="button">Cancelar</button>
                     </section>
                 </div>
@@ -141,4 +142,55 @@
         </div>
     </main>
 </body>
+
+<!--
+     Fica escondido até o detalhes.js chamar modalConcluir.show()
+     "modal fade" = componente de modal do Bootstrap, com animação de fade
+     tabindex="-1" e aria-* = acessibilidade (leitores de tela) -->
+<div class="modal fade" id="modal-concluir" tabindex="-1" aria-labelledby="modal-concluir-titulo" aria-hidden="true">
+  <!-- modal-dialog-centered: centraliza a caixa verticalmente na tela -->
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Cabeçalho: título + botão X -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-concluir-titulo">Concluir demanda</h5>
+        <!-- data-bs-dismiss="modal": o Bootstrap fecha o modal sozinho ao clicar (não precisa de JS) -->
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <!-- Corpo: a mensagem de confirmação -->
+      <div class="modal-body">
+        Tem certeza que deseja concluir esta demanda?
+      </div>
+      <!-- Rodapé: botões de ação -->
+      <div class="modal-footer">
+        <!-- Desiste: só fecha o modal, não chama a API -->
+        <button type="button" class="btn btn-secundario" data-bs-dismiss="modal">Voltar</button>
+        <!-- Confirma: o id é usado no detalhes.js para executar a conclusão de verdade -->
+        <button type="button" class="btn btn-primario" id="btn-confirmar-concluir">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 
+     Mesma estrutura do modal de concluir, muda só os textos, os ids e o botão de confirmar (vermelho). -->
+<div class="modal fade" id="modal-cancelar" tabindex="-1" aria-labelledby="modal-cancelar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-cancelar-titulo">Cancelar demanda</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        Tem certeza que deseja cancelar esta demanda?
+      </div>
+      <div class="modal-footer">
+        <!-- Chamado voltar para não ter dois botões "Cancelar" na mesma tela -->
+        <button type="button" class="btn btn-secundario" data-bs-dismiss="modal">Voltar</button>
+        <!-- btn-perigo: vermelho, para indicar ação destrutiva, o id é usado no detalhes.js -->
+        <button type="button" class="btn btn-perigo" id="btn-confirmar-cancelar">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
 </html>

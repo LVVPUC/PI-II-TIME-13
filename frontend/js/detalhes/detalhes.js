@@ -176,8 +176,14 @@ async function carregarDemanda() {
         atualizarBotoes(demanda.status, usuario?.perfil);
     } catch (erro) {
         // 400 (sem id / id inválido), 403, 404, 500 ou servidor desligado:
-        // troca a página pela mensagem, para não ficar mostrando os dados de exemplo do HTML
-        document.querySelector("main").textContent = erro.message;
+        // 401: sessão expirada ou ninguém logado, vai direto para o login (sem alerta)
+        if (erro.status === 401) {
+            window.location.href = "../index.html";
+            return;
+        }
+        // demais erros: avisa com um alerta do navegador e volta para o dashboard
+        alert(erro.message);
+        window.location.href = "dashboard.html";
     }
 }
 
@@ -256,8 +262,69 @@ form.addEventListener('submit', async (event) => {
         atualizarAviso();
         return;
     }
-    await inserirComentario(demandaId, campoComentario.value);
-    window.location.reload();
+    // Se a API falhar, o await lança um erro e o reload() não é executado, ao fazer o catch deixar tentar de novo
+    try {
+        await inserirComentario(demandaId, campoComentario.value);
+        window.location.reload();
+    } catch (erro) {
+        // 401: sessão expirada, vai direto para o login
+        if (erro.status === 401) {
+            window.location.href = "../index.html";
+            return;
+        }
+        // o comentário continua no campo, então o usuário pode enviar novamente
+        alert(erro.message);
+    }
 });
 
 carregarHistorico();
+
+// Cria o objeto do Bootstrap que controla o modal (#modal-concluir do detalhes.html).
+const modalConcluir = new bootstrap.Modal(document.getElementById('modal-concluir'));
+const btnConfirmarConcluir = document.getElementById('btn-confirmar-concluir');
+
+// Botão concluir da página abre o modal
+botaoConcluir.addEventListener('click', () => modalConcluir.show());
+
+// Botão de confirmar que conclui a demanda realmente
+btnConfirmarConcluir.addEventListener('click', async () => {
+    btnConfirmarConcluir.disabled = true; // evita clique duplo enquanto a requisição está em andamento
+    // Se a API falhar, o await lança um erro e o reload() não é executado, ao fazer o catch deixar tentar de novo
+    try {
+        await concluirDemanda(demandaId);
+        window.location.reload();
+    } catch (erro) {
+        // 401: sessão expirada, vai direto para o login
+        if (erro.status === 401) {
+            window.location.href = "../index.html";
+            return;
+        }
+        btnConfirmarConcluir.disabled = false; // reabilita o botão para tentar de novo
+        alert(erro.message);
+    }
+});
+
+// Funciona igual ao de concluir, só que para o #modal-cancelar e a rota de cancelar.
+const modalCancelar = new bootstrap.Modal(document.getElementById('modal-cancelar'));
+const btnConfirmarCancelar = document.getElementById('btn-confirmar-cancelar');
+
+// O botão cancelar da página abre o modal
+botaoCancelar.addEventListener('click', () => modalCancelar.show());
+
+// Botão de confirmar que cancela a demanda realmente
+btnConfirmarCancelar.addEventListener('click', async () => {
+    btnConfirmarCancelar.disabled = true; // evita clique duplo enquanto a requisição está em andamento
+    // Se a API falhar, o await lança um erro e o reload() não é executado, ao fazer o catch deixar tentar de novo
+    try {
+        await cancelarDemanda(demandaId);
+        window.location.reload();
+    } catch (erro) {
+        // 401: sessão expirada, vai direto para o login
+        if (erro.status === 401) {
+            window.location.href = "../index.html";
+            return;
+        }
+        btnConfirmarCancelar.disabled = false; // reabilita o botão para tentar de novo
+        alert(erro.message);
+    }
+});

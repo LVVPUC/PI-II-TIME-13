@@ -55,3 +55,21 @@ async function historicoDemanda(id) {
 
     return tratarRespostaApi(resposta);
 }
+
+async function concluirDemanda(id) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${encodeURIComponent(id)}/concluir`, {
+        method: "PUT",
+        credentials: "include"
+    });
+
+    return tratarRespostaApi(resposta);
+}
+
+async function cancelarDemanda(id) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${encodeURIComponent(id)}/cancelar`, {
+        method: "PUT",
+        credentials: "include"
+    });
+
+    return tratarRespostaApi(resposta);
+}
