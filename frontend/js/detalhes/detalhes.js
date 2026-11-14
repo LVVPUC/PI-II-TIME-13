@@ -11,6 +11,7 @@ const botaoConcluir = document.getElementById('botao-concluir');
 const botaoCancelar = document.getElementById('botao-cancelar');
 const botaoEditar = document.getElementById('botao-editar');
 const listaComentarios = document.getElementById('lista-comentarios');
+const listaHistorico = document.getElementById('lista-historico');
 const MINIMO = 20;
 const MAXIMO = 300;
 
@@ -159,8 +160,13 @@ function preencherDemanda(demanda) {
     botaoEditar.href = `edicao.html?id=${encodeURIComponent(demanda.id)}`;
 }
 
-const demandaId = new URLSearchParams(location.search).get("id");
+function negrito (texto) {
+        const strong = document.createElement('strong');
+        strong.textContent = texto;
+        return strong;
+}
 
+const demandaId = new URLSearchParams(location.search).get("id");
 
 async function carregarDemanda() {
     try {
@@ -204,6 +210,43 @@ async function carregarComentarios() {
     }
 }
 
+async function carregarHistorico() {
+    const historico = await historicoDemanda(demandaId);
+
+    if (historico.length === 0) {
+        const vazio = document.createElement('p');
+        vazio.textContent = "Nenhuma alteração registrada";
+        listaHistorico.append(vazio);
+        return; // Retorna para não cair no for
+    }
+
+    for (const alteracao of historico) {
+
+        const textoAlteracao = document.createElement('li');
+        const data = formatarData(alteracao.data);
+        // Array com as partes da frase, na ordem em que aparecem na tela.
+        // Mistura strings (texto puro) e elementos <strong> (retornados por negrito()).
+        let partes;
+
+        if (alteracao.campo_alterado === "responsavel") {
+            const anterior = alteracao.valor_anterior ?? "Sem Responsável";
+            const novo = alteracao.valor_novo ?? "Sem Responsável";
+            // [texto, <strong>anterior</strong>, texto, <strong>novo</strong>]
+            partes = [" atribuiu o responsável de ", negrito(anterior), " para ", negrito(novo)];
+        } else if (alteracao.campo_alterado === "status") {
+            partes = [" alterou o status de ", negrito(alteracao.valor_anterior), " para ", negrito(alteracao.valor_novo)];
+        } else {
+            partes = [" alterou a prioridade de ", negrito(alteracao.valor_anterior), " para ", negrito(alteracao.valor_novo)];
+        }
+
+        // O "..." (spread) abre o array e passa cada item como argumento separado do append,
+        // como se fosse append(nome, texto, strong, texto, strong, data).
+        // O append aceita strings (viram texto) e elementos (são inseridos como estão).
+        textoAlteracao.append(negrito(alteracao.nome_usuario), ...partes, ` - ${data}`);
+        listaHistorico.append(textoAlteracao);
+    }
+}
+
 carregarDemanda();
 carregarComentarios();
 
@@ -216,3 +259,5 @@ form.addEventListener('submit', async (event) => {
     await inserirComentario(demandaId, campoComentario.value);
     window.location.reload();
 });
+
+carregarHistorico();

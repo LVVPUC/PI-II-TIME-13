@@ -47,3 +47,11 @@ async function inserirComentario(id, texto) {
 
     return tratarRespostaApi(resposta);
 }
+
+async function historicoDemanda(id) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${encodeURIComponent(id)}/historico`, {
+        credentials: "include"
+    });
+
+    return tratarRespostaApi(resposta);
+}

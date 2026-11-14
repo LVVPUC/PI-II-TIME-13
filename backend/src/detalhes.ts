@@ -178,13 +178,30 @@ router.get("/demandas/:id/historico", exigirLogin, async (req:Request, res:Respo
         const sqlBuscarHistorico = `SELECT 
                 h.id_historico            AS "id",
                 h.campo_alterado          AS "campo_alterado",
-                h.valor_anterior          AS "valor_anterior",
-                h.valor_novo              AS "valor_novo",
-                TO_CHAR(h.data_hora_alteracao,    'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
+                
+                CASE 
+                    WHEN h.campo_alterado = 'responsavel' THEN u_ant.nome_usuario 
+                    ELSE h.valor_anterior 
+                END                       AS "valor_anterior",
+                
+                CASE 
+                    WHEN h.campo_alterado = 'responsavel' THEN u_nov.nome_usuario 
+                    ELSE h.valor_novo 
+                END                       AS "valor_novo",
+                
+                TO_CHAR(h.data_hora_alteracao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "data",
                 u.nome_usuario            AS "nome_usuario"
             FROM Historico h
-            INNER JOIN
+            INNER JOIN 
                 Usuario u ON h.id_usuario = u.id_usuario
+            LEFT JOIN 
+                Usuario u_ant ON h.campo_alterado = 'responsavel' 
+                AND h.valor_anterior IS NOT NULL 
+                AND TO_CHAR(u_ant.id_usuario) = h.valor_anterior
+            LEFT JOIN 
+                Usuario u_nov ON h.campo_alterado = 'responsavel' 
+                AND h.valor_novo IS NOT NULL 
+                AND TO_CHAR(u_nov.id_usuario) = h.valor_novo
             WHERE h.id_demanda = :id
             ORDER BY h.data_hora_alteracao DESC`
 
