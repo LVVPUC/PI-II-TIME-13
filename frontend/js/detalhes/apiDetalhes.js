@@ -29,3 +29,22 @@ async function detalhesDemanda(id) {
 
     return tratarRespostaApi(resposta);
 }
+
+async function comentariosDemanda(id) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${encodeURIComponent(id)}/comentarios`, {
+        credentials: "include"
+    });
+
+    return tratarRespostaApi(resposta);
+}
+
+async function criarComentario(id, texto) {
+    const resposta = await fetch(`${API_BASE_URL}/demandas/${encodeURIComponent(id)}/comentarios`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify( { texto }),
+        credentials: "include"
+    });
+
+    return tratarRespostaApi(resposta);
+}

@@ -10,7 +10,7 @@ const statusDemanda = document.getElementById('status-demanda');
 const botaoConcluir = document.getElementById('botao-concluir');
 const botaoCancelar = document.getElementById('botao-cancelar');
 const botaoEditar = document.getElementById('botao-editar');
-
+const listaComentarios = document.getElementById('lista-comentarios');
 const MINIMO = 20;
 const MAXIMO = 300;
 
@@ -91,9 +91,42 @@ function atualizarBotoes(status, perfil) {
 // "2026-08-10T14:20:00" ou "2026-09-14" -> "10/08/2026"
 // cortar o texto evita o new Date(), que leria "2026-09-14" como UTC e poderia mostrar o dia anterior
 function formatarData(texto) {
-    if (!texto) return "—";
-    const [ano, mes, dia] = texto.slice(0, 10).split("-");
-    return `${dia}/${mes}/${ano}`;
+    if (!texto) {
+        return "-";
+    }
+
+    const dataObj = new Date(texto);
+
+    // string que já vem formatada, utilizado aqui pois formata datas isoladas
+    const formatadorData = dataObj.toLocaleString('pt-BR', {
+        day: "2-digit",
+        month: "2-digit",
+        year: "2-digit"
+    });
+
+    const data = formatadorData.replace(',', '');
+    return data;
+}
+
+function formatarDataHora(texto) {
+    if (!texto) {
+        return "—";
+    }
+
+    const dataHoraObj = new Date(texto);
+
+    // objeto formatador, precisa do .format(), útil aqui pois é uma lista de comentários
+    const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    });
+
+    const dataHora = formatadorDataHora.format(dataHoraObj).replace(',', '');
+    return dataHora;
 }
 
 // "Em revisão" -> "em-revisao", "Crítica" -> "critica" (bate com as classes do padrao.css)
@@ -102,6 +135,13 @@ function paraClasse(texto) {
 }
 
 function preencherDemanda(demanda) {
+    const prioridade = document.getElementById("prioridade-demanda");
+    prioridade.textContent = demanda.prioridade;
+    prioridade.className = `etiqueta alinhamento-etiqueta prioridade-${paraClasse(demanda.prioridade)}`;
+    
+    statusDemanda.textContent = demanda.status;
+    statusDemanda.className = `etiqueta alinhamento-etiqueta status-${paraClasse(demanda.status)}`;
+
     document.getElementById("numero-demanda").textContent = `Demanda #${demanda.id}`;
     document.getElementById("titulo-demanda").textContent = demanda.titulo;
     document.getElementById("descricao-demanda").textContent = demanda.descricao;
@@ -111,13 +151,6 @@ function preencherDemanda(demanda) {
     document.getElementById("prazo-finalizacao").textContent = formatarData(demanda.prazoFinalizacao);
     document.getElementById("responsavel-demanda").textContent = demanda.nome_responsavel;
     document.getElementById("projeto-demanda").textContent = demanda.nome_projeto;
-
-    const prioridade = document.getElementById("prioridade-demanda");
-    prioridade.textContent = demanda.prioridade;
-    prioridade.className = `etiqueta alinhamento-etiqueta prioridade-${paraClasse(demanda.prioridade)}`;
-
-    statusDemanda.textContent = demanda.status;
-    statusDemanda.className = `etiqueta alinhamento-etiqueta status-${paraClasse(demanda.status)}`;
 
     // leva o id para a tela de edição
     botaoEditar.href = `edicao.html?id=${encodeURIComponent(demanda.id)}`;
@@ -139,4 +172,34 @@ async function carregarDemanda() {
     }
 }
 
+async function carregarComentarios() {
+    const comentarios = await comentariosDemanda(demandaId);
+
+    // Ao recarregar depois de um POST, os comentários não ficam duplicados
+    listaComentarios.replaceChildren();
+    
+    if (comentarios.length === 0) {
+        const vazio = document.createElement('p');
+        vazio.textContent = "Nenhum comentário registrado";
+        listaComentarios.append(vazio);
+        return; // Retorna para não cair no for
+    }
+
+    for (const comentario of comentarios) {
+        const article = document.createElement('article');
+        article.className = "detalhes-comentario";
+
+        const metadadoComentario = document.createElement('p');
+        metadadoComentario.textContent = `${comentario.nome_usuario} - ${formatarDataHora(comentario.data)}`;
+
+        const textoComentario = document.createElement('p');
+        // textcontent ao inves de innerHTML pois alguém poderia enviar <script>
+        textoComentario.textContent = `${comentario.comentario}`;
+
+        article.append(metadadoComentario, textoComentario);
+        listaComentarios.append(article);
+    }
+}
+
 carregarDemanda();
+carregarComentarios();
