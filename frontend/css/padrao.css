@@ -345,8 +345,9 @@ e nos blocos da tela de detalhes.
 }
 
 /* Deixa o alinhamento padrão, para palavras maiores terem o mesmo tamanho de fundo que palavras menores */
-.alinhamento-etiqueta {
-    width: 110px;
+.alinhamento-etiqueta {          
+    width: 100%;             
+    max-width: 110px;       
     text-align: center;
 }
 
