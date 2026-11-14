@@ -65,10 +65,13 @@ campoComentario.addEventListener('blur', () => {
     }
 });
 
-form.addEventListener('submit', (event) => {
-    // Impede o envio do formulário se o comentário não for válido
-    if (validar(campoComentario.value) !== null) {
-        event.preventDefault();
+// Ao clicar no campo, reavalia em vez de manter o estado antigo:
+// vazio -> limpa o erro (usuário vai começar a escrever)
+// com texto -> mostra o erro ou o contador conforme o conteúdo atual
+campoComentario.addEventListener('focus', () => {
+    if (campoComentario.value.trim().length === 0) {
+        limparAviso();
+    } else {
         atualizarAviso();
     }
 });
@@ -117,11 +120,11 @@ function formatarDataHora(texto) {
 
     // objeto formatador, precisa do .format(), útil aqui pois é uma lista de comentários
     const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
         hour12: false
     });
 
@@ -203,3 +206,13 @@ async function carregarComentarios() {
 
 carregarDemanda();
 carregarComentarios();
+
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (validar(campoComentario.value) !== null) {
+        atualizarAviso();
+        return;
+    }
+    await inserirComentario(demandaId, campoComentario.value);
+    window.location.reload();
+});

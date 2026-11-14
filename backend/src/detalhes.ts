@@ -349,7 +349,7 @@ router.put("/demandas/:id/concluir", exigirLogin, exigirAdminOuLider, async (req
                 
         const sqlConcluirDemanda = `UPDATE Demanda SET
                 status_demanda         = 'Concluída',
-                data_conclusao_demanda = SYSTIMESTAMP
+                data_conclusao_demanda = SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo'
             WHERE id_demanda = :id`
         
        await conn.execute(sqlConcluirDemanda, { id: demandaId });

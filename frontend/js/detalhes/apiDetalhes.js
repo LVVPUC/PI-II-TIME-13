@@ -21,7 +21,6 @@ async function tratarRespostaApi(resposta) {
     return dados;
 }
 
-
 async function detalhesDemanda(id) {
     const resposta = await fetch(`${API_BASE_URL}/demandas/${encodeURIComponent(id)}`, {
         credentials: "include"
@@ -38,7 +37,7 @@ async function comentariosDemanda(id) {
     return tratarRespostaApi(resposta);
 }
 
-async function criarComentario(id, texto) {
+async function inserirComentario(id, texto) {
     const resposta = await fetch(`${API_BASE_URL}/demandas/${encodeURIComponent(id)}/comentarios`, {
         method: "POST",
         headers: { "Content-Type": "application/json"},
