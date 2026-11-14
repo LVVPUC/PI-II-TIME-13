@@ -40,8 +40,8 @@ CREATE TABLE Demanda (
     prioridade_demanda       VARCHAR2(10)   NOT NULL,
     status_demanda           VARCHAR2(20)   DEFAULT 'Aberta' NOT NULL,
     prazo_demanda            DATE,                                  -- pode ser definido depois
-    data_criacao_demanda     TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
-    data_ultima_atualizacao  TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL, -- atualizada pela trigger abaixo
+    data_criacao_demanda     TIMESTAMP DEFAULT (SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo') NOT NULL,
+    data_ultima_atualizacao  TIMESTAMP DEFAULT (SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo') NOT NULL, -- atualizada pela trigger abaixo
     data_conclusao_demanda   TIMESTAMP,                             -- preenchida pelo servidor ao concluir
     id_projeto               NUMBER NOT NULL,
     id_responsavel           NUMBER,                                -- NULL = sem responsável
@@ -54,7 +54,7 @@ CREATE TABLE Demanda (
 CREATE TABLE Comentario (
     id_comentario         NUMBER GENERATED ALWAYS AS IDENTITY,
     texto_comentario      VARCHAR2(4000) NOT NULL,
-    data_hora_comentario  TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
+    data_hora_comentario  TIMESTAMP DEFAULT (SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo') NOT NULL,
     id_usuario            NUMBER NOT NULL,
     id_demanda            NUMBER NOT NULL,
     CONSTRAINT pk_comentario PRIMARY KEY (id_comentario)
@@ -65,7 +65,7 @@ CREATE TABLE Historico (
     campo_alterado       VARCHAR2(20) NOT NULL,
     valor_anterior       VARCHAR2(255),
     valor_novo           VARCHAR2(255),
-    data_hora_alteracao  TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
+    data_hora_alteracao  TIMESTAMP DEFAULT (SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo') NOT NULL,
     id_demanda           NUMBER NOT NULL,
     id_usuario           NUMBER NOT NULL,
     CONSTRAINT pk_historico PRIMARY KEY (id_historico),
@@ -92,7 +92,7 @@ CREATE OR REPLACE TRIGGER trg_demanda_atualizacao
 BEFORE UPDATE ON Demanda
 FOR EACH ROW
 BEGIN
-    :NEW.data_ultima_atualizacao := SYSTIMESTAMP;
+    :NEW.data_ultima_atualizacao := SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo';
 END;
 /
 
