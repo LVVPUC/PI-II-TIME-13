@@ -1,8 +1,8 @@
 //Autor: Felipe Piva Silva - 26006616
-// ============================================================
+
 // 1) SELEÇÃO DOS ELEMENTOS DO HTML
-// ============================================================
-// Obs.: estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
+
+// estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
 // O valor só é lido dentro do evento de submit, com ".value".
 const formulario = document.querySelector("#form-editar");
 const campoTitulo = document.querySelector("#titulo");
@@ -16,8 +16,13 @@ const campoStatus = document.querySelector("#select-status");
 const avisoEdicao = document.querySelector("#aviso-edicao");
 const botaoSalvar = formulario.querySelector('button[type="submit"]');
 const botaoLimpar = formulario.querySelector('button[type="reset"]');
+const botaoVoltar = document.querySelector(".btn-voltar");
 // O ID vem da URL: edicao.html?id=12. Sem ele não sabemos qual demanda carregar.
 const demandaId = Number(new URLSearchParams(location.search).get("id"));
+// Volta aos detalhes da mesma demanda; sem ID válido, mantém o destino padrão da lista.
+if (Number.isSafeInteger(demandaId) && demandaId > 0) {
+    botaoVoltar.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
+}
 // "completa": administrador/líder; "status": membro responsável; "nenhuma": só leitura.
 let permissaoEdicao = "nenhuma";
 // Um prazo que já venceu pode permanecer igual durante a edição de outros campos.
@@ -152,9 +157,9 @@ const mensagensDeErro = [
     erroPrazo,
     erroStatus
 ];
-// ============================================================
+
 // 2) FUNÇÕES AUXILIARES
-// ============================================================
+
 // Marca o campo como inválido e mostra a mensagem.
 // "is-invalid" é uma classe do Bootstrap: deixa a borda vermelha e faz o
 // ".invalid-feedback" que vem logo depois do campo ficar visível.
@@ -202,9 +207,9 @@ async function ehFeriadoNacional(data) {
         return feriado.date === data;
     });
 }
-// ============================================================
+
 // 3) CONTADORES DE CARACTERES (TÍTULO E DESCRIÇÃO)
-// ============================================================
+
 // Limites de cada campo (ajuste conforme o que o enunciado pedir).
 const MINIMO_TITULO = 5;
 const MAXIMO_TITULO = 50;
@@ -272,9 +277,9 @@ if (campoDescricao.value.trim() === "") {
 else {
     atualizarAvisoDescricao();
 }
-// ============================================================
+
 // 4) VALIDAÇÃO NO ENVIO DO FORMULÁRIO
-// ============================================================
+
 formulario.addEventListener("submit", async function (event) {
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
@@ -377,9 +382,9 @@ formulario.addEventListener("submit", async function (event) {
     }
 });
 
-// ============================================================
+
 // 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
-// ============================================================
+
 formulario.addEventListener("reset", function (event) {
     // Recarrega do banco em vez de voltar aos campos vazios originais do HTML.
     event.preventDefault();

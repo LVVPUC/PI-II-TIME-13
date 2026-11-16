@@ -1,7 +1,7 @@
 //Autor: Felipe Piva Silva - 26006616
-// ============================================================
+
 // 1) SELEÇÃO DOS ELEMENTOS DO HTML
-// ============================================================
+
 // Obs.: estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
 // O valor só é lido dentro do evento de submit, com ".value".
 const formulario = document.querySelector("#form-cadastro");
@@ -89,9 +89,9 @@ const mensagensDeErro = [
     erroProjeto,
     erroPrazo,
 ];
-// ============================================================
+
 // 2) FUNÇÕES AUXILIARES
-// ============================================================
+
 // Marca o campo como inválido e mostra a mensagem.
 // "is-invalid" é uma classe do Bootstrap: deixa a borda vermelha e faz o
 // ".invalid-feedback" que vem logo depois do campo ficar visível.
@@ -139,9 +139,9 @@ async function ehFeriadoNacional(data) {
         return feriado.date === data;
     });
 }
-// ============================================================
+
 // 3) CONTADORES DE CARACTERES (TÍTULO E DESCRIÇÃO)
-// ============================================================
+
 // Limites de cada campo (ajuste conforme o que o enunciado pedir).
 const MINIMO_TITULO = 5;
 const MAXIMO_TITULO = 50;
@@ -208,9 +208,9 @@ if (campoDescricao.value.trim() === "") {
 else {
     atualizarAvisoDescricao();
 }
-// ============================================================
+
 // 4) VALIDAÇÃO NO ENVIO DO FORMULÁRIO
-// ============================================================
+
 formulario.addEventListener("submit", async function (event) {
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
@@ -295,9 +295,9 @@ formulario.addEventListener("submit", async function (event) {
     }
 });
 
-// ============================================================
+
 // 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
-// ============================================================
+
 formulario.addEventListener("reset", function () {
     limparErros();
 
