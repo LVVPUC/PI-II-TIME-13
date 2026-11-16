@@ -33,7 +33,7 @@ type DemandaBanco = Entrada & {
 };
 const tiposValidos = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
 const prioridadesValidas = ["Crítica", "Alta", "Média", "Baixa"];
-const statusValidos = ["Aberta", "Em andamento", "Em revisão", "Concluída", "Cancelada"];
+const statusEditaveis = ["Aberta", "Em andamento", "Em revisão"];
 
 // Os aliases entre aspas mantêm os nomes que o frontend espera no JSON.
 // TO_CHAR evita que o driver converta datas para UTC e mude o horário exibido.
@@ -153,15 +153,13 @@ async function buscarDemanda(conn: oracledb.Connection, id: number): Promise<Dem
     const resultado = await conn.execute<DemandaBanco>(sqlDemanda, { id });
     return resultado.rows?.[0];
 }
-// Aplica o fluxo de status do escopo e limita as transições feitas por membros.
+// A edição só permite avançar até revisão. Conclusão e cancelamento não são ações desta rota.
 // Manter o mesmo status permite editar outros campos sem forçar uma transição.
 function transicaoValida(atual: string, proximo: string, membro: boolean): boolean {
     if (atual === proximo) return true;
     if (atual === "Aberta" && proximo === "Em andamento") return true;
     if (atual === "Em andamento" && proximo === "Em revisão") return true;
-    if (!membro && atual === "Em revisão" && proximo === "Em andamento") return true;
-    return !membro && ((atual === "Em revisão" && proximo === "Concluída") ||
-        (atual !== "Concluída" && atual !== "Cancelada" && proximo === "Cancelada"));
+    return !membro && atual === "Em revisão" && proximo === "Em andamento";
 }
 
 // exigirLogin roda antes da rota e preenche res.locals.usuario; falhas inesperadas seguem por next(erro)
@@ -324,7 +322,7 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         const corpo = req.body !== null && typeof req.body === "object" && !Array.isArray(req.body)
             ? req.body as Record<string, unknown> : {};
         const status = corpo.status;
-        if (typeof status !== "string" || !statusValidos.includes(status)) {
+        if (typeof status !== "string" || !statusEditaveis.includes(status)) {
             return erroDeValidacao(res, 400, "Bad Request", "Status inválido");
         }
         const membro = usuario.perfil === "Membro da Equipe";
@@ -344,6 +342,12 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
             const validacao = validarEntrada(corpo, atual.prazoFinalizacao);
             if (!validacao.valor) return erroDeValidacao(res, 400, "Bad Request", validacao.mensagem!);
             dados = validacao.valor;
+            // Usa o responsável enviado: atribuir alguém e avançar o status na mesma
+            // requisição é permitido, mas avançar sem responsável não é.
+            if (status !== atual.status && (status === "Em andamento" || status === "Em revisão") &&
+                dados.responsavelId === null) {
+                return erroDeValidacao(res, 400, "Bad Request", "Atribua um responsável antes de avançar o status");
+            }
             if (!await projetoExiste(conn, dados.projetoId)) return erroDeValidacao(res, 400, "Bad Request", "Projeto não encontrado ou inválido");
             if (usuario.perfil === "Líder de Projeto" && !await participa(conn, usuario.id, dados.projetoId)) {
                 return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para o novo projeto");
@@ -360,13 +364,11 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
             await conn.execute('UPDATE Demanda SET status_demanda = :status WHERE id_demanda = :id', { status, id });
         } else {
             // O trigger do script.sql atualiza data_ultima_atualizacao.
-            // Ao concluir, a data de conclusão é gravada pelo servidor.
             await conn.execute(
                 'UPDATE Demanda SET titulo_demanda = :titulo, descricao_demanda = :descricao, ' +
                 'tipo_demanda = :tipo, prioridade_demanda = :prioridade, id_projeto = :projetoId, ' +
                 'id_responsavel = :responsavelId, prazo_demanda = TO_DATE(:prazoFinalizacao, \'YYYY-MM-DD\'), ' +
-                'status_demanda = :status, data_conclusao_demanda = ' +
-                'CASE WHEN :status = \'Concluída\' THEN SYSTIMESTAMP ELSE NULL END WHERE id_demanda = :id',
+                'status_demanda = :status WHERE id_demanda = :id',
                 { ...dados!, status, id });
         }
         // Compara o valor anterior ao novo para registrar apenas o que realmente mudou.

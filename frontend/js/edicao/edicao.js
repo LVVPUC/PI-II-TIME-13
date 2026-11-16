@@ -13,6 +13,7 @@ const campoProjeto = document.querySelector("#select-projeto");
 const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
 const campoStatus = document.querySelector("#select-status");
+const statusFinal = document.querySelector("#status-final");
 const avisoEdicao = document.querySelector("#aviso-edicao");
 const confirmacaoEdicao = document.querySelector("#confirmacao-edicao");
 const botaoSalvar = formulario.querySelector('button[type="submit"]');
@@ -30,6 +31,7 @@ if (Number.isSafeInteger(demandaId) && demandaId > 0) {
 }
 // "completa": administrador/líder; "status": membro responsável; "nenhuma": só leitura.
 let permissaoEdicao = "nenhuma";
+let statusOriginal = "";
 // Um prazo que já venceu pode permanecer igual durante a edição de outros campos.
 let prazoOriginal = "";
 
@@ -68,26 +70,30 @@ async function carregarResponsaveisEdicao(responsavelSelecionado = "") {
     campoResponsavel.value = String(responsavelSelecionado || "");
 }
 
-// Mostra apenas o status atual, a próxima etapa do fluxo e, para quem pode,
-// a opção de cancelar. O backend repete essa validação ao salvar.
+// Mostra o status atual e as transições permitidas. Avançar exige responsável.
+// Demandas finalizadas mostram seu estado somente para consulta.
 function limitarStatus(statusAtual, permissao) {
+    const finalizada = statusAtual === "Concluída" || statusAtual === "Cancelada";
+    campoStatus.hidden = finalizada;
+    statusFinal.hidden = !finalizada;
+    statusFinal.textContent = finalizada ? statusAtual : "";
+    if (finalizada) return;
     const proximos = {
         "Aberta": "Em andamento",
-        "Em andamento": "Em revisão",
-        "Em revisão": "Concluída"
+        "Em andamento": "Em revisão"
     };
+    const selecionado = campoStatus.value;
     [...campoStatus.options].forEach(opcao => {
         const atual = opcao.value === statusAtual;
-        const seguinte = permissao !== "nenhuma" &&
+        const seguinte = Boolean(campoResponsavel.value) && permissao !== "nenhuma" &&
             (permissao === "completa" || statusAtual === "Aberta" || statusAtual === "Em andamento") &&
             opcao.value === proximos[statusAtual];
-        const retornoRevisao = permissao === "completa" && statusAtual === "Em revisão" &&
+        const retornoRevisao = Boolean(campoResponsavel.value) && permissao === "completa" && statusAtual === "Em revisão" &&
             opcao.value === "Em andamento";
-        const cancelar = permissao === "completa" && opcao.value === "Cancelada" &&
-            statusAtual !== "Concluída" && statusAtual !== "Cancelada";
-        opcao.disabled = !atual && !seguinte && !retornoRevisao && !cancelar;
+        opcao.disabled = !atual && !seguinte && !retornoRevisao;
     });
-    campoStatus.value = statusAtual;
+    campoStatus.value = [...campoStatus.options].some(opcao => opcao.value === selecionado && !opcao.disabled)
+        ? selecionado : statusAtual;
 }
 
 // Carrega os dados atuais pelo GET /demandas/:id e preenche o formulário.
@@ -102,6 +108,7 @@ async function iniciarEdicao() {
     try {
         const demanda = await buscarDemandaEdicao(demandaId);
         const permissao = demanda.permissaoEdicao;
+        statusOriginal = demanda.status;
         document.querySelector("#titulo-demanda").textContent = "Editar Demanda #" + demanda.id;
         campoTitulo.value = demanda.titulo;
         campoDescricao.value = demanda.descricao;
@@ -140,10 +147,12 @@ async function iniciarEdicao() {
 campoProjeto.addEventListener("change", async () => {
     try {
         await carregarResponsaveisEdicao();
+        limitarStatus(statusOriginal, permissaoEdicao);
     } catch (erro) {
         mostrarErroEdicao(erro);
     }
 });
+campoResponsavel.addEventListener("change", () => limitarStatus(statusOriginal, permissaoEdicao));
 iniciarEdicao();
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
@@ -372,6 +381,10 @@ formulario.addEventListener("submit", async function (event) {
     // Status: obrigatório. O erro aparece no campo de status
     if (status === "") {
         mostrarErro(campoStatus, erroStatus, "Selecione um status");
+        formValido = false;
+    }
+    if (status !== statusOriginal && (status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
+        mostrarErro(campoStatus, erroStatus, "Atribua um responsável antes de alterar o status");
         formValido = false;
     }
     if (formValido) {
