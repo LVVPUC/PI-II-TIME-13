@@ -15,7 +15,7 @@ import rotaLogin from "./login";
 import rotaDashboard from "./dashboard";
 import rotaListagem from "./listagem";
 import rotaDetalhes from "./detalhes";
-import rotaCadastro from "./cadastro";
+import rotaCadastro from "./cadastro-edicao";
 
 const app = express();
 

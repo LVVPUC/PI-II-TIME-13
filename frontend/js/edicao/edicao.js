@@ -71,7 +71,9 @@ function limitarStatus(statusAtual, permissao) {
     };
     [...campoStatus.options].forEach(opcao => {
         const atual = opcao.value === statusAtual;
-        const seguinte = opcao.value === proximos[statusAtual];
+        const seguinte = permissao !== "nenhuma" &&
+            (permissao === "completa" || statusAtual === "Aberta" || statusAtual === "Em andamento") &&
+            opcao.value === proximos[statusAtual];
         const retornoRevisao = permissao === "completa" && statusAtual === "Em revisão" &&
             opcao.value === "Em andamento";
         const cancelar = permissao === "completa" && opcao.value === "Cancelada" &&
@@ -100,10 +102,14 @@ async function iniciarEdicao() {
         campoPrioridade.value = demanda.prioridade;
         campoPrazo.value = demanda.prazoFinalizacao || "";
         prazoOriginal = campoPrazo.value;
-        const projetos = await projetosEdicao();
-        campoProjeto.replaceChildren(new Option("Escolha um projeto", ""));
-        projetos.forEach(projeto => campoProjeto.add(new Option(projeto.nome, String(projeto.id))));
-        campoProjeto.value = String(demanda.projetoId);
+        if (permissao === "completa") {
+            const projetos = await projetosEdicao();
+            campoProjeto.replaceChildren(new Option("Escolha um projeto", ""));
+            projetos.forEach(projeto => campoProjeto.add(new Option(projeto.nome, String(projeto.id))));
+            campoProjeto.value = String(demanda.projetoId);
+        } else {
+            campoProjeto.replaceChildren(new Option("Projeto #" + demanda.projetoId, String(demanda.projetoId)));
+        }
         if (permissao !== "completa") {
             // Quem não pode atribuir responsável vê o ID atual, sem consultar a lista de usuários.
             campoResponsavel.replaceChildren(new Option(
@@ -112,6 +118,9 @@ async function iniciarEdicao() {
             ));
         }
         ajustarPermissao(permissao);
+        if (demanda.status === "Concluída" || demanda.status === "Cancelada") {
+            avisoEdicao.textContent = "Demandas concluídas ou canceladas não podem ser editadas.";
+        }
         if (permissao === "completa") await carregarResponsaveisEdicao(demanda.responsavelId);
         limitarStatus(demanda.status, permissao);
         atualizarAvisoTitulo();

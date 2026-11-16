@@ -276,13 +276,14 @@ router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         const demanda = await buscarDemanda(conn, id);
         if (!demanda) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         const vinculado = await participa(conn, usuario.id, demanda.projetoId);
-        if (usuario.perfil !== "Administrador" && !vinculado) {
+        const membroResponsavel = usuario.perfil === "Membro da Equipe" && demanda.responsavelId === usuario.id;
+        if (usuario.perfil !== "Administrador" && !vinculado && !membroResponsavel) {
             return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para visualizar esta demanda");
         }
         let permissao = "nenhuma";
         if (demanda.status !== "Concluída" && demanda.status !== "Cancelada") {
             if (usuario.perfil === "Administrador" || (usuario.perfil === "Líder de Projeto" && vinculado)) permissao = "completa";
-            else if (usuario.perfil === "Membro da Equipe" && demanda.responsavelId === usuario.id &&
+            else if (membroResponsavel &&
                 (demanda.status === "Aberta" || demanda.status === "Em andamento")) permissao = "status";
         }
         return res.status(200).json({ ...demanda, permissaoEdicao: permissao });
@@ -313,7 +314,8 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         if (!atual) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         // Primeiro verifica o projeto atual: não basta conhecer o ID de outra demanda.
         const vinculado = await participa(conn, usuario.id, atual.projetoId);
-        if (usuario.perfil !== "Administrador" && !vinculado) {
+        const membroResponsavel = usuario.perfil === "Membro da Equipe" && atual.responsavelId === usuario.id;
+        if (usuario.perfil !== "Administrador" && !vinculado && !membroResponsavel) {
             return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para esta demanda");
         }
         if (atual.status === "Concluída" || atual.status === "Cancelada") {
