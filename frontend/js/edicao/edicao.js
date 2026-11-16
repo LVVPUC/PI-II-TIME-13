@@ -17,23 +17,18 @@ const avisoEdicao = document.querySelector("#aviso-edicao");
 const botaoSalvar = formulario.querySelector('button[type="submit"]');
 const botaoLimpar = formulario.querySelector('button[type="reset"]');
 // O ID vem da URL: edicao.html?id=12. Sem ele não sabemos qual demanda carregar.
-const apiEdicao = `http://${location.hostname}:3000`;
 const demandaId = Number(new URLSearchParams(location.search).get("id"));
 // "completa": administrador/líder; "status": membro responsável; "nenhuma": só leitura.
 let permissaoEdicao = "nenhuma";
 // Um prazo que já venceu pode permanecer igual durante a edição de outros campos.
 let prazoOriginal = "";
 
-// Todas as consultas incluem o cookie de login. Respostas 4xx/5xx viram mensagens na tela.
-async function consultarEdicao(caminho, opcoes = {}) {
-    const resposta = await fetch(apiEdicao + caminho, { credentials: "include", ...opcoes });
-    if (!resposta.headers.get("content-type")?.includes("application/json")) {
-        throw new Error("A rota " + apiEdicao + caminho + " respondeu HTTP " + resposta.status +
-            " sem JSON. Confira o endereço do site e do backend.");
+function mostrarErroEdicao(erro) {
+    if (erro.status === 401) {
+        window.location.href = "../index.html";
+        return;
     }
-    const dados = await resposta.json();
-    if (!resposta.ok) throw new Error(dados.mensagem || "Não foi possível consultar o servidor");
-    return dados;
+    avisoEdicao.textContent = erro.message;
 }
 
 // Os campos começam desabilitados no HTML e só são liberados depois da resposta da API.
@@ -55,7 +50,7 @@ async function carregarResponsaveisEdicao(responsavelSelecionado = "") {
     campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
     if (!campoProjeto.value || permissaoEdicao !== "completa") return;
     const projetoId = campoProjeto.value;
-    const usuarios = await consultarEdicao("/projetos/" + projetoId + "/usuarios");
+    const usuarios = await usuariosDoProjetoEdicao(projetoId);
     if (campoProjeto.value !== projetoId) return;
     usuarios.forEach(usuario => campoResponsavel.add(new Option(usuario.nome, String(usuario.id))));
     campoResponsavel.value = String(responsavelSelecionado || "");
@@ -91,7 +86,7 @@ async function iniciarEdicao() {
         return;
     }
     try {
-        const demanda = await consultarEdicao("/demandas/" + demandaId);
+        const demanda = await buscarDemandaEdicao(demandaId);
         const permissao = demanda.permissaoEdicao;
         document.querySelector("#titulo-demanda").textContent = "Editar Demanda #" + demanda.id;
         campoTitulo.value = demanda.titulo;
@@ -100,7 +95,7 @@ async function iniciarEdicao() {
         campoPrioridade.value = demanda.prioridade;
         campoPrazo.value = demanda.prazoFinalizacao || "";
         prazoOriginal = campoPrazo.value;
-        const projetos = await consultarEdicao("/projetos");
+        const projetos = await projetosEdicao();
         campoProjeto.replaceChildren(new Option("Escolha um projeto", ""));
         projetos.forEach(projeto => campoProjeto.add(new Option(projeto.nome, String(projeto.id))));
         campoProjeto.value = String(demanda.projetoId);
@@ -118,14 +113,14 @@ async function iniciarEdicao() {
         atualizarAvisoDescricao();
     } catch (erro) {
         ajustarPermissao("nenhuma");
-        avisoEdicao.textContent = erro.message;
+        mostrarErroEdicao(erro);
     }
 }
 campoProjeto.addEventListener("change", async () => {
     try {
         await carregarResponsaveisEdicao();
     } catch (erro) {
-        avisoEdicao.textContent = erro.message;
+        mostrarErroEdicao(erro);
     }
 });
 iniciarEdicao();
@@ -288,17 +283,13 @@ formulario.addEventListener("submit", async function (event) {
         // Membro responsável envia somente o status. Enviar outros campos seria recusado pelo PUT.
         botaoSalvar.disabled = true;
         try {
-            await consultarEdicao("/demandas/" + demandaId, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ status: campoStatus.value })
-            });
+            await atualizarDemanda(demandaId, { status: campoStatus.value });
             // PRÓXIMO PASSO: após salvar, mostrar confirmação em um balão/modal;
             // clicar em OK deverá levar ao dashboard, também para edição só de status.
             await iniciarEdicao();
             avisoEdicao.textContent = "Status atualizado com sucesso.";
         } catch (erro) {
-            avisoEdicao.textContent = erro.message;
+            mostrarErroEdicao(erro);
             botaoSalvar.disabled = false;
         }
         return;
@@ -370,21 +361,17 @@ formulario.addEventListener("submit", async function (event) {
         botaoSalvar.disabled = true;
         avisoEdicao.textContent = "";
         try {
-            await consultarEdicao("/demandas/" + demandaId, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
-                    responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
-                    prazoFinalizacao: prazo || null, status
-                })
+            await atualizarDemanda(demandaId, {
+                titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
+                responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
+                prazoFinalizacao: prazo || null, status
             });
             // PRÓXIMO PASSO: substituir a mensagem no rodapé por um balão/modal
             // de "Demanda editada com sucesso"; após OK, abrir o dashboard.
             await iniciarEdicao();
             avisoEdicao.textContent = "Demanda atualizada com sucesso.";
         } catch (erro) {
-            avisoEdicao.textContent = erro.message;
+            mostrarErroEdicao(erro);
             botaoSalvar.disabled = false;
         }
     }
