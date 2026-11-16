@@ -13,6 +13,11 @@ const campoProjeto = document.querySelector("#select-projeto");
 const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
 const avisoCadastro = document.querySelector("#aviso-cadastro");
+const confirmacaoCadastro = document.querySelector("#confirmacao-cadastro");
+document.querySelector("#ok-cadastro").addEventListener("click", () => {
+    window.location.href = "dashboard.html";
+});
+confirmacaoCadastro.addEventListener("cancel", event => event.preventDefault());
 const botaoCadastrar = formulario.querySelector('button[type="submit"]');
 // Evita o envio antes de confirmar o login e carregar os projetos permitidos.
 botaoCadastrar.disabled = true;
@@ -22,7 +27,9 @@ function mostrarErroCadastro(erro) {
         window.location.href = "../index.html";
         return;
     }
-    avisoCadastro.textContent = erro.message;
+    const mensagem = erro instanceof TypeError ? "Não foi possível conectar ao servidor. Tente novamente." : erro.message;
+    avisoCadastro.textContent = mensagem;
+    window.alert(mensagem);
 }
 
 // A lista depende do projeto selecionado: só participantes dele podem ser responsáveis.
@@ -276,17 +283,12 @@ formulario.addEventListener("submit", async function (event) {
         try {
             // Selects entregam texto; os IDs são números na API.
             // Campos opcionais vazios viram null, como nas colunas do banco.
-            const novaDemanda = await cadastrarDemanda({
+            await cadastrarDemanda({
                 titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
                 responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
                 prazoFinalizacao: prazo || null
             });
-            // O banco gera o ID. A resposta devolve esse ID para abrir a demanda criada.
-            // PRÓXIMO PASSO: trocar o redirecionamento automático para edição por
-            // um aviso de "Cadastro realizado com sucesso". Ao clicar em OK,
-            // levar ao dashboard. Confirmar com a equipe a permissão de perfis
-            // que podem cadastrar, mas talvez não possam editar.
-            window.location.href = "edicao.html?id=" + novaDemanda.id;
+            confirmacaoCadastro.showModal();
         } catch (erro) {
             // A mensagem do backend aparece na própria página e permite tentar novamente.
             mostrarErroCadastro(erro);

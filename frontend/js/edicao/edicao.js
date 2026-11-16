@@ -14,11 +14,16 @@ const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
 const campoStatus = document.querySelector("#select-status");
 const avisoEdicao = document.querySelector("#aviso-edicao");
+const confirmacaoEdicao = document.querySelector("#confirmacao-edicao");
 const botaoSalvar = formulario.querySelector('button[type="submit"]');
 const botaoLimpar = formulario.querySelector('button[type="reset"]');
 const botaoVoltar = document.querySelector(".btn-voltar");
 // O ID vem da URL: edicao.html?id=12. Sem ele não sabemos qual demanda carregar.
 const demandaId = Number(new URLSearchParams(location.search).get("id"));
+document.querySelector("#ok-edicao").addEventListener("click", () => {
+    window.location.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
+});
+confirmacaoEdicao.addEventListener("cancel", event => event.preventDefault());
 // Volta aos detalhes da mesma demanda; sem ID válido, mantém o destino padrão da lista.
 if (Number.isSafeInteger(demandaId) && demandaId > 0) {
     botaoVoltar.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
@@ -33,7 +38,9 @@ function mostrarErroEdicao(erro) {
         window.location.href = "../index.html";
         return;
     }
-    avisoEdicao.textContent = erro.message;
+    const mensagem = erro instanceof TypeError ? "Não foi possível conectar ao servidor. Tente novamente." : erro.message;
+    avisoEdicao.textContent = mensagem;
+    window.alert(mensagem);
 }
 
 // Os campos começam desabilitados no HTML e só são liberados depois da resposta da API.
@@ -298,10 +305,7 @@ formulario.addEventListener("submit", async function (event) {
         botaoSalvar.disabled = true;
         try {
             await atualizarDemanda(demandaId, { status: campoStatus.value });
-            // PRÓXIMO PASSO: após salvar, mostrar confirmação em um balão/modal;
-            // clicar em OK deverá levar ao dashboard, também para edição só de status.
-            await iniciarEdicao();
-            avisoEdicao.textContent = "Status atualizado com sucesso.";
+            confirmacaoEdicao.showModal();
         } catch (erro) {
             mostrarErroEdicao(erro);
             botaoSalvar.disabled = false;
@@ -371,7 +375,7 @@ formulario.addEventListener("submit", async function (event) {
         formValido = false;
     }
     if (formValido) {
-        // O PUT grava no Oracle; após o sucesso, recarregamos os valores e as permissões atuais.
+        // O PUT grava no Oracle; após OK, abrimos os detalhes pelo mesmo ID.
         botaoSalvar.disabled = true;
         avisoEdicao.textContent = "";
         try {
@@ -380,10 +384,7 @@ formulario.addEventListener("submit", async function (event) {
                 responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
                 prazoFinalizacao: prazo || null, status
             });
-            // PRÓXIMO PASSO: substituir a mensagem no rodapé por um balão/modal
-            // de "Demanda editada com sucesso"; após OK, abrir o dashboard.
-            await iniciarEdicao();
-            avisoEdicao.textContent = "Demanda atualizada com sucesso.";
+            confirmacaoEdicao.showModal();
         } catch (erro) {
             mostrarErroEdicao(erro);
             botaoSalvar.disabled = false;
