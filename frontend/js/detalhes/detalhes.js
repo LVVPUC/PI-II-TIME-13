@@ -1,25 +1,92 @@
 // Autor: Leonardo Varela Vacari
 
 
-// Seleciona os elementos do HTML
-const form = document.querySelector('#form-comentario');
+// Constantes e elementos do HTML 
+const MINIMO = 20;
+const MAXIMO = 300;
 
+const form = document.querySelector('#form-comentario');
 const campoComentario = document.querySelector('#campo-comentario');
 const aviso = document.querySelector('#aviso');
-const statusDemanda = document.getElementById('status-demanda');
 const botaoConcluir = document.getElementById('botao-concluir');
 const botaoCancelar = document.getElementById('botao-cancelar');
 const botaoEditar = document.getElementById('botao-editar');
 const listaComentarios = document.getElementById('lista-comentarios');
 const listaHistorico = document.getElementById('lista-historico');
-const MINIMO = 20;
-const MAXIMO = 300;
+
+const demandaId = new URLSearchParams(location.search).get("id");
+
+// Cria o objeto do Bootstrap que controla o modal (#modal-concluir do detalhes.html).
+const modalConcluir = new bootstrap.Modal(document.getElementById('modal-concluir'));
+const btnConfirmarConcluir = document.getElementById('btn-confirmar-concluir');
+
+// Funciona igual ao de concluir, só que para o #modal-cancelar e a rota de cancelar.
+const modalCancelar = new bootstrap.Modal(document.getElementById('modal-cancelar'));
+const btnConfirmarCancelar = document.getElementById('btn-confirmar-cancelar');
+
+
+// Funções utilitárias 
+
+// "2026-08-10T14:20:00" ou "2026-09-14" -> "10/08/2026"
+// cortar o texto evita o new Date(), que leria "2026-09-14" como UTC e poderia mostrar o dia anterior
+function formatarData(texto) {
+    if (!texto) {
+        return "-";
+    }
+    
+    const dataObj = new Date(texto);
+    
+    // string que já vem formatada, utilizado aqui pois formata datas isoladas
+    const formatadorData = dataObj.toLocaleString('pt-BR', {
+        day: "2-digit",
+        month: "2-digit",
+        year: "2-digit"
+    });
+    
+    const data = formatadorData.replace(',', '');
+    return data;
+}
+
+function formatarDataHora(texto) {
+    if (!texto) {
+        return "-";
+    }
+    
+    const dataHoraObj = new Date(texto);
+    
+    // objeto formatador, precisa do .format(), útil aqui pois é uma lista de comentários
+    const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+    });
+    
+    const dataHora = formatadorDataHora.format(dataHoraObj).replace(',', '');
+    return dataHora;
+}
+
+// "Em revisão" -> "em-revisao", "Crítica" -> "critica" (bate com as classes do padrao.css)
+function paraClasse(texto) {
+    return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replaceAll(" ", "-");
+}
+
+function negrito (texto) {
+    const strong = document.createElement('strong');
+    strong.textContent = texto;
+    return strong;
+}
+
+
+// Validação do comentário
 
 // Devolve a mensagem de erro do comentário, ou null se estiver tudo certo
 // Usa trim() pra espaços no começo/fim não contarem como caracteres
 function validar(valor) {
     const tamanho = valor.trim().length;
-
+    
     if (tamanho === 0) {
         return "Escreva um comentário antes de enviar";
     }
@@ -29,14 +96,14 @@ function validar(valor) {
     if (tamanho > MAXIMO) {
         return `Máximo: ${MAXIMO} caracteres - [${tamanho}]`;
     }
-    return null; 
+    return null;
 }
 
 // Mostra o erro, ou o contador quando o comentário está válido
 function atualizarAviso() {
     const valor = campoComentario.value;
     const erro = validar(valor);
-
+    
     // is-invalid e do Bootstrap: deixa a mensagem (invalid-feedback) visivel
     if (erro !== null) {
         campoComentario.classList.add("is-invalid");
@@ -56,34 +123,16 @@ function limparAviso() {
     aviso.className = "";
 }
 
-// Conforme o usuário digita no campo vai atualizando a mensagem de erro
-campoComentario.addEventListener('input', atualizarAviso);
 
-// Se o campo estiver vazio e fora do foco tira as mensagens e o erro (indica que o usuário não vai comentar)
-campoComentario.addEventListener('blur', () => {
-    if (campoComentario.value.trim().length === 0) {
-        limparAviso();
-    }
-});
-
-// Ao clicar no campo, reavalia em vez de manter o estado antigo:
-// vazio -> limpa o erro (usuário vai começar a escrever)
-// com texto -> mostra o erro ou o contador conforme o conteúdo atual
-campoComentario.addEventListener('focus', () => {
-    if (campoComentario.value.trim().length === 0) {
-        limparAviso();
-    } else {
-        atualizarAviso();
-    }
-});
+// Funções de tela 
 
 function atualizarBotoes(status, perfil) {
     const podeGerenciar = perfil === "Administrador" || perfil === "Líder de Projeto";
     const finalizada = status === "Concluída" || status === "Cancelada";
-
+    
     botaoConcluir.disabled = !podeGerenciar || status !== "Em revisão";
     botaoCancelar.disabled = !podeGerenciar || finalizada;
-
+    
     // Editar: sem checagem de perfil, só bloqueia se já finalizada
     if (finalizada) {
         botaoEditar.removeAttribute('href');
@@ -92,57 +141,12 @@ function atualizarBotoes(status, perfil) {
     }
 }
 
-// "2026-08-10T14:20:00" ou "2026-09-14" -> "10/08/2026"
-// cortar o texto evita o new Date(), que leria "2026-09-14" como UTC e poderia mostrar o dia anterior
-function formatarData(texto) {
-    if (!texto) {
-        return "-";
-    }
-
-    const dataObj = new Date(texto);
-
-    // string que já vem formatada, utilizado aqui pois formata datas isoladas
-    const formatadorData = dataObj.toLocaleString('pt-BR', {
-        day: "2-digit",
-        month: "2-digit",
-        year: "2-digit"
-    });
-
-    const data = formatadorData.replace(',', '');
-    return data;
-}
-
-function formatarDataHora(texto) {
-    if (!texto) {
-        return "—";
-    }
-
-    const dataHoraObj = new Date(texto);
-
-    // objeto formatador, precisa do .format(), útil aqui pois é uma lista de comentários
-    const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-    });
-
-    const dataHora = formatadorDataHora.format(dataHoraObj).replace(',', '');
-    return dataHora;
-}
-
-// "Em revisão" -> "em-revisao", "Crítica" -> "critica" (bate com as classes do padrao.css)
-function paraClasse(texto) {
-    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replaceAll(" ", "-");
-}
-
 function preencherDemanda(demanda) {
     const prioridade = document.getElementById("prioridade-demanda");
     prioridade.textContent = demanda.prioridade;
     prioridade.className = `etiqueta alinhamento-etiqueta prioridade-${paraClasse(demanda.prioridade)}`;
     
+    const statusDemanda = document.getElementById('status-demanda');
     statusDemanda.textContent = demanda.status;
     statusDemanda.className = `etiqueta alinhamento-etiqueta status-${paraClasse(demanda.status)}`;
 
@@ -160,13 +164,8 @@ function preencherDemanda(demanda) {
     botaoEditar.href = `edicao.html?id=${encodeURIComponent(demanda.id)}`;
 }
 
-function negrito (texto) {
-        const strong = document.createElement('strong');
-        strong.textContent = texto;
-        return strong;
-}
 
-const demandaId = new URLSearchParams(location.search).get("id");
+// Funções de carregamento (API)
 
 async function carregarDemanda() {
     try {
@@ -174,6 +173,7 @@ async function carregarDemanda() {
         const usuario = await sessaoAtual; // vem do sessao.js (null se ninguém logado)
         preencherDemanda(demanda);
         atualizarBotoes(demanda.status, usuario?.perfil);
+        campoComentario.value = ''; // Caso o tenha comentário registrado no campo, ao dar reload na página limpa o campo
     } catch (erro) {
         // 400 (sem id / id inválido), 403, 404, 500 ou servidor desligado:
         // 401: sessão expirada ou ninguém logado, vai direto para o login (sem alerta)
@@ -192,7 +192,7 @@ async function carregarComentarios() {
 
     // Ao recarregar depois de um POST, os comentários não ficam duplicados
     listaComentarios.replaceChildren();
-    
+
     if (comentarios.length === 0) {
         const vazio = document.createElement('p');
         vazio.textContent = "Nenhum comentário registrado";
@@ -253,8 +253,33 @@ async function carregarHistorico() {
     }
 }
 
-carregarDemanda();
-carregarComentarios();
+
+// Eventos
+
+// Campo de comentário 
+
+// Conforme o usuário digita no campo vai atualizando a mensagem de erro
+campoComentario.addEventListener('input', atualizarAviso);
+
+// Se o campo estiver vazio e fora do foco tira as mensagens e o erro (indica que o usuário não vai comentar)
+campoComentario.addEventListener('blur', () => {
+    if (campoComentario.value.trim().length === 0) {
+        limparAviso();
+    }
+});
+
+// Ao clicar no campo, reavalia em vez de manter o estado antigo:
+// vazio -> limpa o erro (usuário vai começar a escrever)
+// com texto -> mostra o erro ou o contador conforme o conteúdo atual
+campoComentario.addEventListener('focus', () => {
+    if (campoComentario.value.trim().length === 0) {
+        limparAviso();
+    } else {
+        atualizarAviso();
+    }
+});
+
+// Envio do comentário
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -277,11 +302,7 @@ form.addEventListener('submit', async (event) => {
     }
 });
 
-carregarHistorico();
-
-// Cria o objeto do Bootstrap que controla o modal (#modal-concluir do detalhes.html).
-const modalConcluir = new bootstrap.Modal(document.getElementById('modal-concluir'));
-const btnConfirmarConcluir = document.getElementById('btn-confirmar-concluir');
+// Modal concluir
 
 // Botão concluir da página abre o modal
 botaoConcluir.addEventListener('click', () => modalConcluir.show());
@@ -304,9 +325,7 @@ btnConfirmarConcluir.addEventListener('click', async () => {
     }
 });
 
-// Funciona igual ao de concluir, só que para o #modal-cancelar e a rota de cancelar.
-const modalCancelar = new bootstrap.Modal(document.getElementById('modal-cancelar'));
-const btnConfirmarCancelar = document.getElementById('btn-confirmar-cancelar');
+// Modal cancelar 
 
 // O botão cancelar da página abre o modal
 botaoCancelar.addEventListener('click', () => modalCancelar.show());
@@ -328,3 +347,9 @@ btnConfirmarCancelar.addEventListener('click', async () => {
         alert(erro.message);
     }
 });
+
+
+// Inicialização
+carregarDemanda();
+carregarComentarios();
+carregarHistorico();
