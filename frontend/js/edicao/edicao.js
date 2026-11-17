@@ -70,6 +70,12 @@ async function carregarResponsaveisEdicao(responsavelSelecionado = "") {
     campoResponsavel.value = String(responsavelSelecionado || "");
 }
 
+// Uma demanda em andamento ou em revisão deve continuar com responsável.
+function ajustarOpcaoSemResponsavel() {
+    const opcao = campoResponsavel.querySelector('option[value=""]');
+    if (opcao) opcao.disabled = campoStatus.value === "Em andamento" || campoStatus.value === "Em revisão";
+}
+
 // Mostra o status atual e as transições permitidas. Avançar exige responsável.
 // Demandas finalizadas mostram seu estado somente para consulta.
 function limitarStatus(statusAtual, permissao) {
@@ -94,6 +100,7 @@ function limitarStatus(statusAtual, permissao) {
     });
     campoStatus.value = [...campoStatus.options].some(opcao => opcao.value === selecionado && !opcao.disabled)
         ? selecionado : statusAtual;
+    ajustarOpcaoSemResponsavel();
 }
 
 // Carrega os dados atuais pelo GET /demandas/:id e preenche o formulário.
@@ -153,6 +160,7 @@ campoProjeto.addEventListener("change", async () => {
     }
 });
 campoResponsavel.addEventListener("change", () => limitarStatus(statusOriginal, permissaoEdicao));
+campoStatus.addEventListener("change", ajustarOpcaoSemResponsavel);
 iniciarEdicao();
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
@@ -383,8 +391,8 @@ formulario.addEventListener("submit", async function (event) {
         mostrarErro(campoStatus, erroStatus, "Selecione um status");
         formValido = false;
     }
-    if (status !== statusOriginal && (status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
-        mostrarErro(campoStatus, erroStatus, "Atribua um responsável antes de alterar o status");
+    if ((status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
+        mostrarErro(campoStatus, erroStatus, "Demandas em andamento ou em revisão precisam de responsável");
         formValido = false;
     }
     if (formValido) {
