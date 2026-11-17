@@ -136,7 +136,7 @@ section h2 {
     gap: 10px;
 }
 
-.detalhes-acoes-demanda button {
+.detalhes-acoes-demanda .btn {
     width: 100%;
 }
 
@@ -148,7 +148,7 @@ hr {
 }
 
 @media (max-width: 576px) {
-    .detalhes-acoes-demanda button {
+    .detalhes-acoes-demanda .btn {
         font-size: 11px;
     }
 }
