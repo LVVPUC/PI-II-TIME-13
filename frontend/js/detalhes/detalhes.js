@@ -150,7 +150,7 @@ function preencherDemanda(demanda) {
     statusDemanda.textContent = demanda.status;
     statusDemanda.className = `etiqueta alinhamento-etiqueta status-${paraClasse(demanda.status)}`;
 
-    document.getElementById("numero-demanda").textContent = `Demanda #${demanda.id}`;
+    document.getElementById("numero-demanda").textContent = `Demanda #${demandaId}`;
     document.getElementById("titulo-demanda").textContent = demanda.titulo;
     document.getElementById("descricao-demanda").textContent = demanda.descricao;
     document.getElementById("tipo-demanda").textContent = demanda.tipo;
@@ -161,7 +161,7 @@ function preencherDemanda(demanda) {
     document.getElementById("projeto-demanda").textContent = demanda.nome_projeto;
 
     // leva o id para a tela de edição
-    botaoEditar.href = `edicao.html?id=${encodeURIComponent(demanda.id)}`;
+    botaoEditar.href = `edicao.html?id=${encodeURIComponent(demandaId)}`;
 }
 
 
