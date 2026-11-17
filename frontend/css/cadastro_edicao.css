@@ -1,12 +1,11 @@
-/*Autor: Felipe Piva Silva - 26006616*/
+/* Autor: Felipe Piva Silva - 26006616 */
 
-/* CARD E LAYOUT ESPECÍFICO DESTA TELA */
+/* Estrutura da página */
 .card-cadastro-editar {
     max-width: 800px;
     margin: 0 auto;
 }
 
-/* HEADER */
 .organizar-botao {
     display: flex;
     justify-content: space-between;
@@ -14,7 +13,7 @@
     margin-bottom: 0;
 }
 
-/* TÍTULOS E TEXTOS */
+/* Títulos e mensagens */
 h2 {
     color: #2c3e50;
     font-size: 25px;
@@ -31,10 +30,11 @@ h2 {
     text-align: center;
 }
 
-.oculto{
+.oculto {
     display: none;
 }
 
+/* Confirmação de cadastro e edição */
 .confirmacao-demanda {
     box-sizing: border-box;
     width: min(88vw, 320px);
@@ -63,6 +63,7 @@ h2 {
     font-size: 13px;
 }
 
+/* Campos e formulário */
 .entrada:disabled {
     background: #e5e7eb;
     color: #6b7280;
@@ -70,7 +71,6 @@ h2 {
     opacity: 1;
 }
 
-/* LAYOUT */
 .linha-completa {
     width: 100%;
     box-sizing: border-box;
@@ -104,7 +104,7 @@ section form {
     margin: 0;
 }
 
-/* BOTÕES */
+/* Ações do formulário */
 .btn-container {
     display: flex;
     gap: 12px;
@@ -114,9 +114,7 @@ section form {
     border-top: 1px solid #e5e7eb;
 }
 
-/* ========== RESPONSIVIDADE ========== */
-
-/* TABLETS E CELULARES (até 768px) */
+/* Tablets e celulares */
 @media (max-width: 768px) {
     .card-cadastro-editar {
         padding: 15px;
@@ -146,7 +144,7 @@ section form {
     }
 }
 
-/* CELULARES PEQUENOS (até 480px) */
+/* Celulares pequenos */
 @media (max-width: 480px) {
     .card-cadastro-editar {
         padding: 10px;

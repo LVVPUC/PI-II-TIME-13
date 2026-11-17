@@ -1,9 +1,6 @@
-//Autor: Felipe Piva Silva - 26006616
+// Autor: Felipe Piva Silva - 26006616
 
-// 1) SELEÇÃO DOS ELEMENTOS DO HTML
-
-// Obs.: estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
-// O valor só é lido dentro do evento de submit, com ".value".
+// Elementos do formulário
 const formulario = document.querySelector("#form-cadastro");
 const campoTitulo = document.querySelector("#titulo");
 const campoDescricao = document.querySelector("#descricao");
@@ -14,14 +11,31 @@ const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
 const avisoCadastro = document.querySelector("#aviso-cadastro");
 const confirmacaoCadastro = document.querySelector("#confirmacao-cadastro");
+
+const botaoCadastrar = formulario.querySelector('button[type="submit"]');
+
+// Mensagens de validação
+const erroTitulo = document.querySelector("#erroTitulo");
+const erroDescricao = document.querySelector("#erroDescricao");
+const erroTipo = document.querySelector("#erroTipo");
+const erroPrioridade = document.querySelector("#erroPrioridade");
+const erroProjeto = document.querySelector("#erroProjeto");
+const erroPrazo = document.querySelector("#erroPrazo");
+const dicaPrazo = document.querySelector("#dica-prazo");
+
+// Título e descrição mantêm contadores próprios durante a validação.
+const camposComErro = [campoTipo, campoPrioridade, campoProjeto, campoPrazo];
+const mensagensDeErro = [erroTipo, erroPrioridade, erroProjeto, erroPrazo];
+
+// Confirmação e carregamento inicial
 document.querySelector("#ok-cadastro").addEventListener("click", () => {
     window.location.href = "dashboard.html";
 });
 confirmacaoCadastro.addEventListener("cancel", event => event.preventDefault());
-const botaoCadastrar = formulario.querySelector('button[type="submit"]');
 // Evita o envio antes de confirmar o login e carregar os projetos permitidos.
 botaoCadastrar.disabled = true;
 
+// Erros de requisição
 function mostrarErroCadastro(erro) {
     if (erro.status === 401) {
         window.location.href = "../index.html";
@@ -32,8 +46,7 @@ function mostrarErroCadastro(erro) {
     window.alert(mensagem);
 }
 
-// A lista depende do projeto selecionado: só participantes dele podem ser responsáveis.
-// A opção vazia continua disponível porque o responsável é opcional no cadastro.
+// Dados do projeto e responsáveis
 async function carregarResponsaveis() {
     campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
     if (!campoProjeto.value) return;
@@ -48,8 +61,7 @@ async function carregarResponsaveis() {
     }
 }
 
-// Busca o perfil e os projetos em paralelo. O bloqueio aqui orienta a interface;
-// a autorização verdadeira também é conferida pelo backend no POST.
+// A autorização também é conferida pelo backend no POST.
 async function iniciarCadastro() {
     try {
         const [usuario, projetos] = await Promise.all([
@@ -68,45 +80,16 @@ async function iniciarCadastro() {
         mostrarErroCadastro(erro);
     }
 }
+
 campoProjeto.addEventListener("change", carregarResponsaveis);
 iniciarCadastro();
-// Divs vazias do HTML onde as mensagens de erro serão escritas
-const erroTitulo = document.querySelector("#erroTitulo");
-const erroDescricao = document.querySelector("#erroDescricao");
-const erroTipo = document.querySelector("#erroTipo");
-const erroPrioridade = document.querySelector("#erroPrioridade");
-const erroProjeto = document.querySelector("#erroProjeto");
-const erroPrazo = document.querySelector("#erroPrazo");
-const dicaPrazo = document.querySelector("#dica-prazo");
-// Responsável e status ficam de fora de propósito:
-// o responsável é opcional e o status é fixo ("Aberta", select desabilitado).
-// O prazo também é opcional, mas quando preenchido é validado (ver seção 4).
-// Arrays usados para limpar todos os erros de uma vez (ver limparErros).
-// Título e descrição NÃO estão aqui: eles têm contador próprio (ver seção 3),
-// que não pode ser apagado a cada envio.
-const camposComErro = [
-    campoTipo,
-    campoPrioridade,
-    campoProjeto,
-    campoPrazo,
-];
-const mensagensDeErro = [
-    erroTipo,
-    erroPrioridade,
-    erroProjeto,
-    erroPrazo,
-];
 
-// 2) FUNÇÕES AUXILIARES
-
-// Marca o campo como inválido e mostra a mensagem.
-// "is-invalid" é uma classe do Bootstrap: deixa a borda vermelha e faz o
-// ".invalid-feedback" que vem logo depois do campo ficar visível.
+// Exibição dos erros de campo
 function mostrarErro(campo, elementoErro, mensagem) {
     campo.classList.add("is-invalid");
     elementoErro.innerText = mensagem;
 }
-// Reseta o estado visual antes de cada nova validação,
+
 function limparErros() {
     camposComErro.forEach(function (campo) {
         campo.classList.remove("is-invalid");
@@ -116,16 +99,18 @@ function limparErros() {
     });
     dicaPrazo.classList.remove("oculto");
 }
-// Devolve a data de hoje no formato "AAAA-MM-DD", o mesmo do <input type="date">.
-//Aqui usamos a data local do usuário.
+
+// Datas e feriados
 function dataDeHoje() {
     const agora = new Date();
     const ano = agora.getFullYear();
-    const mes = String(agora.getMonth() + 1).padStart(2, "0"); // getMonth() começa em 0
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
     const dia = String(agora.getDate()).padStart(2, "0");
     return ano + "-" + mes + "-" + dia;
 }
+
 const feriadosPorAno = new Map();
+
 async function consultarFeriadosNacionais(ano) {
     const feriadosEmCache = feriadosPorAno.get(ano);
     if (feriadosEmCache !== undefined) {
@@ -139,6 +124,7 @@ async function consultarFeriadosNacionais(ano) {
     feriadosPorAno.set(ano, feriados);
     return feriados;
 }
+
 async function ehFeriadoNacional(data) {
     const ano = Number(data.slice(0, 4));
     const feriados = await consultarFeriadosNacionais(ano);
@@ -147,14 +133,12 @@ async function ehFeriadoNacional(data) {
     });
 }
 
-// 3) CONTADORES DE CARACTERES (TÍTULO E DESCRIÇÃO)
-
-// Limites de cada campo (ajuste conforme o que o enunciado pedir).
+// Validação de título e descrição
 const MINIMO_TITULO = 5;
 const MAXIMO_TITULO = 50;
 const MINIMO_DESCRICAO = 10;
 const MAXIMO_DESCRICAO = 200;
-// Devolve a mensagem de erro ou null se o texto estiver válido.
+
 function validarTexto(valor, mensagemObrigatorio, minimo, maximo) {
     const tamanho = valor.trim().length;
     if (tamanho === 0) {
@@ -168,7 +152,8 @@ function validarTexto(valor, mensagemObrigatorio, minimo, maximo) {
     }
     return null;
 }
-// Mostra o erro (vermelho) ou o contador (neutro) no mesmo espaço.
+
+// O mesmo elemento mostra erro ou contador de caracteres.
 function atualizarAviso(campo, elementoErro, mensagemObrigatorio, minimo, maximo) {
     const valor = campo.value;
     const erro = validarTexto(valor, mensagemObrigatorio, minimo, maximo);
@@ -185,24 +170,25 @@ function atualizarAviso(campo, elementoErro, mensagemObrigatorio, minimo, maximo
         elementoErro.classList.add("form-text");
     }
 }
-// Contador neutro, sem erro (usado quando a página abre com o campo vazio).
+
 function mostrarContadorInicial(campo, elementoErro, maximo) {
     campo.classList.remove("is-invalid");
     elementoErro.textContent = `0/${maximo}`;
     elementoErro.classList.remove("invalid-feedback");
     elementoErro.classList.add("form-text");
 }
-// Atalhos para cada campo, para não repetir os parâmetros.
+
 function atualizarAvisoTitulo() {
     atualizarAviso(campoTitulo, erroTitulo, "Título é um campo obrigatório", MINIMO_TITULO, MAXIMO_TITULO);
 }
+
 function atualizarAvisoDescricao() {
     atualizarAviso(campoDescricao, erroDescricao, "Descrição é um campo obrigatório", MINIMO_DESCRICAO, MAXIMO_DESCRICAO);
 }
-// Atualiza a cada letra digitada
+// Eventos dos contadores
 campoTitulo.addEventListener("input", atualizarAvisoTitulo);
 campoDescricao.addEventListener("input", atualizarAvisoDescricao);
-// Estado ao abrir a página
+
 if (campoTitulo.value.trim() === "") {
     mostrarContadorInicial(campoTitulo, erroTitulo, MAXIMO_TITULO);
 }
@@ -216,33 +202,32 @@ else {
     atualizarAvisoDescricao();
 }
 
-// 4) VALIDAÇÃO NO ENVIO DO FORMULÁRIO
+// Validação e envio do formulário
 
 formulario.addEventListener("submit", async function (event) {
-    // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
     limparErros();
-    // trim() remove espaços das pontas, evitando que "     " passe como texto válido.
+
     const titulo = campoTitulo.value.trim();
     const descricao = campoDescricao.value.trim();
     const tipo = campoTipo.value;
     const prioridade = campoPrioridade.value;
     const projeto = campoProjeto.value;
-    const prazo = campoPrazo.value; // vem como "AAAA-MM-DD" ou "" se estiver vazio
-    // "Flag" de controle: começa true e vira false se qualquer regra falhar.
+    const prazo = campoPrazo.value;
+
     let formValido = true;
-    // Título: usa a mesma validação do contador (obrigatório, mínimo e máximo).
-    // atualizarAvisoTitulo() mostra o erro, ou mantém o contador se estiver tudo certo.
+
+    // Textos obrigatórios
     if (validarTexto(titulo, "Título é um campo obrigatório", MINIMO_TITULO, MAXIMO_TITULO) !== null) {
         formValido = false;
     }
     atualizarAvisoTitulo();
-    // Descrição: mesma lógica do título.
+
     if (validarTexto(descricao, "Descrição é um campo obrigatório", MINIMO_DESCRICAO, MAXIMO_DESCRICAO) !== null) {
         formValido = false;
     }
     atualizarAvisoDescricao();
-    // Selects: a primeira opção tem value="", então vazio = usuário não escolheu nada
+    // Campos de seleção obrigatórios
     if (tipo === "") {
         mostrarErro(campoTipo, erroTipo, "Selecione um tipo");
         formValido = false;
@@ -255,8 +240,7 @@ formulario.addEventListener("submit", async function (event) {
         mostrarErro(campoProjeto, erroProjeto, "Selecione um projeto");
         formValido = false;
     }
-    // Prazo: opcional. Só valida se algo foi preenchido.
-    // Como o formato é "AAAA-MM-DD", comparar as strings direto funciona
+    // Datas no formato AAAA-MM-DD podem ser comparadas como texto.
     if (prazo !== "" && prazo < dataDeHoje()) {
         mostrarErro(campoPrazo, erroPrazo, "O prazo não pode ser uma data no passado");
         dicaPrazo.classList.add("oculto");
@@ -277,12 +261,11 @@ formulario.addEventListener("submit", async function (event) {
         }
     }
     if (formValido) {
-        // Impede dois cadastros por clique duplo enquanto o servidor processa o pedido.
+        // Bloqueia envios duplicados até a resposta do servidor.
         botaoCadastrar.disabled = true;
         avisoCadastro.textContent = "";
         try {
-            // Selects entregam texto; os IDs são números na API.
-            // Campos opcionais vazios viram null, como nas colunas do banco.
+            // IDs são números na API; campos opcionais vazios viram null.
             await cadastrarDemanda({
                 titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
                 responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
@@ -290,7 +273,6 @@ formulario.addEventListener("submit", async function (event) {
             });
             confirmacaoCadastro.showModal();
         } catch (erro) {
-            // A mensagem do backend aparece na própria página e permite tentar novamente.
             mostrarErroCadastro(erro);
             botaoCadastrar.disabled = false;
         }
@@ -298,12 +280,12 @@ formulario.addEventListener("submit", async function (event) {
 });
 
 
-// 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
+// Limpeza do formulário
 
 formulario.addEventListener("reset", function () {
     limparErros();
 
-    // Aguarda o navegador restaurar os valores dos campos.
+    // Espera o navegador restaurar os valores antes de zerar os contadores.
     setTimeout(function () {
         mostrarContadorInicial(campoTitulo, erroTitulo, MAXIMO_TITULO);
         mostrarContadorInicial(campoDescricao, erroDescricao, MAXIMO_DESCRICAO);

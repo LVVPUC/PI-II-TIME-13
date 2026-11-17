@@ -1,28 +1,21 @@
 // Autor: Felipe Piva Silva - 26006616
 
 // Rotas das telas de cadastro e edição (todas exigem login):
-// GET /projetos -> Lista os projetos permitidos ao usuário (200).
-// GET /projetos/:id/usuarios -> Lista os participantes que podem ser responsáveis (200); retorna 400 para ID inválido, 403 sem permissão e 404 se o projeto não existir.
-// POST /demandas -> Valida e cadastra a demanda no banco (201); retorna 400 para dados inválidos e 403 sem permissão.
-// GET /demandas/:id -> Retorna os dados da demanda e a permissão de edição (200); retorna 400 para ID inválido, 403 sem acesso e 404 se não existir.
-// PUT /demandas/:id -> Edita a demanda, aplica as regras de status e registra o histórico (200); retorna 400 para dados ou transição inválidos, 403 sem permissão e 404 se não existir.
-// Todas as rotas retornam 401 quando o usuário não está autenticado.
+// GET  /projetos              -> projetos disponíveis
+// GET  /projetos/:id/usuarios -> participantes do projeto
+// POST /demandas              -> cadastro da demanda
+// GET  /demandas/:id          -> dados e permissão de edição
+// PUT  /demandas/:id          -> edição e registro do histórico
 
-// PRÓXIMOS PASSOS (alinhar com a equipe):
-// - Confirmar a matriz de permissões de cadastro e edição. Se algum perfil puder
-//   cadastrar sem poder editar, manter as regras distintas no POST e no PUT.
-// - Confirmar como o cabeçalho deve mostrar o usuário logado. O frontend já usa
-//   GET /usuarios/eu em sessao.js, mas os HTMLs ainda têm "Ana Souza" como texto inicial.
-// - Após sucesso no cadastro ou na edição, a interface deverá mostrar um aviso
-//   de confirmação; o redirecionamento para o dashboard ocorrerá após clicar em OK.
 import { Router, Request, Response, NextFunction } from "express";
 import oracledb from "oracledb";
+
 import { getConn } from "./db";
 import { exigirLogin } from "./autenticacao";
 
+// Tipos e valores aceitos
 const router = Router();
-// Formatos usados por esta rota. UsuarioLogado vem de exigirLogin em res.locals;
-// Entrada representa o JSON aceito, e DemandaBanco inclui os campos gerados pelo Oracle.
+
 type UsuarioLogado = { id: number; perfil: string };
 type Entrada = {
     titulo: string; descricao: string; tipo: string; prioridade: string;
@@ -31,13 +24,13 @@ type Entrada = {
 type DemandaBanco = Entrada & {
     id: number; status: string; dataCriacao: string; dataAtualizacao: string; dataConclusao: string | null;
 };
+
 const tiposValidos = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
 const prioridadesValidas = ["Crítica", "Alta", "Média", "Baixa"];
 const statusEditaveis = ["Aberta", "Em andamento", "Em revisão"];
 
-// Os aliases entre aspas mantêm os nomes que o frontend espera no JSON.
-// TO_CHAR evita que o driver converta datas para UTC e mude o horário exibido.
-// :id é uma variável vinculada: o valor chega separado do texto SQL.
+// Consulta base da demanda
+// TO_CHAR preserva as datas no formato esperado pelo frontend.
 const sqlDemanda =
     'SELECT id_demanda AS "id", titulo_demanda AS "titulo", descricao_demanda AS "descricao", ' +
     'tipo_demanda AS "tipo", prioridade_demanda AS "prioridade", status_demanda AS "status", ' +
@@ -48,32 +41,33 @@ const sqlDemanda =
     'TO_CHAR(data_conclusao_demanda, \'YYYY-MM-DD"T"HH24:MI:SS\') AS "dataConclusao" ' +
     'FROM Demanda WHERE id_demanda = :id';
 
-// Mantém os erros desta rota no formato JSON usado pelo restante da API.
+// Respostas e dados da sessão
 function erroDeValidacao(res: Response, status: number, erro: string, mensagem: string) {
     return res.status(status).json({ status, erro, mensagem });
 }
-// Rejeita números fracionários, negativos, zero e valores fora da faixa segura do JavaScript.
+
 function idValido(valor: unknown): valor is number {
     return typeof valor === "number" && Number.isSafeInteger(valor) && valor > 0;
 }
-// Lê a identidade que exigirLogin colocou na resposta após validar a sessão.
+
 function usuarioLogado(res: Response): UsuarioLogado {
     return res.locals.usuario as UsuarioLogado;
 }
-// Aceita apenas datas reais no formato AAAA-MM-DD; não verifica feriados.
+// Datas e feriados
 function dataValida(valor: string): boolean {
     // A expressão confere o formato; a conversão detecta datas impossíveis, como 31/02.
     if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
     const data = new Date(valor + "T00:00:00.000Z");
     return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor;
 }
-// Usa a data de São Paulo para comparar prazos mesmo se o servidor rodar em outro fuso.
+
+// A comparação de prazos usa o fuso de São Paulo.
 function hojeEmSaoPaulo(): string {
     return new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 }
 
-// Consulta a BrasilAPI para saber se a data informada consta como feriado nacional.
-// O navegador também verifica, mas uma chamada direta à API ignora a validação da página.
+
+// A API valida o feriado mesmo quando a requisição não vem do formulário.
 async function ehFeriadoNacional(data: string): Promise<boolean> {
     const ano = data.slice(0, 4);
     const resposta = await fetch(`https://brasilapi.com.br/api/feriados/v1/${ano}`, {
@@ -87,8 +81,7 @@ async function ehFeriadoNacional(data: string): Promise<boolean> {
     );
 }
 
-// Prazo vazio é permitido. Para feriado ou falha na consulta, envia o erro HTTP
-// e devolve false para impedir que o POST ou PUT continue até a gravação.
+
 async function validarFeriado(res: Response, prazo: string | null): Promise<boolean> {
     if (prazo === null) return true;
     try {
@@ -103,9 +96,7 @@ async function validarFeriado(res: Response, prazo: string | null): Promise<bool
     }
 }
 
-// Reaproveitada no POST e no PUT para validar campos, tipos e prazo antes de acessar o banco.
-// O corpo é tratado como desconhecido porque uma chamada direta à API pode ignorar o formulário.
-// A verificação de feriado ocorre depois, em validarFeriado.
+// Validação dos dados recebidos no POST e no PUT
 function validarEntrada(corpo: unknown, prazoAnterior: string | null = null): { valor?: Entrada; mensagem?: string } {
     const entrada: Record<string, unknown> = corpo !== null && typeof corpo === "object" && !Array.isArray(corpo)
         ? corpo as Record<string, unknown> : {};
@@ -136,25 +127,24 @@ function validarEntrada(corpo: unknown, prazoAnterior: string | null = null): { 
         responsavelId: idValido(responsavelId) ? responsavelId : null, prazoFinalizacao: prazo } };
 }
 
-// Confere na tabela Participa se o usuário está vinculado ao projeto informado.
+// Consultas auxiliares ao banco
 async function participa(conn: oracledb.Connection, usuarioId: number, projetoId: number): Promise<boolean> {
     const resultado = await conn.execute('SELECT 1 FROM Participa WHERE id_usuario = :usuarioId AND id_projeto = :projetoId',
         { usuarioId, projetoId });
     return !!resultado.rows?.length;
 }
-// Verifica a existência do projeto antes de cadastrar ou mover uma demanda.
+
 async function projetoExiste(conn: oracledb.Connection, projetoId: number): Promise<boolean> {
     const resultado = await conn.execute('SELECT 1 FROM Projeto WHERE id_projeto = :id', { id: projetoId });
     return !!resultado.rows?.length;
 }
-// Busca a demanda no Oracle com os nomes de campos esperados pelo frontend.
-// Retorna undefined quando não há registro para o ID.
+
 async function buscarDemanda(conn: oracledb.Connection, id: number): Promise<DemandaBanco | undefined> {
     const resultado = await conn.execute<DemandaBanco>(sqlDemanda, { id });
     return resultado.rows?.[0];
 }
-// A edição só permite avançar até revisão. Conclusão e cancelamento não são ações desta rota.
-// Manter o mesmo status permite editar outros campos sem forçar uma transição.
+
+// Regras de transição de status
 function transicaoValida(atual: string, proximo: string, membro: boolean): boolean {
     if (atual === proximo) return true;
     if (atual === "Aberta" && proximo === "Em andamento") return true;
@@ -162,9 +152,8 @@ function transicaoValida(atual: string, proximo: string, membro: boolean): boole
     return !membro && atual === "Em revisão" && proximo === "Em andamento";
 }
 
-// exigirLogin roda antes da rota e preenche res.locals.usuario; falhas inesperadas seguem por next(erro)
-// até o tratador de erros do index.ts. finally devolve a conexão ao pool mesmo quando há erro.
-// Administrador vê todos os projetos. Os outros perfis veem apenas os vinculados.
+// Consulta de projetos e participantes
+// Administradores veem todos os projetos; os demais veem os seus vínculos.
 router.get("/projetos", exigirLogin, async (_req: Request, res: Response, next: NextFunction) => {
     const usuario = usuarioLogado(res);
     let conn;
@@ -183,7 +172,8 @@ router.get("/projetos", exigirLogin, async (_req: Request, res: Response, next: 
     }
 });
 
-// Alimenta o select "Responsável". Apenas quem pode atribuir demandas recebe os participantes.
+
+// Apenas quem pode atribuir demandas recebe os participantes do projeto.
 router.get("/projetos/:id/usuarios", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const projetoId = Number(req.params.id);
     if (!idValido(projetoId)) return erroDeValidacao(res, 400, "Bad Request", "ID do projeto inválido");
@@ -210,9 +200,7 @@ router.get("/projetos/:id/usuarios", exigirLogin, async (req: Request, res: Resp
     }
 });
 
-// POST /demandas: recebe os campos do formulário em req.body e cria uma nova demanda.
-// exigirLogin identifica o usuário antes da rota; 403 indica falta de permissão e
-// 400 indica dados inválidos. Em caso de sucesso, devolve 201 com a demanda do banco.
+// Cadastro de demanda
 router.post("/demandas", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const usuario = usuarioLogado(res);
     // O frontend também bloqueia o formulário, mas a permissão precisa ser conferida na API.
@@ -259,10 +247,7 @@ router.post("/demandas", exigirLogin, async (req: Request, res: Response, next: 
     }
 });
 
-// Usa o GET /demandas/:id já previsto para consultar a demanda atual no Oracle.
-// Mantém os campos da demanda no nível principal do JSON e acrescenta
-// permissaoEdicao para a tela decidir quais controles habilitar.
-// A gravação é feita separadamente pelo PUT /demandas/:id.
+// Consulta da demanda e da permissão de edição
 // "nenhuma" = leitura, "status" = somente status, "completa" = todos os campos.
 router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const id = Number(req.params.id);
@@ -292,10 +277,8 @@ router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
     }
 });
 
-// PUT /demandas/:id: atualiza a demanda indicada pelo ID da URL, sem criar outra.
-// Administrador e líder podem editar os campos completos; o membro responsável
-// só pode enviar { "status": "..." }. O servidor aplica as permissões mesmo que
-// alguém altere os controles desabilitados no navegador.
+// Edição da demanda e registro do histórico
+// Administrador e líder editam todos os campos; o membro responsável edita apenas o status.
 router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const id = Number(req.params.id);
     if (!idValido(id)) return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
