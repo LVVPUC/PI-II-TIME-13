@@ -37,7 +37,7 @@ async function usuariosDoProjetoEdicao(projetoId) {
 
 // Lê a demanda pelo ID da URL e obtém também a permissão de edição.
 async function buscarDemandaEdicao(id) {
-    const resposta = await fetch(`${API_EDICAO_URL}/demandas/${encodeURIComponent(id)}`, {
+    const resposta = await fetch(`${API_EDICAO_URL}/demandas/${encodeURIComponent(id)}/edicao`, {
         credentials: "include"
     });
     return tratarRespostaEdicao(resposta);

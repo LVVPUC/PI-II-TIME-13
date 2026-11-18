@@ -4,7 +4,7 @@
 // GET /projetos -> Lista os projetos permitidos ao usuário (200).
 // GET /projetos/:id/usuarios -> Lista os participantes que podem ser responsáveis (200); retorna 400 para ID inválido, 403 sem permissão e 404 se o projeto não existir.
 // POST /demandas -> Valida e cadastra a demanda no banco (201); retorna 400 para dados inválidos e 403 sem permissão.
-// GET /demandas/:id -> Retorna os dados da demanda e a permissão de edição (200); retorna 400 para ID inválido, 403 sem acesso e 404 se não existir.
+// GET /demandas/:id/edicao -> Retorna os dados da demanda e a permissão de edição (200); retorna 400 para ID inválido, 403 sem acesso e 404 se não existir.
 // PUT /demandas/:id -> Edita a demanda, aplica as regras de status e registra o histórico (200); retorna 400 para dados ou transição inválidos, 403 sem permissão e 404 se não existir.
 // Todas as rotas retornam 401 quando o usuário não está autenticado.
 
@@ -259,12 +259,12 @@ router.post("/demandas", exigirLogin, async (req: Request, res: Response, next: 
     }
 });
 
-// Usa o GET /demandas/:id já previsto para consultar a demanda atual no Oracle.
+// Usa uma rota própria para edição, sem interceptar o GET /demandas/:id da tela de detalhes.
 // Mantém os campos da demanda no nível principal do JSON e acrescenta
 // permissaoEdicao para a tela decidir quais controles habilitar.
 // A gravação é feita separadamente pelo PUT /demandas/:id.
 // "nenhuma" = leitura, "status" = somente status, "completa" = todos os campos.
-router.get("/demandas/:id", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
+router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const id = Number(req.params.id);
     if (!idValido(id)) return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     const usuario = usuarioLogado(res);

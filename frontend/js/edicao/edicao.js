@@ -96,7 +96,7 @@ function limitarStatus(statusAtual, permissao) {
         ? selecionado : statusAtual;
 }
 
-// Carrega os dados atuais pelo GET /demandas/:id e preenche o formulário.
+// Carrega os dados atuais pelo GET /demandas/:id/edicao e preenche o formulário.
 // O backend acrescenta permissaoEdicao à demanda, calculada pelo perfil e pelo projeto.
 async function iniciarEdicao() {
     ajustarPermissao("nenhuma");
