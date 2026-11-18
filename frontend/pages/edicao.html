@@ -53,14 +53,14 @@
 
             <h2 id="titulo-demanda">Editar Demanda</h2>
 
+            <form id="form-editar">
             <section>
                 <!--Section Título e Descrição-->
-                <form id="form-editar">
                     <label for="titulo" class="rotulo">Título</label>
-                    <input id="titulo" class="entrada linha-completa" name="titulo" type="text">
+                    <input id="titulo" class="entrada linha-completa" name="titulo" type="text" disabled>
                     <div id="erroTitulo" class="invalid-feedback"></div>
                     <label for="descricao" class="rotulo">Descrição</label>
-                    <input id="descricao" class="entrada linha-completa" name="descricao" type="text">
+                    <input id="descricao" class="entrada linha-completa" name="descricao" type="text" disabled>
                     <div id="erroDescricao" class="invalid-feedback"></div>
                 </section>
                 
@@ -70,24 +70,24 @@
                 <div class="dois-mesma-linha">
                     <div>
                         <label for="select-tipo" class="rotulo">Tipo</label>
-                        <select id="select-tipo" name="select-tipo" class="entrada">
+                        <select id="select-tipo" name="select-tipo" class="entrada" disabled>
                             <option value="">Escolha um tipo</option>
-                            <option value="tarefa">Tarefa</option>
-                            <option value="defeito">Defeito</option>
-                            <option value="melhoria">Melhoria</option>
-                            <option value="documentacao">Documentação</option>
+                            <option value="Tarefa">Tarefa</option>
+                            <option value="Defeito">Defeito</option>
+                            <option value="Melhoria">Melhoria</option>
+                            <option value="Documentação">Documentação</option>
                         </select>
                         <div id="erroTipo" class="invalid-feedback"></div>
                     </div>
 
                     <div>
                         <label for="select-prioridade" class="rotulo">Prioridade</label>
-                        <select id="select-prioridade" name="select-prioridade" class="entrada">
+                        <select id="select-prioridade" name="select-prioridade" class="entrada" disabled>
                             <option value="">Escolha uma prioridade</option>
-                            <option value="baixa">Baixa</option>
-                            <option value="media">Média</option>
-                            <option value="alta">Alta</option>
-                            <option value="critica">Crítica</option>
+                            <option value="Baixa">Baixa</option>
+                            <option value="Média">Média</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Crítica">Crítica</option>
                         </select>
                         <div id="erroPrioridade" class="invalid-feedback"></div>
                     </div>
@@ -100,22 +100,16 @@
                 <div class="dois-mesma-linha">
                     <div>
                         <label for="select-projeto" class="rotulo">Projeto</label>
-                        <select id="select-projeto" name="select-projeto" class="entrada">
+                        <select id="select-projeto" name="select-projeto" class="entrada" disabled>
                             <option value="">Escolha um projeto</option>
-                            <option value="PI-II">Sistema PI-II</option>
-                            <option value="mobile">App Mobile</option>
-                            <option value="API">API REST</option>
                         </select>
                         <div id="erroProjeto" class="invalid-feedback"></div>
                     </div>
 
                     <div>
                         <label for="select-responsavel" class="rotulo">Responsável (opcional)</label>
-                        <select id="select-responsavel" name="select-responsavel" class="entrada">
+                        <select id="select-responsavel" name="select-responsavel" class="entrada" disabled>
                             <option value="">Sem responsável</option>
-                            <option value="joao">João Silva</option>
-                            <option value="maria">Maria Santos</option>
-                            <option value="pedro">Pedro Costa</option>
                         </select>
                         <div id="erroResponsavel" class="invalid-feedback"></div>
                     </div>
@@ -125,34 +119,36 @@
             <section>
                 <!--Section Prazo e Status-->
                 <label for="prazo-finalizacao" class="rotulo">Prazo de Finalização (opcional)</label>
-                <input id="prazo-finalizacao" class="entrada linha-completa" name="prazo-finalizacao" type="date">
+                <input id="prazo-finalizacao" class="entrada linha-completa" name="prazo-finalizacao" type="date" disabled>
                 <p id="dica-prazo" class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
                 <div id="erroPrazo" class="invalid-feedback"></div>
-                <label for="status" class="rotulo">Status</label>
-                <select id="select-status" name="status" class="entrada">
+                <label for="select-status" class="rotulo">Status</label>
+                <select id="select-status" name="status" class="entrada" disabled>
                     <option value="">Escolha um status</option>
-                    <option value="aberta">Aberta</option>
-                    <option value="andamento">Em andamento</option>
-                    <option value="revisao">Em revisão</option>
+                    <option value="Aberta">Aberta</option>
+                    <option value="Em andamento">Em andamento</option>
+                    <option value="Em revisão">Em revisão</option>
                 </select>
+                <p id="status-final" class="entrada" hidden></p>
                 <div id="erroStatus" class="invalid-feedback"></div>
                 
                 
                 <div class="btn-container">
-                    <button class="btn btn-secundario" type="reset" form="form-editar">Limpar</button>
-                    <button class="btn btn-primario" type="submit" form="form-editar">Editar demanda</button>
+                    <button class="btn btn-secundario" type="reset" form="form-editar" disabled>Limpar</button>
+                    <button class="btn btn-primario" type="submit" form="form-editar" disabled>Editar demanda</button>
                 </div>
+                <p id="aviso-edicao" role="status" aria-live="polite"></p>
             </section>
             </form>
             </div>
         </div>
+        <dialog id="confirmacao-edicao" class="confirmacao-demanda" aria-labelledby="titulo-confirmacao-edicao">
+            <h2 id="titulo-confirmacao-edicao">Demanda editada com sucesso!</h2>
+            <button id="ok-edicao" class="btn btn-primario" type="button">OK</button>
+        </dialog>
         <!-- VÍNCULO DO JAVASCRIPT-->
+        <script src="../js/edicao/APIedicao.js"></script>
         <script src="../js/edicao/edicao.js"></script>
 </body>
 
 </html>
-
-<!--TO DO
-- Fazer com que os inputs e selects estejam com a opção anterior da demanda selecionada para editar
-- Perguntar se o status da demanda pode ser alterado na edição de demandas, pois deve seguir um progresso definido
--->

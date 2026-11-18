@@ -1,8 +1,8 @@
 //Autor: Felipe Piva Silva - 26006616
-// ============================================================
+
 // 1) SELEÇÃO DOS ELEMENTOS DO HTML
-// ============================================================
-// Obs.: estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
+
+// estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
 // O valor só é lido dentro do evento de submit, com ".value".
 const formulario = document.querySelector("#form-editar");
 const campoTitulo = document.querySelector("#titulo");
@@ -10,8 +10,150 @@ const campoDescricao = document.querySelector("#descricao");
 const campoTipo = document.querySelector("#select-tipo");
 const campoPrioridade = document.querySelector("#select-prioridade");
 const campoProjeto = document.querySelector("#select-projeto");
+const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
 const campoStatus = document.querySelector("#select-status");
+const statusFinal = document.querySelector("#status-final");
+const avisoEdicao = document.querySelector("#aviso-edicao");
+const confirmacaoEdicao = document.querySelector("#confirmacao-edicao");
+const botaoSalvar = formulario.querySelector('button[type="submit"]');
+const botaoLimpar = formulario.querySelector('button[type="reset"]');
+const botaoVoltar = document.querySelector(".btn-voltar");
+// O ID vem da URL: edicao.html?id=12. Sem ele não sabemos qual demanda carregar.
+const demandaId = Number(new URLSearchParams(location.search).get("id"));
+document.querySelector("#ok-edicao").addEventListener("click", () => {
+    window.location.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
+});
+confirmacaoEdicao.addEventListener("cancel", event => event.preventDefault());
+// Volta aos detalhes da mesma demanda; sem ID válido, mantém o destino padrão da lista.
+if (Number.isSafeInteger(demandaId) && demandaId > 0) {
+    botaoVoltar.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
+}
+// "completa": administrador/líder; "status": membro responsável; "nenhuma": só leitura.
+let permissaoEdicao = "nenhuma";
+let statusOriginal = "";
+// Um prazo que já venceu pode permanecer igual durante a edição de outros campos.
+let prazoOriginal = "";
+
+function mostrarErroEdicao(erro) {
+    if (erro.status === 401) {
+        window.location.href = "../index.html";
+        return;
+    }
+    const mensagem = erro instanceof TypeError ? "Não foi possível conectar ao servidor. Tente novamente." : erro.message;
+    avisoEdicao.textContent = mensagem;
+    window.alert(mensagem);
+}
+
+// Os campos começam desabilitados no HTML e só são liberados depois da resposta da API.
+// Esta regra melhora a interface; o PUT confere a permissão novamente no servidor.
+function ajustarPermissao(permissao) {
+    permissaoEdicao = permissao;
+    formulario.querySelectorAll("input, select").forEach(campo => {
+        campo.disabled = permissao !== "completa";
+    });
+    campoStatus.disabled = permissao === "nenhuma";
+    botaoSalvar.disabled = permissao === "nenhuma";
+    botaoLimpar.disabled = permissao !== "completa";
+    if (permissao === "nenhuma") avisoEdicao.textContent = "Você pode consultar esta demanda, mas não tem permissão para editá-la.";
+    if (permissao === "status") avisoEdicao.textContent = "Você pode alterar apenas o status desta demanda.";
+}
+
+// Quando o projeto muda, também mudam os usuários que podem ser atribuídos.
+async function carregarResponsaveisEdicao(responsavelSelecionado = "") {
+    campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
+    if (!campoProjeto.value || permissaoEdicao !== "completa") return;
+    const projetoId = campoProjeto.value;
+    const usuarios = await usuariosDoProjetoEdicao(projetoId);
+    if (campoProjeto.value !== projetoId) return;
+    usuarios.forEach(usuario => campoResponsavel.add(new Option(usuario.nome, String(usuario.id))));
+    campoResponsavel.value = String(responsavelSelecionado || "");
+}
+
+// Mostra o status atual e as transições permitidas. Avançar exige responsável.
+// Demandas finalizadas mostram seu estado somente para consulta.
+function limitarStatus(statusAtual, permissao) {
+    const finalizada = statusAtual === "Concluída" || statusAtual === "Cancelada";
+    campoStatus.hidden = finalizada;
+    statusFinal.hidden = !finalizada;
+    statusFinal.textContent = finalizada ? statusAtual : "";
+    if (finalizada) return;
+    const proximos = {
+        "Aberta": "Em andamento",
+        "Em andamento": "Em revisão"
+    };
+    const selecionado = campoStatus.value;
+    [...campoStatus.options].forEach(opcao => {
+        const atual = opcao.value === statusAtual;
+        const seguinte = Boolean(campoResponsavel.value) && permissao !== "nenhuma" &&
+            (permissao === "completa" || statusAtual === "Aberta" || statusAtual === "Em andamento") &&
+            opcao.value === proximos[statusAtual];
+        const retornoRevisao = Boolean(campoResponsavel.value) && permissao === "completa" && statusAtual === "Em revisão" &&
+            opcao.value === "Em andamento";
+        opcao.disabled = !atual && !seguinte && !retornoRevisao;
+    });
+    campoStatus.value = [...campoStatus.options].some(opcao => opcao.value === selecionado && !opcao.disabled)
+        ? selecionado : statusAtual;
+}
+
+// Carrega os dados atuais pelo GET /demandas/:id e preenche o formulário.
+// O backend acrescenta permissaoEdicao à demanda, calculada pelo perfil e pelo projeto.
+async function iniciarEdicao() {
+    ajustarPermissao("nenhuma");
+    avisoEdicao.textContent = "";
+    if (!Number.isSafeInteger(demandaId) || demandaId <= 0) {
+        avisoEdicao.textContent = "Abra a edição a partir de uma demanda válida.";
+        return;
+    }
+    try {
+        const demanda = await buscarDemandaEdicao(demandaId);
+        const permissao = demanda.permissaoEdicao;
+        statusOriginal = demanda.status;
+        document.querySelector("#titulo-demanda").textContent = "Editar Demanda #" + demanda.id;
+        campoTitulo.value = demanda.titulo;
+        campoDescricao.value = demanda.descricao;
+        campoTipo.value = demanda.tipo;
+        campoPrioridade.value = demanda.prioridade;
+        campoPrazo.value = demanda.prazoFinalizacao || "";
+        prazoOriginal = campoPrazo.value;
+        if (permissao === "completa") {
+            const projetos = await projetosEdicao();
+            campoProjeto.replaceChildren(new Option("Escolha um projeto", ""));
+            projetos.forEach(projeto => campoProjeto.add(new Option(projeto.nome, String(projeto.id))));
+            campoProjeto.value = String(demanda.projetoId);
+        } else {
+            campoProjeto.replaceChildren(new Option("Projeto #" + demanda.projetoId, String(demanda.projetoId)));
+        }
+        if (permissao !== "completa") {
+            // Quem não pode atribuir responsável vê o ID atual, sem consultar a lista de usuários.
+            campoResponsavel.replaceChildren(new Option(
+                demanda.responsavelId === null ? "Sem responsável" : "Responsável #" + demanda.responsavelId,
+                demanda.responsavelId === null ? "" : String(demanda.responsavelId)
+            ));
+        }
+        ajustarPermissao(permissao);
+        if (demanda.status === "Concluída" || demanda.status === "Cancelada") {
+            avisoEdicao.textContent = "Demandas concluídas ou canceladas não podem ser editadas.";
+        }
+        if (permissao === "completa") await carregarResponsaveisEdicao(demanda.responsavelId);
+        limitarStatus(demanda.status, permissao);
+        atualizarAvisoTitulo();
+        atualizarAvisoDescricao();
+    } catch (erro) {
+        ajustarPermissao("nenhuma");
+        mostrarErroEdicao(erro);
+    }
+}
+campoProjeto.addEventListener("change", async () => {
+    try {
+        await carregarResponsaveisEdicao();
+        limitarStatus(statusOriginal, permissaoEdicao);
+    } catch (erro) {
+        mostrarErroEdicao(erro);
+    }
+});
+campoResponsavel.addEventListener("change", () => limitarStatus(statusOriginal, permissaoEdicao));
+iniciarEdicao();
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
 const erroDescricao = document.querySelector("#erroDescricao");
@@ -40,9 +182,9 @@ const mensagensDeErro = [
     erroPrazo,
     erroStatus
 ];
-// ============================================================
+
 // 2) FUNÇÕES AUXILIARES
-// ============================================================
+
 // Marca o campo como inválido e mostra a mensagem.
 // "is-invalid" é uma classe do Bootstrap: deixa a borda vermelha e faz o
 // ".invalid-feedback" que vem logo depois do campo ficar visível.
@@ -90,9 +232,9 @@ async function ehFeriadoNacional(data) {
         return feriado.date === data;
     });
 }
-// ============================================================
+
 // 3) CONTADORES DE CARACTERES (TÍTULO E DESCRIÇÃO)
-// ============================================================
+
 // Limites de cada campo (ajuste conforme o que o enunciado pedir).
 const MINIMO_TITULO = 5;
 const MAXIMO_TITULO = 50;
@@ -160,12 +302,26 @@ if (campoDescricao.value.trim() === "") {
 else {
     atualizarAvisoDescricao();
 }
-// ============================================================
+
 // 4) VALIDAÇÃO NO ENVIO DO FORMULÁRIO
-// ============================================================
+
 formulario.addEventListener("submit", async function (event) {
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
+    if (permissaoEdicao === "nenhuma") return;
+    if (permissaoEdicao === "status") {
+        // Membro responsável envia somente o status. Enviar outros campos seria recusado pelo PUT.
+        botaoSalvar.disabled = true;
+        try {
+            await atualizarDemanda(demandaId, { status: campoStatus.value });
+            confirmacaoEdicao.showModal();
+        } catch (erro) {
+            mostrarErroEdicao(erro);
+            botaoSalvar.disabled = false;
+        }
+        return;
+    }
+    // Administrador e líder enviam o formulário completo após as validações existentes.
     limparErros();
     // trim() remove espaços das pontas, evitando que "     " passe como texto válido.
     const titulo = campoTitulo.value.trim();
@@ -202,13 +358,13 @@ formulario.addEventListener("submit", async function (event) {
         formValido = false;
     }
     // Prazo: opcional. Só valida se algo foi preenchido.
-    // Cuidado: ao editar uma demanda que JÁ está atrasada, essa regra impede salvar
-    if (prazo !== "" && prazo < dataDeHoje()) {
+    // Um prazo antigo e vencido pode continuar igual; apenas um novo prazo passado é bloqueado.
+    if (prazo !== "" && prazo !== prazoOriginal && prazo < dataDeHoje()) {
         mostrarErro(campoPrazo, erroPrazo, "O prazo não pode ser uma data no passado");
         dicaPrazo.classList.add("oculto");
         formValido = false;
     }
-    if (prazo !== "" && prazo >= dataDeHoje()) {
+    if (prazo !== "" && prazo !== prazoOriginal && prazo >= dataDeHoje()) {
         try {
             if (await ehFeriadoNacional(prazo)) {
                 mostrarErro(campoPrazo, erroPrazo, "O dia selecionado é um feriado nacional");
@@ -227,27 +383,34 @@ formulario.addEventListener("submit", async function (event) {
         mostrarErro(campoStatus, erroStatus, "Selecione um status");
         formValido = false;
     }
-    // Só chega aqui com tudo válido. Por enquanto mostra um alerta e volta para a lista;
-    // nada é salvo ainda (falta enviar os dados ao backend).
+    if (status !== statusOriginal && (status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
+        mostrarErro(campoStatus, erroStatus, "Atribua um responsável antes de alterar o status");
+        formValido = false;
+    }
     if (formValido) {
-        alert("Demanda editada com sucesso!");
-        window.location.href = "listagem.html";
+        // O PUT grava no Oracle; após OK, abrimos os detalhes pelo mesmo ID.
+        botaoSalvar.disabled = true;
+        avisoEdicao.textContent = "";
+        try {
+            await atualizarDemanda(demandaId, {
+                titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
+                responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
+                prazoFinalizacao: prazo || null, status
+            });
+            confirmacaoEdicao.showModal();
+        } catch (erro) {
+            mostrarErroEdicao(erro);
+            botaoSalvar.disabled = false;
+        }
     }
 });
 
-// ============================================================
-// 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
-// ============================================================
-formulario.addEventListener("reset", function () {
-    limparErros();
 
-    // Aguarda o navegador restaurar os valores dos campos.
-    setTimeout(function () {
-        mostrarContadorInicial(campoTitulo, erroTitulo, MAXIMO_TITULO);
-        mostrarContadorInicial(campoDescricao, erroDescricao, MAXIMO_DESCRICAO);
-    }, 0);
+// 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
+
+formulario.addEventListener("reset", function (event) {
+    // Recarrega do banco em vez de voltar aos campos vazios originais do HTML.
+    event.preventDefault();
+    limparErros();
+    iniciarEdicao();
 });
-//TO DO
-//
-//- Botar mensagem de quando a edição der certo
-//- Mandar para o backend

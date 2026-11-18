@@ -72,10 +72,10 @@
                             <label for="select-tipo" class="rotulo">Tipo</label>
                             <select id="select-tipo" name="select-tipo" class="entrada">
                                 <option value="">Escolha um tipo</option>
-                                <option value="tarefa">Tarefa</option>
-                                <option value="defeito">Defeito</option>
-                                <option value="melhoria">Melhoria</option>
-                                <option value="documentacao">Documentação</option>
+                                <option value="Tarefa">Tarefa</option>
+                                <option value="Defeito">Defeito</option>
+                                <option value="Melhoria">Melhoria</option>
+                                <option value="Documentação">Documentação</option>
                             </select>
                             <div id="erroTipo" class="invalid-feedback"></div>
                         </div>
@@ -84,10 +84,10 @@
                             <label for="select-prioridade" class="rotulo">Prioridade</label>
                             <select id="select-prioridade" name="select-prioridade" class="entrada">
                                 <option value="">Escolha uma prioridade</option>
-                                <option value="baixa">Baixa</option>
-                                <option value="media">Média</option>
-                                <option value="alta">Alta</option>
-                                <option value="critica">Crítica</option>
+                                <option value="Baixa">Baixa</option>
+                                <option value="Média">Média</option>
+                                <option value="Alta">Alta</option>
+                                <option value="Crítica">Crítica</option>
                             </select>
                             <div id="erroPrioridade" class="invalid-feedback"></div>
                         </div>
@@ -101,9 +101,6 @@
                             <label for="select-projeto" class="rotulo">Projeto</label>
                             <select id="select-projeto" name="select-projeto" class="entrada">
                                 <option value="">Escolha um projeto</option>
-                                <option value="PI-II">Sistema PI-II</option>
-                                <option value="mobile">App Mobile</option>
-                                <option value="API">API REST</option>
                             </select>
                             <div id="erroProjeto" class="invalid-feedback"></div>
                         </div>
@@ -112,9 +109,6 @@
                             <label for="select-responsavel" class="rotulo">Responsável (opcional)</label>
                             <select id="select-responsavel" name="select-responsavel" class="entrada">
                                 <option value="">Sem responsável</option>
-                                <option value="joao">João Silva</option>
-                                <option value="maria">Maria Santos</option>
-                                <option value="pedro">Pedro Costa</option>
                             </select>
                             <div id="erroResponsavel" class="invalid-feedback"></div>
                         </div>
@@ -138,12 +132,19 @@
                         <button class="btn btn-secundario" type="reset" form="form-cadastro">Limpar</button>
                         <button class="btn btn-primario" type="submit" form="form-cadastro">Cadastrar demanda</button>
                     </div>
+                    <p id="aviso-cadastro" role="status" aria-live="polite"></p>
                 </section>
             </form>
         </div>
     </div>
 
+    <dialog id="confirmacao-cadastro" class="confirmacao-demanda" aria-labelledby="titulo-confirmacao-cadastro">
+        <h2 id="titulo-confirmacao-cadastro">Demanda cadastrada com sucesso!</h2>
+        <button id="ok-cadastro" class="btn btn-primario" type="button">OK</button>
+    </dialog>
+
     <!-- VÍNCULO DO JAVASCRIPT -->
+    <script src="../js/cadastro/APIcadastro.js"></script>
     <script src="../js/cadastro/cadastro.js"></script>
 </body>
 

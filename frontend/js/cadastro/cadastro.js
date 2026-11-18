@@ -1,7 +1,7 @@
 //Autor: Felipe Piva Silva - 26006616
-// ============================================================
+
 // 1) SELEÇÃO DOS ELEMENTOS DO HTML
-// ============================================================
+
 // Obs.: estas constantes guardam o ELEMENTO (o campo em si), não o valor digitado.
 // O valor só é lido dentro do evento de submit, com ".value".
 const formulario = document.querySelector("#form-cadastro");
@@ -10,7 +10,66 @@ const campoDescricao = document.querySelector("#descricao");
 const campoTipo = document.querySelector("#select-tipo");
 const campoPrioridade = document.querySelector("#select-prioridade");
 const campoProjeto = document.querySelector("#select-projeto");
+const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
+const avisoCadastro = document.querySelector("#aviso-cadastro");
+const confirmacaoCadastro = document.querySelector("#confirmacao-cadastro");
+document.querySelector("#ok-cadastro").addEventListener("click", () => {
+    window.location.href = "dashboard.html";
+});
+confirmacaoCadastro.addEventListener("cancel", event => event.preventDefault());
+const botaoCadastrar = formulario.querySelector('button[type="submit"]');
+// Evita o envio antes de confirmar o login e carregar os projetos permitidos.
+botaoCadastrar.disabled = true;
+
+function mostrarErroCadastro(erro) {
+    if (erro.status === 401) {
+        window.location.href = "../index.html";
+        return;
+    }
+    const mensagem = erro instanceof TypeError ? "Não foi possível conectar ao servidor. Tente novamente." : erro.message;
+    avisoCadastro.textContent = mensagem;
+    window.alert(mensagem);
+}
+
+// A lista depende do projeto selecionado: só participantes dele podem ser responsáveis.
+// A opção vazia continua disponível porque o responsável é opcional no cadastro.
+async function carregarResponsaveis() {
+    campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
+    if (!campoProjeto.value) return;
+    const projetoId = campoProjeto.value;
+    try {
+        const usuarios = await usuariosDoProjetoCadastro(projetoId);
+        // Se o usuário trocou de projeto enquanto a consulta rodava, ignora a resposta antiga.
+        if (campoProjeto.value !== projetoId) return;
+        usuarios.forEach(usuario => campoResponsavel.add(new Option(usuario.nome, String(usuario.id))));
+    } catch (erro) {
+        mostrarErroCadastro(erro);
+    }
+}
+
+// Busca o perfil e os projetos em paralelo. O bloqueio aqui orienta a interface;
+// a autorização verdadeira também é conferida pelo backend no POST.
+async function iniciarCadastro() {
+    try {
+        const [usuario, projetos] = await Promise.all([
+            usuarioAtualCadastro(),
+            projetosCadastro()
+        ]);
+        if (usuario.perfil !== "Administrador" && usuario.perfil !== "Líder de Projeto") {
+            avisoCadastro.textContent = "Seu perfil não permite criar demandas.";
+            formulario.querySelectorAll("input, select, button").forEach(campo => campo.disabled = true);
+            return;
+        }
+        campoProjeto.replaceChildren(new Option("Escolha um projeto", ""));
+        projetos.forEach(projeto => campoProjeto.add(new Option(projeto.nome, String(projeto.id))));
+        botaoCadastrar.disabled = false;
+    } catch (erro) {
+        mostrarErroCadastro(erro);
+    }
+}
+campoProjeto.addEventListener("change", carregarResponsaveis);
+iniciarCadastro();
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
 const erroDescricao = document.querySelector("#erroDescricao");
@@ -37,9 +96,9 @@ const mensagensDeErro = [
     erroProjeto,
     erroPrazo,
 ];
-// ============================================================
+
 // 2) FUNÇÕES AUXILIARES
-// ============================================================
+
 // Marca o campo como inválido e mostra a mensagem.
 // "is-invalid" é uma classe do Bootstrap: deixa a borda vermelha e faz o
 // ".invalid-feedback" que vem logo depois do campo ficar visível.
@@ -87,9 +146,9 @@ async function ehFeriadoNacional(data) {
         return feriado.date === data;
     });
 }
-// ============================================================
+
 // 3) CONTADORES DE CARACTERES (TÍTULO E DESCRIÇÃO)
-// ============================================================
+
 // Limites de cada campo (ajuste conforme o que o enunciado pedir).
 const MINIMO_TITULO = 5;
 const MAXIMO_TITULO = 50;
@@ -156,9 +215,9 @@ if (campoDescricao.value.trim() === "") {
 else {
     atualizarAvisoDescricao();
 }
-// ============================================================
+
 // 4) VALIDAÇÃO NO ENVIO DO FORMULÁRIO
-// ============================================================
+
 formulario.addEventListener("submit", async function (event) {
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
@@ -217,16 +276,30 @@ formulario.addEventListener("submit", async function (event) {
             formValido = false;
         }
     }
-    // Só chega aqui com tudo válido. Por enquanto apenas redireciona para a lista;
-    // nada é salvo ainda (falta enviar os dados ao backend, ver TO DO).
     if (formValido) {
-        window.location.href = "listagem.html";
+        // Impede dois cadastros por clique duplo enquanto o servidor processa o pedido.
+        botaoCadastrar.disabled = true;
+        avisoCadastro.textContent = "";
+        try {
+            // Selects entregam texto; os IDs são números na API.
+            // Campos opcionais vazios viram null, como nas colunas do banco.
+            await cadastrarDemanda({
+                titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
+                responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
+                prazoFinalizacao: prazo || null
+            });
+            confirmacaoCadastro.showModal();
+        } catch (erro) {
+            // A mensagem do backend aparece na própria página e permite tentar novamente.
+            mostrarErroCadastro(erro);
+            botaoCadastrar.disabled = false;
+        }
     }
 });
 
-// ============================================================
+
 // 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
-// ============================================================
+
 formulario.addEventListener("reset", function () {
     limparErros();
 
@@ -236,7 +309,3 @@ formulario.addEventListener("reset", function () {
         mostrarContadorInicial(campoDescricao, erroDescricao, MAXIMO_DESCRICAO);
     }, 0);
 });
-//TO DO
-//
-//- Botar mensagem de quando cadastro der certo
-//- Mandar para o backend
