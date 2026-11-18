@@ -18,12 +18,11 @@
 import { Router, Request, Response, NextFunction } from "express";
 import oracledb from "oracledb";
 import { getConn } from "./db";
-import { exigirLogin } from "./autenticacao";
+import { exigirLogin, exigirAdminOuLider, podeAcessarDemanda, UsuarioLogado } from "./autenticacao";
 
 const router = Router();
 // Formatos usados por esta rota. UsuarioLogado vem de exigirLogin em res.locals;
 // Entrada representa o JSON aceito, e DemandaBanco inclui os campos gerados pelo Oracle.
-type UsuarioLogado = { id: number; perfil: string };
 type Entrada = {
     titulo: string; descricao: string; tipo: string; prioridade: string;
     projetoId: number; responsavelId: number | null; prazoFinalizacao: string | null;
@@ -184,13 +183,10 @@ router.get("/projetos", exigirLogin, async (_req: Request, res: Response, next: 
 });
 
 // Alimenta o select "Responsável". Apenas quem pode atribuir demandas recebe os participantes.
-router.get("/projetos/:id/usuarios", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
+router.get("/projetos/:id/usuarios", exigirLogin, exigirAdminOuLider, async (req: Request, res: Response, next: NextFunction) => {
     const projetoId = Number(req.params.id);
     if (!idValido(projetoId)) return erroDeValidacao(res, 400, "Bad Request", "ID do projeto inválido");
     const usuario = usuarioLogado(res);
-    if (usuario.perfil !== "Administrador" && usuario.perfil !== "Líder de Projeto") {
-        return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para atribuir responsáveis");
-    }
     let conn;
     try {
         conn = await getConn();
@@ -213,12 +209,8 @@ router.get("/projetos/:id/usuarios", exigirLogin, async (req: Request, res: Resp
 // POST /demandas: recebe os campos do formulário em req.body e cria uma nova demanda.
 // exigirLogin identifica o usuário antes da rota; 403 indica falta de permissão e
 // 400 indica dados inválidos. Em caso de sucesso, devolve 201 com a demanda do banco.
-router.post("/demandas", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
+router.post("/demandas", exigirLogin, exigirAdminOuLider, async (req: Request, res: Response, next: NextFunction) => {
     const usuario = usuarioLogado(res);
-    // O frontend também bloqueia o formulário, mas a permissão precisa ser conferida na API.
-    if (usuario.perfil !== "Administrador" && usuario.perfil !== "Líder de Projeto") {
-        return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para criar demandas");
-    }
     // A API valida novamente o formulário: uma requisição direta pode ignorar o JavaScript da tela.
     const validacao = validarEntrada(req.body);
     if (!validacao.valor) return erroDeValidacao(res, 400, "Bad Request", validacao.mensagem!);
@@ -273,14 +265,14 @@ router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Respon
         conn = await getConn();
         const demanda = await buscarDemanda(conn, id);
         if (!demanda) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
-        const vinculado = await participa(conn, usuario.id, demanda.projetoId);
-        const membroResponsavel = usuario.perfil === "Membro da Equipe" && demanda.responsavelId === usuario.id;
-        if (usuario.perfil !== "Administrador" && !vinculado && !membroResponsavel) {
+        if (!await podeAcessarDemanda(conn, usuario, id)) {
             return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para visualizar esta demanda");
         }
+        const membroResponsavel = usuario.perfil === "Membro da Equipe" && demanda.responsavelId === usuario.id;
         let permissao = "nenhuma";
         if (demanda.status !== "Concluída" && demanda.status !== "Cancelada") {
-            if (usuario.perfil === "Administrador" || (usuario.perfil === "Líder de Projeto" && vinculado)) permissao = "completa";
+            // O acesso ao projeto já foi conferido por podeAcessarDemanda.
+            if (usuario.perfil === "Administrador" || usuario.perfil === "Líder de Projeto") permissao = "completa";
             else if (membroResponsavel &&
                 (demanda.status === "Aberta" || demanda.status === "Em andamento")) permissao = "status";
         }
@@ -311,9 +303,7 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         const atual = await buscarDemanda(conn, id);
         if (!atual) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         // Primeiro verifica o projeto atual: não basta conhecer o ID de outra demanda.
-        const vinculado = await participa(conn, usuario.id, atual.projetoId);
-        const membroResponsavel = usuario.perfil === "Membro da Equipe" && atual.responsavelId === usuario.id;
-        if (usuario.perfil !== "Administrador" && !vinculado && !membroResponsavel) {
+        if (!await podeAcessarDemanda(conn, usuario, id)) {
             return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para esta demanda");
         }
         if (atual.status === "Concluída" || atual.status === "Cancelada") {
