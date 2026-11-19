@@ -182,13 +182,31 @@ async function carregarDemanda() {
             return;
         }
         // demais erros: avisa com um alerta do navegador e volta para o dashboard
-        alert(erro.message);
+        if ([400, 403, 404].includes(erro.status)) {
+            alert(erro.message);
+        } else {
+            alert("Não foi possível conectar ao servidor. Tente novamente.");
+        }
         window.location.href = "dashboard.html";
     }
 }
 
 async function carregarComentarios() {
-    const comentarios = await comentariosDemanda(demandaId);
+    let comentarios;
+    try {
+        comentarios = await comentariosDemanda(demandaId);
+    } catch (erro) {
+        // 401: carregarDemanda já redireciona para o login
+        if (erro.status === 401) {
+            return;
+        }
+        if ([400, 403, 404].includes(erro.status)) {
+            alert(erro.message);
+        } else {
+            alert("Não foi possível conectar ao servidor. Tente novamente.");
+        }
+        return;
+    }
 
     // Ao recarregar depois de um POST, os comentários não ficam duplicados
     listaComentarios.replaceChildren();
@@ -217,7 +235,21 @@ async function carregarComentarios() {
 }
 
 async function carregarHistorico() {
-    const historico = await historicoDemanda(demandaId);
+    let historico;
+    try {
+        historico = await historicoDemanda(demandaId);
+    } catch (erro) {
+        // 401: carregarDemanda já redireciona para o login
+        if (erro.status === 401) {
+            return;
+        }
+        if ([400, 403, 404].includes(erro.status)) {
+            alert(erro.message);
+        } else {
+            alert("Não foi possível conectar ao servidor. Tente novamente.");
+        }
+        return;
+    }
 
     if (historico.length === 0) {
         const vazio = document.createElement('p');
@@ -298,7 +330,11 @@ form.addEventListener('submit', async (event) => {
             return;
         }
         // o comentário continua no campo, então o usuário pode enviar novamente
-        alert(erro.message);
+        if ([400, 403, 404].includes(erro.status)) {
+            alert(erro.message);
+        } else {
+            alert("Não foi possível conectar ao servidor. Tente novamente.");
+        }
     }
 });
 
@@ -321,7 +357,11 @@ btnConfirmarConcluir.addEventListener('click', async () => {
             return;
         }
         btnConfirmarConcluir.disabled = false; // reabilita o botão para tentar de novo
-        alert(erro.message);
+        if ([400, 403, 404, 409].includes(erro.status)) {
+            alert(erro.message);
+        } else {
+            alert("Não foi possível conectar ao servidor. Tente novamente.");
+        }
     }
 });
 
@@ -344,7 +384,11 @@ btnConfirmarCancelar.addEventListener('click', async () => {
             return;
         }
         btnConfirmarCancelar.disabled = false; // reabilita o botão para tentar de novo
-        alert(erro.message);
+        if ([400, 403, 404, 409].includes(erro.status)) {
+            alert(erro.message);
+        } else {
+            alert("Não foi possível conectar ao servidor. Tente novamente.");
+        }
     }
 });
 
