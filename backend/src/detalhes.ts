@@ -351,6 +351,20 @@ router.put("/demandas/:id/concluir", exigirLogin, exigirAdminOuLider, async (req
         if (resuladoVerificarResponsavel.rows![0].id_responsavel === null) {
             return erroDeValidacao(res, 409, "Conflict", "Uma demanda sem responsável não pode ser concluída");
         }
+
+        const sqlPrazoDemanda = `SELECT
+                prazo_demanda as "prazo_finalizacao"
+            FROM Demanda
+            WHERE id_demanda = :id`
+        
+        // O <{ prazo_demanda: Date | null }> diz ao TypeScript o formato de cada linha de rows.
+        // O "| null" é porque a coluna aceita NULL (demanda sem prazo). A tipagem só vale na
+        // compilação, quem garante o nome da chave em execução é o alias entre aspas.
+        const resuladoVerificarPrazo = await conn.execute<{ prazo_finalizacao: Date | null}>(sqlPrazoDemanda, { id: demandaId} );
+
+        if (resuladoVerificarPrazo.rows![0].prazo_finalizacao === null) {
+            return erroDeValidacao(res, 409, "Conflict", "Uma demanda sem prazo de finalização não pode ser concluída");
+        }
             
         const sqlStatusDemanda = `SELECT 
                 status_demanda AS "status"

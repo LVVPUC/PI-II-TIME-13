@@ -126,11 +126,12 @@ function limparAviso() {
 
 // Funções de tela 
 
-function atualizarBotoes(status, perfil) {
-    const podeGerenciar = perfil === "Administrador" || perfil === "Líder de Projeto";
+function atualizarBotoes(status, prazo, perfil) {
     const finalizada = status === "Concluída" || status === "Cancelada";
+    const temPrazo = prazo != null
+    const podeGerenciar = perfil === "Administrador" || perfil === "Líder de Projeto";
     
-    botaoConcluir.disabled = !podeGerenciar || status !== "Em revisão";
+    botaoConcluir.disabled = !podeGerenciar || status !== "Em revisão" || !temPrazo;
     botaoCancelar.disabled = !podeGerenciar || finalizada;
     
     // Editar: sem checagem de perfil, só bloqueia se já finalizada
@@ -172,7 +173,7 @@ async function carregarDemanda() {
         const demanda = await detalhesDemanda(demandaId);
         const usuario = await sessaoAtual; // vem do sessao.js (null se ninguém logado)
         preencherDemanda(demanda);
-        atualizarBotoes(demanda.status, usuario?.perfil);
+        atualizarBotoes(demanda.status, demanda.prazoFinalizacao, usuario?.perfil);
         campoComentario.value = ''; // Caso o tenha comentário registrado no campo, ao dar reload na página limpa o campo
     } catch (erro) {
         // 400 (sem id / id inválido), 403, 404, 500 ou servidor desligado:
