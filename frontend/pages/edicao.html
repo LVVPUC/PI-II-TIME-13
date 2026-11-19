@@ -107,7 +107,7 @@
                     </div>
 
                     <div>
-                        <label for="select-responsavel" class="rotulo">Responsável (opcional)</label>
+                        <label for="select-responsavel" class="rotulo">Responsável (obrigatório ao iniciar)</label>
                         <select id="select-responsavel" name="select-responsavel" class="entrada" disabled>
                             <option value="">Sem responsável</option>
                         </select>
@@ -118,7 +118,7 @@
             
             <section>
                 <!--Section Prazo e Status-->
-                <label for="prazo-finalizacao" class="rotulo">Prazo de Finalização (opcional)</label>
+                <label for="prazo-finalizacao" class="rotulo">Prazo de Finalização (obrigatório ao iniciar)</label>
                 <input id="prazo-finalizacao" class="entrada linha-completa" name="prazo-finalizacao" type="date" disabled>
                 <p id="dica-prazo" class="frase-pequena">Datas em feriados nacionais serão bloqueadas nesta etapa.</p>
                 <div id="erroPrazo" class="invalid-feedback"></div>
@@ -142,11 +142,23 @@
             </form>
             </div>
         </div>
-        <dialog id="confirmacao-edicao" class="confirmacao-demanda" aria-labelledby="titulo-confirmacao-edicao">
-            <h2 id="titulo-confirmacao-edicao">Demanda editada com sucesso!</h2>
-            <button id="ok-edicao" class="btn btn-primario" type="button">OK</button>
-        </dialog>
+        <div class="modal fade" id="confirmacao-edicao" tabindex="-1" aria-labelledby="titulo-confirmacao-edicao" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="titulo-confirmacao-edicao">Editar demanda</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">Tem certeza que deseja editar esta demanda?</div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secundario" data-bs-dismiss="modal">Voltar</button>
+                        <button id="confirmar-edicao" class="btn btn-primario" type="button">Confirmar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <!-- VÍNCULO DO JAVASCRIPT-->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
         <script src="../js/edicao/APIedicao.js"></script>
         <script src="../js/edicao/edicao.js"></script>
 </body>

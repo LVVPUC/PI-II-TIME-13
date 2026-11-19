@@ -29,6 +29,7 @@ type Entrada = {
 };
 type DemandaBanco = Entrada & {
     id: number; status: string; dataCriacao: string; dataAtualizacao: string; dataConclusao: string | null;
+    nomeProjeto: string; nomeResponsavel: string | null;
 };
 const tiposValidos = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
 const prioridadesValidas = ["Crítica", "Alta", "Média", "Baixa"];
@@ -40,12 +41,14 @@ const statusEditaveis = ["Aberta", "Em andamento", "Em revisão"];
 const sqlDemanda =
     'SELECT id_demanda AS "id", titulo_demanda AS "titulo", descricao_demanda AS "descricao", ' +
     'tipo_demanda AS "tipo", prioridade_demanda AS "prioridade", status_demanda AS "status", ' +
-    'id_projeto AS "projetoId", id_responsavel AS "responsavelId", ' +
+    'd.id_projeto AS "projetoId", d.id_responsavel AS "responsavelId", ' +
+    'p.nome_projeto AS "nomeProjeto", u.nome_usuario AS "nomeResponsavel", ' +
     'TO_CHAR(data_criacao_demanda, \'YYYY-MM-DD"T"HH24:MI:SS\') AS "dataCriacao", ' +
     'TO_CHAR(data_ultima_atualizacao, \'YYYY-MM-DD"T"HH24:MI:SS\') AS "dataAtualizacao", ' +
     'TO_CHAR(prazo_demanda, \'YYYY-MM-DD\') AS "prazoFinalizacao", ' +
     'TO_CHAR(data_conclusao_demanda, \'YYYY-MM-DD"T"HH24:MI:SS\') AS "dataConclusao" ' +
-    'FROM Demanda WHERE id_demanda = :id';
+    'FROM Demanda d JOIN Projeto p ON p.id_projeto = d.id_projeto ' +
+    'LEFT JOIN Usuario u ON u.id_usuario = d.id_responsavel WHERE d.id_demanda = :id';
 
 // Mantém os erros desta rota no formato JSON usado pelo restante da API.
 function erroDeValidacao(res: Response, status: number, erro: string, mensagem: string) {
@@ -258,7 +261,7 @@ router.post("/demandas", exigirLogin, exigirAdminOuLider, async (req: Request, r
 // "nenhuma" = leitura, "status" = somente status, "completa" = todos os campos.
 router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const id = Number(req.params.id);
-    if (!idValido(id)) return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    if (!/^[1-9]\d*$/.test(req.params.id as string) || !idValido(id)) return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     const usuario = usuarioLogado(res);
     let conn;
     try {
@@ -266,7 +269,7 @@ router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Respon
         const demanda = await buscarDemanda(conn, id);
         if (!demanda) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         if (!await podeAcessarDemanda(conn, usuario, id)) {
-            return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para visualizar esta demanda");
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
         const membroResponsavel = usuario.perfil === "Membro da Equipe" && demanda.responsavelId === usuario.id;
         let permissao = "nenhuma";
@@ -290,7 +293,7 @@ router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Respon
 // alguém altere os controles desabilitados no navegador.
 router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const id = Number(req.params.id);
-    if (!idValido(id)) return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    if (!/^[1-9]\d*$/.test(req.params.id as string) || !idValido(id)) return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
     const usuario = usuarioLogado(res);
     let conn;
     try {
@@ -304,7 +307,7 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         if (!atual) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
         // Primeiro verifica o projeto atual: não basta conhecer o ID de outra demanda.
         if (!await podeAcessarDemanda(conn, usuario, id)) {
-            return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para esta demanda");
+            return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
         if (atual.status === "Concluída" || atual.status === "Cancelada") {
             return erroDeValidacao(res, 403, "Forbidden", "Demanda finalizada não pode ser editada");
@@ -327,6 +330,10 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         if (!transicaoValida(atual.status, status, membro)) {
             return erroDeValidacao(res, 400, "Bad Request", "Transição de status não permitida");
         }
+        if (status !== atual.status && status === "Em andamento" && membro &&
+            (atual.responsavelId === null || atual.prazoFinalizacao === null)) {
+            return erroDeValidacao(res, 400, "Bad Request", "Atribua um responsável e informe um prazo antes de iniciar a demanda");
+        }
         let dados: Entrada | undefined;
         if (!membro) {
             const validacao = validarEntrada(corpo, atual.prazoFinalizacao);
@@ -337,6 +344,9 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
             if (status !== atual.status && (status === "Em andamento" || status === "Em revisão") &&
                 dados.responsavelId === null) {
                 return erroDeValidacao(res, 400, "Bad Request", "Atribua um responsável antes de avançar o status");
+            }
+            if (status !== atual.status && status === "Em andamento" && dados.prazoFinalizacao === null) {
+                return erroDeValidacao(res, 400, "Bad Request", "Informe um prazo antes de iniciar a demanda");
             }
             if (!await projetoExiste(conn, dados.projetoId)) return erroDeValidacao(res, 400, "Bad Request", "Projeto não encontrado ou inválido");
             if (usuario.perfil === "Líder de Projeto" && !await participa(conn, usuario.id, dados.projetoId)) {

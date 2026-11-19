@@ -15,18 +15,17 @@ const campoPrazo = document.querySelector("#prazo-finalizacao");
 const campoStatus = document.querySelector("#select-status");
 const statusFinal = document.querySelector("#status-final");
 const avisoEdicao = document.querySelector("#aviso-edicao");
-const confirmacaoEdicao = document.querySelector("#confirmacao-edicao");
+const confirmacaoEdicao = new bootstrap.Modal(document.querySelector("#confirmacao-edicao"));
+const botaoConfirmar = document.querySelector("#confirmar-edicao");
 const botaoSalvar = formulario.querySelector('button[type="submit"]');
 const botaoLimpar = formulario.querySelector('button[type="reset"]');
 const botaoVoltar = document.querySelector(".btn-voltar");
 // O ID vem da URL: edicao.html?id=12. Sem ele não sabemos qual demanda carregar.
-const demandaId = Number(new URLSearchParams(location.search).get("id"));
-document.querySelector("#ok-edicao").addEventListener("click", () => {
-    window.location.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
-});
-confirmacaoEdicao.addEventListener("cancel", event => event.preventDefault());
+const idDaUrl = new URLSearchParams(location.search).get("id");
+const demandaId = Number(idDaUrl);
+let dadosPendentes = null;
 // Volta aos detalhes da mesma demanda; sem ID válido, mantém o destino padrão da lista.
-if (Number.isSafeInteger(demandaId) && demandaId > 0) {
+if (/^[1-9]\d*$/.test(idDaUrl || "") && Number.isSafeInteger(demandaId)) {
     botaoVoltar.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
 }
 // "completa": administrador/líder; "status": membro responsável; "nenhuma": só leitura.
@@ -43,6 +42,7 @@ function mostrarErroEdicao(erro) {
     const mensagem = erro instanceof TypeError ? "Não foi possível conectar ao servidor. Tente novamente." : erro.message;
     avisoEdicao.textContent = mensagem;
     window.alert(mensagem);
+    window.location.href = "dashboard.html";
 }
 
 // Os campos começam desabilitados no HTML e só são liberados depois da resposta da API.
@@ -85,10 +85,10 @@ function limitarStatus(statusAtual, permissao) {
     const selecionado = campoStatus.value;
     [...campoStatus.options].forEach(opcao => {
         const atual = opcao.value === statusAtual;
-        const seguinte = Boolean(campoResponsavel.value) && permissao !== "nenhuma" &&
+        const seguinte = permissao !== "nenhuma" &&
             (permissao === "completa" || statusAtual === "Aberta" || statusAtual === "Em andamento") &&
             opcao.value === proximos[statusAtual];
-        const retornoRevisao = Boolean(campoResponsavel.value) && permissao === "completa" && statusAtual === "Em revisão" &&
+        const retornoRevisao = permissao === "completa" && statusAtual === "Em revisão" &&
             opcao.value === "Em andamento";
         opcao.disabled = !atual && !seguinte && !retornoRevisao;
     });
@@ -101,8 +101,8 @@ function limitarStatus(statusAtual, permissao) {
 async function iniciarEdicao() {
     ajustarPermissao("nenhuma");
     avisoEdicao.textContent = "";
-    if (!Number.isSafeInteger(demandaId) || demandaId <= 0) {
-        avisoEdicao.textContent = "Abra a edição a partir de uma demanda válida.";
+    if (!/^[1-9]\d*$/.test(idDaUrl || "") || !Number.isSafeInteger(demandaId)) {
+        mostrarErroEdicao(new Error("ID deve ser um número inteiro positivo"));
         return;
     }
     try {
@@ -122,12 +122,12 @@ async function iniciarEdicao() {
             projetos.forEach(projeto => campoProjeto.add(new Option(projeto.nome, String(projeto.id))));
             campoProjeto.value = String(demanda.projetoId);
         } else {
-            campoProjeto.replaceChildren(new Option("Projeto #" + demanda.projetoId, String(demanda.projetoId)));
+            campoProjeto.replaceChildren(new Option(demanda.nomeProjeto, String(demanda.projetoId)));
         }
         if (permissao !== "completa") {
-            // Quem não pode atribuir responsável vê o ID atual, sem consultar a lista de usuários.
+            // Quem não pode atribuir responsável vê o nome atual, sem consultar a lista de usuários.
             campoResponsavel.replaceChildren(new Option(
-                demanda.responsavelId === null ? "Sem responsável" : "Responsável #" + demanda.responsavelId,
+                demanda.responsavelId === null ? "Sem responsável" : demanda.nomeResponsavel,
                 demanda.responsavelId === null ? "" : String(demanda.responsavelId)
             ));
         }
@@ -160,11 +160,11 @@ const erroDescricao = document.querySelector("#erroDescricao");
 const erroTipo = document.querySelector("#erroTipo");
 const erroPrioridade = document.querySelector("#erroPrioridade");
 const erroProjeto = document.querySelector("#erroProjeto");
+const erroResponsavel = document.querySelector("#erroResponsavel");
 const erroPrazo = document.querySelector("#erroPrazo");
 const erroStatus = document.querySelector("#erroStatus");
 const dicaPrazo = document.querySelector("#dica-prazo");
-// O responsável fica de fora de propósito, pois é opcional.
-// O prazo também é opcional, mas quando preenchido é validado (ver seção 4).
+// Responsável e prazo são obrigatórios ao iniciar uma demanda.
 // Arrays usados para limpar todos os erros de uma vez (ver limparErros).
 // Título e descrição NÃO estão aqui: eles têm contador próprio (ver seção 3),
 // que não pode ser apagado a cada envio.
@@ -172,6 +172,7 @@ const camposComErro = [
     campoTipo,
     campoPrioridade,
     campoProjeto,
+    campoResponsavel,
     campoPrazo,
     campoStatus
 ];
@@ -179,6 +180,7 @@ const mensagensDeErro = [
     erroTipo,
     erroPrioridade,
     erroProjeto,
+    erroResponsavel,
     erroPrazo,
     erroStatus
 ];
@@ -309,20 +311,18 @@ formulario.addEventListener("submit", async function (event) {
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
     if (permissaoEdicao === "nenhuma") return;
+    limparErros();
     if (permissaoEdicao === "status") {
-        // Membro responsável envia somente o status. Enviar outros campos seria recusado pelo PUT.
-        botaoSalvar.disabled = true;
-        try {
-            await atualizarDemanda(demandaId, { status: campoStatus.value });
-            confirmacaoEdicao.showModal();
-        } catch (erro) {
-            mostrarErroEdicao(erro);
-            botaoSalvar.disabled = false;
+        if (campoStatus.value !== statusOriginal && campoStatus.value === "Em andamento" && !campoPrazo.value) {
+            mostrarErro(campoStatus, erroStatus, "A demanda precisa de responsável e prazo para ficar em andamento");
+            return;
         }
+        // Membro responsável envia somente o status. Enviar outros campos seria recusado pelo PUT.
+        dadosPendentes = { status: campoStatus.value };
+        confirmacaoEdicao.show();
         return;
     }
     // Administrador e líder enviam o formulário completo após as validações existentes.
-    limparErros();
     // trim() remove espaços das pontas, evitando que "     " passe como texto válido.
     const titulo = campoTitulo.value.trim();
     const descricao = campoDescricao.value.trim();
@@ -384,24 +384,35 @@ formulario.addEventListener("submit", async function (event) {
         formValido = false;
     }
     if (status !== statusOriginal && (status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
-        mostrarErro(campoStatus, erroStatus, "Atribua um responsável antes de alterar o status");
+        mostrarErro(campoResponsavel, erroResponsavel, "Atribua um responsável antes de alterar o status");
+        formValido = false;
+    }
+    if (status !== statusOriginal && status === "Em andamento" && !prazo) {
+        mostrarErro(campoPrazo, erroPrazo, "Informe um prazo antes de iniciar a demanda");
         formValido = false;
     }
     if (formValido) {
-        // O PUT grava no Oracle; após OK, abrimos os detalhes pelo mesmo ID.
-        botaoSalvar.disabled = true;
-        avisoEdicao.textContent = "";
-        try {
-            await atualizarDemanda(demandaId, {
-                titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
-                responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
-                prazoFinalizacao: prazo || null, status
-            });
-            confirmacaoEdicao.showModal();
-        } catch (erro) {
-            mostrarErroEdicao(erro);
-            botaoSalvar.disabled = false;
-        }
+        dadosPendentes = {
+            titulo, descricao, tipo, prioridade, projetoId: Number(projeto),
+            responsavelId: campoResponsavel.value ? Number(campoResponsavel.value) : null,
+            prazoFinalizacao: prazo || null, status
+        };
+        confirmacaoEdicao.show();
+    }
+});
+
+botaoConfirmar.addEventListener("click", async () => {
+    if (!dadosPendentes) return;
+    botaoConfirmar.disabled = true;
+    botaoSalvar.disabled = true;
+    try {
+        await atualizarDemanda(demandaId, dadosPendentes);
+        window.location.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
+    } catch (erro) {
+        confirmacaoEdicao.hide();
+        mostrarErroEdicao(erro);
+        botaoConfirmar.disabled = false;
+        botaoSalvar.disabled = false;
     }
 });
 
