@@ -408,6 +408,12 @@ e nos blocos da tela de detalhes.
     border-radius: 8px;
 }
 
+/*Para campos sem atribuição */
+.sem-valor {
+    color: #8b949e;
+    font-style: italic;
+}
+
 /*
 Quando o cabecalho fica estreito demais pra caber numa linha
 (tela pequena ou zoom bem alto, tipo 400-500%) e quebra em duas linhas, o

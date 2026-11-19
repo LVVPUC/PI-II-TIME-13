@@ -31,7 +31,7 @@ const btnConfirmarCancelar = document.getElementById('btn-confirmar-cancelar');
 // cortar o texto evita o new Date(), que leria "2026-09-14" como UTC e poderia mostrar o dia anterior
 function formatarData(texto) {
     if (!texto) {
-        return "-";
+        return "Não atribuído";
     }
     
     const dataObj = new Date(texto);
@@ -151,14 +151,31 @@ function preencherDemanda(demanda) {
     statusDemanda.textContent = demanda.status;
     statusDemanda.classList.add(`status-${paraClasse(demanda.status)}`);
 
+    const prazoFinalizacao = document.getElementById("prazo-finalizacao");
+    prazoFinalizacao.textContent = formatarData(demanda.prazoFinalizacao);
+    
+    // 'prazoFinalizacao' é o elemento HTML, não o valor da data.
+    // Por isso, passamos demanda.prazoFinalizacao (o dado real) para formatarData().
+    if (formatarData(demanda.prazoFinalizacao) === "Não atribuído") {
+        prazoFinalizacao.classList.add("sem-valor");
+    }
+
+    const responsavel = document.getElementById("responsavel-demanda");
+    
+    if (demanda.nome_responsavel === null) {
+        responsavel.textContent = "Não atribuído";
+        responsavel.classList.add("sem-valor");
+    } else {
+        responsavel.textContent = demanda.nome_responsavel;
+    }
+    
+
     document.getElementById("numero-demanda").textContent = `Demanda #${demandaId}`;
     document.getElementById("titulo-demanda").textContent = demanda.titulo;
     document.getElementById("descricao-demanda").textContent = demanda.descricao;
     document.getElementById("tipo-demanda").textContent = demanda.tipo;
     document.getElementById("data-criacao").textContent = formatarData(demanda.dataCriacao);
     document.getElementById("ultima-atualizacao").textContent = formatarData(demanda.dataAtualizacao);
-    document.getElementById("prazo-finalizacao").textContent = formatarData(demanda.prazoFinalizacao);
-    document.getElementById("responsavel-demanda").textContent = demanda.nome_responsavel;
     document.getElementById("projeto-demanda").textContent = demanda.nome_projeto;
 
     // leva o id para a tela de edição
