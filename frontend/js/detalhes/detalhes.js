@@ -144,11 +144,11 @@ function atualizarBotoes(status, perfil) {
 function preencherDemanda(demanda) {
     const prioridade = document.getElementById("prioridade-demanda");
     prioridade.textContent = demanda.prioridade;
-    prioridade.className = `etiqueta alinhamento-etiqueta prioridade-${paraClasse(demanda.prioridade)}`;
+    prioridade.classList.add(`prioridade-${paraClasse(demanda.prioridade)}`);
     
     const statusDemanda = document.getElementById('status-demanda');
     statusDemanda.textContent = demanda.status;
-    statusDemanda.className = `etiqueta alinhamento-etiqueta status-${paraClasse(demanda.status)}`;
+    statusDemanda.classList.add(`status-${paraClasse(demanda.status)}`);
 
     document.getElementById("numero-demanda").textContent = `Demanda #${demandaId}`;
     document.getElementById("titulo-demanda").textContent = demanda.titulo;
