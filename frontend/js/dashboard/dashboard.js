@@ -1,5 +1,8 @@
 // autor: Guilherme Luis da Silveira
 
+// tela de Dashboard: pede os indicadores ao apiDashboard.js e preenche o HTML com eles.
+// o HTML so traz a estrutura: todo numero e toda linha de tabela vem do banco, pela API
+
 
 // cuidado: sessao.js, apiDashboard.js e este arquivo dividem as mesmas variaveis,
 // por isso os nomes daqui sao especificos da tela (ex.: "Dash" no final)
@@ -119,8 +122,8 @@ function preencherProximasDash(demandas) {
         tr.appendChild(celulaDash(d.tipo));
         tr.appendChild(celulaEtiquetaDash(d.prioridade, "prioridade"));
         tr.appendChild(celulaEtiquetaDash(d.status, "status"));
-        tr.appendChild(celulaDash(d.projeto));
-        tr.appendChild(celulaDash(d.responsavel, "Não atribuído"));
+        tr.appendChild(celulaDash(d.nome_projeto));
+        tr.appendChild(celulaDash(d.nome_responsavel, "Não atribuído"));
         tr.appendChild(celulaDash(formatarDataDash(d.prazoFinalizacao)));
         tbody.appendChild(tr);
     }
@@ -141,6 +144,7 @@ async function carregarDashboard() {
         document.querySelector("#dash-total").textContent = dados.total;
         document.querySelector("#dash-criticas-qtd").textContent = dados.criticasEmAberto.quantidade;
         document.querySelector("#dash-proximas-qtd").textContent = dados.proximasDoPrazo.quantidade;
+        document.querySelector("#dash-atrasadas-qtd").textContent = dados.atrasadas.quantidade;
 
         preencherStatusDash(dados.porStatus);
         preencherDistribuicaoDash("dash-por-prioridade", dados.porPrioridade);
