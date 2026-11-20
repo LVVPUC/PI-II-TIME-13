@@ -23,6 +23,9 @@ const btnConfirmarConcluir = document.getElementById('btn-confirmar-concluir');
 const modalCancelar = new bootstrap.Modal(document.getElementById('modal-cancelar'));
 const btnConfirmarCancelar = document.getElementById('btn-confirmar-cancelar');
 
+// Mensagem de erro em vermelho no topo da página (#erro-detalhes do detalhes.html)
+const avisoErro = document.getElementById('erro-detalhes');
+
 
 // Funções utilitárias 
 
@@ -105,7 +108,32 @@ function limparAviso() {
 }
 
 
-// Funções de tela 
+// Tratamento de erros
+
+// Mostra o erro em vermelho no topo da página, sem redirecionar nem bloquear a tela.
+// 400, 403, 404 e 409 trazem uma mensagem útil do backend; qualquer outro erro (500 ou fetch sem resposta,
+// que não tem status) é tratado como servidor fora.
+function mostrarErroDetalhes(erro) {
+    // 401: sessão expirada ou ninguém logado, vai direto para o login (sem mensagem)
+    if (erro.status === 401) {
+        window.location.href = "../index.html";
+        return;
+    }
+
+    const erroDoCliente = [400, 403, 404, 409].includes(erro.status);
+    avisoErro.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
+    avisoErro.hidden = false;
+    avisoErro.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Some com a mensagem de erro anterior (chamado antes de uma nova ação)
+function limparErroDetalhes() {
+    avisoErro.hidden = true;
+    avisoErro.textContent = "";
+}
+
+
+// Funções de tela
 
 function atualizarBotoes(status, prazo, perfil) {
     const finalizada = status === "Concluída" || status === "Cancelada";
@@ -179,19 +207,8 @@ async function carregarDemanda() {
         atualizarBotoes(demanda.status, demanda.prazoFinalizacao, usuario?.perfil);
         campoComentario.value = ''; // Caso o tenha comentário registrado no campo, ao dar reload na página limpa o campo
     } catch (erro) {
-        // 400 (sem id / id inválido), 403, 404, 500 ou servidor desligado:
-        // 401: sessão expirada ou ninguém logado, vai direto para o login (sem alerta)
-        if (erro.status === 401) {
-            window.location.href = "../index.html";
-            return;
-        }
-        // demais erros: avisa com um alerta do navegador e volta para o dashboard
-        if ([400, 403, 404].includes(erro.status)) {
-            alert(erro.message);
-        } else {
-            alert("Não foi possível conectar ao servidor. Tente novamente.");
-        }
-        window.location.href = "dashboard.html";
+        // 400 (sem id / id inválido), 401, 403, 404, 500 ou servidor desligado
+        mostrarErroDetalhes(erro);
     }
 }
 
@@ -200,15 +217,7 @@ async function carregarComentarios() {
     try {
         comentarios = await comentariosDemanda(demandaId);
     } catch (erro) {
-        // 401: carregarDemanda já redireciona para o login
-        if (erro.status === 401) {
-            return;
-        }
-        if ([400, 403, 404].includes(erro.status)) {
-            alert(erro.message);
-        } else {
-            alert("Não foi possível conectar ao servidor. Tente novamente.");
-        }
+        mostrarErroDetalhes(erro);
         return;
     }
 
@@ -243,15 +252,7 @@ async function carregarHistorico() {
     try {
         historico = await historicoDemanda(demandaId);
     } catch (erro) {
-        // 401: carregarDemanda já redireciona para o login
-        if (erro.status === 401) {
-            return;
-        }
-        if ([400, 403, 404].includes(erro.status)) {
-            alert(erro.message);
-        } else {
-            alert("Não foi possível conectar ao servidor. Tente novamente.");
-        }
+        mostrarErroDetalhes(erro);
         return;
     }
 
@@ -323,6 +324,7 @@ campoComentario.addEventListener('focus', () => {
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    limparErroDetalhes();
     if (validar(campoComentario.value) !== null) {
         atualizarAviso();
         return;
@@ -332,17 +334,15 @@ form.addEventListener('submit', async (event) => {
         await inserirComentario(demandaId, campoComentario.value);
         window.location.reload();
     } catch (erro) {
-        // 401: sessão expirada, vai direto para o login
-        if (erro.status === 401) {
-            window.location.href = "../index.html";
+        // 400 (texto recusado pelo backend): a mensagem aparece junto do campo, como a validação do front
+        if (erro.status === 400) {
+            campoComentario.classList.add("is-invalid");
+            aviso.textContent = erro.message;
+            aviso.className = "invalid-feedback";
             return;
         }
         // o comentário continua no campo, então o usuário pode enviar novamente
-        if ([400, 403, 404].includes(erro.status)) {
-            alert(erro.message);
-        } else {
-            alert("Não foi possível conectar ao servidor. Tente novamente.");
-        }
+        mostrarErroDetalhes(erro);
     }
 });
 
@@ -354,22 +354,15 @@ botaoConcluir.addEventListener('click', () => modalConcluir.show());
 // Botão de confirmar que conclui a demanda realmente
 btnConfirmarConcluir.addEventListener('click', async () => {
     btnConfirmarConcluir.disabled = true; // evita clique duplo enquanto a requisição está em andamento
+    limparErroDetalhes();
     // Se a API falhar, o await lança um erro e o reload() não é executado, ao fazer o catch deixar tentar de novo
     try {
         await concluirDemanda(demandaId);
         window.location.reload();
     } catch (erro) {
-        // 401: sessão expirada, vai direto para o login
-        if (erro.status === 401) {
-            window.location.href = "../index.html";
-            return;
-        }
         btnConfirmarConcluir.disabled = false; // reabilita o botão para tentar de novo
-        if ([400, 403, 404, 409].includes(erro.status)) {
-            alert(erro.message);
-        } else {
-            alert("Não foi possível conectar ao servidor. Tente novamente.");
-        }
+        modalConcluir.hide(); // fecha a confirmação para a mensagem aparecer na página
+        mostrarErroDetalhes(erro);
     }
 });
 
@@ -381,22 +374,15 @@ botaoCancelar.addEventListener('click', () => modalCancelar.show());
 // Botão de confirmar que cancela a demanda realmente
 btnConfirmarCancelar.addEventListener('click', async () => {
     btnConfirmarCancelar.disabled = true; // evita clique duplo enquanto a requisição está em andamento
+    limparErroDetalhes();
     // Se a API falhar, o await lança um erro e o reload() não é executado, ao fazer o catch deixar tentar de novo
     try {
         await cancelarDemanda(demandaId);
         window.location.reload();
     } catch (erro) {
-        // 401: sessão expirada, vai direto para o login
-        if (erro.status === 401) {
-            window.location.href = "../index.html";
-            return;
-        }
         btnConfirmarCancelar.disabled = false; // reabilita o botão para tentar de novo
-        if ([400, 403, 404, 409].includes(erro.status)) {
-            alert(erro.message);
-        } else {
-            alert("Não foi possível conectar ao servidor. Tente novamente.");
-        }
+        modalCancelar.hide();
+        mostrarErroDetalhes(erro);
     }
 });
 
