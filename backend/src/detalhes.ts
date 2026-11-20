@@ -3,6 +3,7 @@
 // Rotas da tela (todas exigem login):
 // GET  /demandas/:id             -> Busca a demanda.               Respostas: 200, 400, 401, 403, 404, 500
 // GET  /demandas/:id/comentarios -> Lista os comentários.          Respostas: 200, 400, 401, 403, 404, 500
+// GET  /demandas/:id/historico   -> Lista o histórico de alterações. Respostas: 200, 400, 401, 403, 404, 500
 // POST /demandas/:id/comentarios -> Cria um comentário.            Respostas: 201, 400, 401, 403, 404, 500
 // PUT  /demandas/:id/concluir    -> Conclui a demanda.             Respostas: 204, 400, 401, 403, 404, 409, 500
 // PUT  /demandas/:id/cancelar    -> Cancela a demanda.             Respostas: 204, 400, 401, 403, 404, 409, 500
@@ -146,6 +147,8 @@ router.get("/demandas/:id/comentarios", exigirLogin, async (req:Request, res:Res
     }
 });
 
+// Lista o histórico de alterações da demanda (status, prioridade, prazo, tipo e responsável), da mais recente para a mais antiga.
+// Para o campo "responsavel" o banco guarda o id do usuário; os LEFT JOIN em Usuario trocam esse id pelo nome.
 router.get("/demandas/:id/historico", exigirLogin, async (req:Request, res:Response, next:NextFunction) => {
     const demandaId = Number(req.params.id);
 
