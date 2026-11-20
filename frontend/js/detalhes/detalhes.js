@@ -142,6 +142,13 @@ function preencherDemanda(demanda) {
         prazoFinalizacao.classList.add("sem-valor");
     }
 
+    const dataConclusao = document.getElementById("data-conclusao");
+    dataConclusao.textContent = formatarData(demanda.dataConclusao, "Não concluída");
+
+    if (formatarData(demanda.dataConclusao, "Não conclúida") === "Não conclúida") {
+        dataConclusao.classList.add("sem-valor")
+    }
+
     const responsavel = document.getElementById("responsavel-demanda");
     
     if (demanda.nome_responsavel === null) {
