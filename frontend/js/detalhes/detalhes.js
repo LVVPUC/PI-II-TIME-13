@@ -1,13 +1,12 @@
 // Autor: Leonardo Varela Vacari
 
-
 // Constantes e elementos do HTML 
 const MINIMO = 20;
 const MAXIMO = 300;
 
-const form = document.querySelector('#form-comentario');
-const campoComentario = document.querySelector('#campo-comentario');
-const aviso = document.querySelector('#aviso');
+const form = document.getElementById('form-comentario');
+const campoComentario = document.getElementById('campo-comentario');
+const aviso = document.getElementById('aviso');
 const botaoConcluir = document.getElementById('botao-concluir');
 const botaoCancelar = document.getElementById('botao-cancelar');
 const botaoEditar = document.getElementById('botao-editar');
@@ -28,7 +27,7 @@ const btnConfirmarCancelar = document.getElementById('btn-confirmar-cancelar');
 // Funções utilitárias 
 
 // "2026-08-10T14:20:00" ou "2026-09-14" -> "10/08/2026" ou "14/09/2026"
-function formatarData(data, texto = "Não Atribuído") {
+function formatarData(data, texto = "Não atribuído") {
     if (!data) {
         return texto;
     }
@@ -125,47 +124,45 @@ function atualizarBotoes(status, prazo, perfil) {
 }
 
 function preencherDemanda(demanda) {
-    const prioridade = document.getElementById("prioridade-demanda");
-    prioridade.textContent = demanda.prioridade;
-    prioridade.classList.add(`prioridade-${paraClasse(demanda.prioridade)}`);
-    
-    const statusDemanda = document.getElementById('status-demanda');
-    statusDemanda.textContent = demanda.status;
-    statusDemanda.classList.add(`status-${paraClasse(demanda.status)}`);
+    // Conteúdo principal
+    document.getElementById("numero-demanda").textContent = `Demanda #${demandaId}`;
+    document.getElementById("titulo-demanda").textContent = demanda.titulo;
+    document.getElementById("descricao-demanda").textContent = demanda.descricao;
 
-    const prazoFinalizacao = document.getElementById("prazo-finalizacao");
-    prazoFinalizacao.textContent = formatarData(demanda.prazoFinalizacao);
-    
-    // 'prazoFinalizacao' é o elemento HTML, não o valor da data.
-    // Por isso, passamos demanda.prazoFinalizacao (o dado real) para formatarData().
-    if (formatarData(demanda.prazoFinalizacao) === "Não Atribuído") {
-        prazoFinalizacao.classList.add("sem-valor");
-    }
-
-    const dataConclusao = document.getElementById("data-conclusao");
-    dataConclusao.textContent = formatarData(demanda.dataConclusao, "Não concluída");
-
-    if (formatarData(demanda.dataConclusao, "Não conclúida") === "Não conclúida") {
-        dataConclusao.classList.add("sem-valor")
-    }
-
+    // Informações laterais
     const responsavel = document.getElementById("responsavel-demanda");
-    
+
     if (demanda.nome_responsavel === null) {
-        responsavel.textContent = "Não Atribuído";
+        responsavel.textContent = "Não atribuído";
         responsavel.classList.add("sem-valor");
     } else {
         responsavel.textContent = demanda.nome_responsavel;
     }
-    
 
-    document.getElementById("numero-demanda").textContent = `Demanda #${demandaId}`;
-    document.getElementById("titulo-demanda").textContent = demanda.titulo;
-    document.getElementById("descricao-demanda").textContent = demanda.descricao;
-    document.getElementById("tipo-demanda").textContent = demanda.tipo;
+    const prioridade = document.getElementById("prioridade-demanda");
+    prioridade.textContent = demanda.prioridade;
+    prioridade.classList.add(`prioridade-${paraClasse(demanda.prioridade)}`);
+
+    const statusDemanda = document.getElementById('status-demanda');
+    statusDemanda.textContent = demanda.status;
+    statusDemanda.classList.add(`status-${paraClasse(demanda.status)}`);
+
     document.getElementById("data-criacao").textContent = formatarData(demanda.dataCriacao);
     document.getElementById("ultima-atualizacao").textContent = formatarData(demanda.dataAtualizacao);
+
+    const prazoFinalizacao = document.getElementById("prazo-finalizacao");
+    prazoFinalizacao.textContent = formatarData(demanda.prazoFinalizacao);
+
+    // 'prazoFinalizacao' é o elemento HTML, não o valor da data.
+    // Por isso, passamos demanda.prazoFinalizacao (o dado real) para formatarData().
+    if (formatarData(demanda.prazoFinalizacao) === "Não atribuído") {
+        prazoFinalizacao.classList.add("sem-valor");
+    }
+
+    document.getElementById("data-conclusao").textContent = formatarData(demanda.dataConclusao, "-");
+
     document.getElementById("projeto-demanda").textContent = demanda.nome_projeto;
+    document.getElementById("tipo-demanda").textContent = demanda.tipo;
 
     // leva o id para a tela de edição
     botaoEditar.href = `edicao.html?id=${encodeURIComponent(demandaId)}`;
