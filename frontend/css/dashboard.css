@@ -58,16 +58,7 @@ h1 {
 
 */
 
-/*
-.menu a {
-    transition: transform 0.15s;
-}
 
-.menu a:hover {
-    transform: translateY(-4px);
-    color: #2d5f8a;
-}
-*/
 
 /*
    Cards de numero (Visao geral e Por Status)
@@ -124,7 +115,7 @@ Forco o mesmo peso normal nos dois para ficarem iguais.
 }
 
 /*
-Cores de alerta dos dois cards do topo. 
+Cores de alerta dos tres cards do topo. 
 */
 .numero-critico {
     color: #c0504d;
@@ -215,7 +206,7 @@ vire uma fileira de linhas cinzas pesadas na leitura.
     overflow: hidden;
 }
 
-/* a largura de cada barra vem inline no HTML (style="width: X%") */
+/* a largura de cada barra vem do dashboard.js*/
 .barra-preenchida {
     display: block;
     height: 100%;

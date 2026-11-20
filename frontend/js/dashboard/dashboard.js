@@ -21,8 +21,8 @@ function formatarDataDash(texto) {
 
 // "Em andamento" vira "em-andamento" e "Crítica" vira "critica",
 // para montar as classes que ja existem no padrao.css (status-em-andamento, prioridade-critica)
-function paraClasseDash(texto) {
-    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ /g, "-");
+function paraClasse(texto) {
+    return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replaceAll(" ", "-");
 }
 
 // cria uma celula <td>; sem valor, mostra o texto cinza do .sem-valor
@@ -42,7 +42,7 @@ function celulaDash(valor, textoSemValor) {
 function celulaEtiquetaDash(valor, prefixo) {
     const td = document.createElement("td");
     const etiqueta = document.createElement("span");
-    etiqueta.className = `etiqueta alinhamento-etiqueta ${prefixo}-${paraClasseDash(valor)}`;
+    etiqueta.className = `etiqueta alinhamento-etiqueta ${prefixo}-${paraClasse(valor)}`;
     etiqueta.textContent = valor;
     td.appendChild(etiqueta);
     return td;

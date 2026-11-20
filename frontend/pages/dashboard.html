@@ -41,7 +41,7 @@
 
                     <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
                     <details class="detalhes-usuario-menu">
-                        <summary class="detalhes-usuario-botao">-</summary>
+                        <summary class="detalhes-usuario-botao">—</summary>
                         <ul class="detalhes-usuario-dropdown shadow">
                             <li><a href="../index.html">Sair</a></li>
                         </ul>
@@ -90,7 +90,7 @@
                 <div class="col-12 col-md-6 col-lg-3">
                     <dl class="card card-numero">
                         <dt class="rotulo">Atrasadas</dt>
-                        <dd class="numero-grande numero-critico" id="dash-atrasadas">-</dd>
+                        <dd class="numero-grande numero-critico" id="dash-atrasadas-qtd">—</dd>
                     </dl>
                 </div>
             </div>
@@ -102,12 +102,11 @@
 
             <div class="row g-3" id="dash-por-status">
 
-                <!-- quando houver backend, o link leva a listagem ja filtrada -->
                 <div class="col-6 col-md">
                     <a href="listagem.html?status=aberta" class="card card-numero card-link" data-categoria="Aberta">
 
                         <span class="rotulo">Aberta</span>
-                        <span class="numero-grande">-</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
@@ -115,7 +114,7 @@
                     <a href="listagem.html?status=em-andamento" class="card card-numero card-link"
                         data-categoria="Em andamento">
                         <span class="rotulo">Em andamento</span>
-                        <span class="numero-grande">-</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
@@ -123,7 +122,7 @@
                     <a href="listagem.html?status=em-revisao" class="card card-numero card-link"
                         data-categoria="Em revisão">
                         <span class="rotulo">Em revisão</span>
-                        <span class="numero-grande">-</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
@@ -131,7 +130,7 @@
                     <a href="listagem.html?status=concluida" class="card card-numero card-link"
                         data-categoria="Concluída">
                         <span class="rotulo">Concluída</span>
-                        <span class="numero-grande">-</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
@@ -139,7 +138,7 @@
                     <a href="listagem.html?status=cancelada" class="card card-numero card-link"
                         data-categoria="Cancelada">
                         <span class="rotulo">Cancelada</span>
-                        <span class="numero-grande">-</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
@@ -156,22 +155,22 @@
                         <a href="listagem.html?prioridade=critica" class="lista-distribuicao-rotulo">Crítica</a>
                         <span class="barra"><span class="barra-preenchida barra-critica"
                                 style="width: 0%;"></span></span>
-                        <span class="lista-distribuicao-valor">-</span>
+                        <span class="lista-distribuicao-valor">—</span>
                     </li>
                     <li data-categoria="Alta">
                         <a href="listagem.html?prioridade=alta" class="lista-distribuicao-rotulo">Alta</a>
                         <span class="barra"><span class="barra-preenchida barra-alta" style="width: 0%;"></span></span>
-                        <span class="lista-distribuicao-valor">-</span>
+                        <span class="lista-distribuicao-valor">—</span>
                     </li>
                     <li data-categoria="Média">
                         <a href="listagem.html?prioridade=media" class="lista-distribuicao-rotulo">Média</a>
                         <span class="barra"><span class="barra-preenchida barra-media" style="width: 0%;"></span></span>
-                        <span class="lista-distribuicao-valor">-</span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
                     <li data-categoria="Baixa">
                         <a href="listagem.html?prioridade=baixa" class="lista-distribuicao-rotulo">Baixa</a>
                         <span class="barra"><span class="barra-preenchida barra-baixa" style="width: 0%;"></span></span>
-                        <span class="lista-distribuicao-valor">-</span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
                 </ul>
             </div>
@@ -182,23 +181,23 @@
                     <li data-categoria="Tarefa">
                         <a href="listagem.html?tipo=tarefa" class="lista-distribuicao-rotulo">Tarefa</a>
                         <span class="barra"><span class="barra-preenchida barra-media" style="width: 0%;"></span></span>
-                        <span class="lista-distribuicao-valor">-</span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
                     <li data-categoria="Defeito">
                         <a href="listagem.html?tipo=defeito" class="lista-distribuicao-rotulo">Defeito</a>
                         <span class="barra"><span class="barra-preenchida barra-critica"
                                 style="width: 0%;"></span></span>
-                        <span class="lista-distribuicao-valor">-</span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
                     <li data-categoria="Melhoria">
                         <a href="listagem.html?tipo=melhoria" class="lista-distribuicao-rotulo">Melhoria</a>
                         <span class="barra"><span class="barra-preenchida barra-alta" style="width: 0%;"></span></span>
-                        <span class="lista-distribuicao-valor">-</span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
                     <li data-categoria="Documentação">
                         <a href="listagem.html?tipo=documentacao" class="lista-distribuicao-rotulo">Documentação</a>
                         <span class="barra"><span class="barra-preenchida barra-baixa" style="width: 0%;"></span></span>
-                        <span class="lista-distribuicao-valor">-</span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
                 </ul>
             </div>
@@ -235,10 +234,7 @@
             </div>
         </section>
 
-        <!--
-        Aqui nenhuma coluna e constante. Retirei "Criada em" e
-        "Projeto".
-        -->
+
         <section class="bloco">
             <h2>Próximas do prazo</h2>
 
