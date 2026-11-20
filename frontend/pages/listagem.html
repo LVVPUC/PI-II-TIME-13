@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="../css/listagem.css">
     <!-- confere quem esta logado, mostra o nome e faz o "Sair" funcionar -->
     <script src="../js/sessao.js" defer></script>
+    <!-- carrega as demandas do servidor; vem DEPOIS do sessao.js porque usa a sessaoAtual dele -->
+    <script src="../js/listagem/listagem.js" defer></script>
 </head>
 
 <!-- a classe pagina-demandas é usada no listagem.css para ajustar só esta tela (ex.: largura do container) -->
@@ -57,46 +59,47 @@
         <div class="demandas-topo">
             <h1 class="demandas-titulo">Demandas</h1>
             <!-- leva para a tela de cadastro -->
-            <a href="cadastro.html" class="btn btn-primario">Nova demanda</a>
+            <a href="cadastro.html" id="botao-nova-demanda" class="btn btn-primario">Nova demanda</a>
         </div>
 
         <!-- linha de filtros: busca por texto e um select para cada campo filtrável -->
         <div class="demandas-filtros">
             <!-- busca textual: quando houver backend, vai para ?busca= (procura no título e na descrição) -->
-            <input class="entrada demandas-busca" type="text" placeholder="Buscar por título ou descrição">
+            <input class="entrada demandas-busca" id="filtro-busca" type="text" placeholder="Buscar por título ou descrição" aria-label="Buscar por título ou descrição">
 
-            <!-- a primeira opção de cada select funciona como rótulo/sem filtro -->
-            <select class="entrada">
-                <option>Status</option>
-                <option>Aberta</option>
-                <option>Em andamento</option>
-                <option>Em revisão</option>
-                <option>Concluída</option>
+            <!-- a primeira opção de cada select (value vazio) funciona como rótulo/sem filtro; os values são os textos que o backend aceita -->
+            <select class="entrada" id="filtro-status" aria-label="Filtrar por status">
+                <option value="">Status</option>
+                <option value="Aberta">Aberta</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Em revisão">Em revisão</option>
+                <option value="Concluída">Concluída</option>
+                <option value="Cancelada">Cancelada</option>
             </select>
 
-            <select class="entrada">
-                <option>Prioridade</option>
-                <option>Baixa</option>
-                <option>Alta</option>
-                <option>Crítica</option>
+            <select class="entrada" id="filtro-prioridade" aria-label="Filtrar por prioridade">
+                <option value="">Prioridade</option>
+                <option value="Baixa">Baixa</option>
+                <option value="Média">Média</option>
+                <option value="Alta">Alta</option>
+                <option value="Crítica">Crítica</option>
             </select>
 
-            <select class="entrada">
-                <option>Tipo</option>
-                <option>Defeito</option>
-                <option>Tarefa</option>
-                <option>Documentação</option>
+            <select class="entrada" id="filtro-tipo" aria-label="Filtrar por tipo">
+                <option value="">Tipo</option>
+                <option value="Tarefa">Tarefa</option>
+                <option value="Defeito">Defeito</option>
+                <option value="Melhoria">Melhoria</option>
+                <option value="Documentação">Documentação</option>
             </select>
 
-            <select class="entrada">
-                <option>Projeto</option>
-                <option>Sistema PI-II</option>
+            <!-- projeto e responsável: o listagem.js preenche as opções (value = id) -->
+            <select class="entrada" id="filtro-projeto" aria-label="Filtrar por projeto">
+                <option value="">Projeto</option>
             </select>
 
-            <select class="entrada">
-                <option>Responsável</option>
-                <option>Ana Souza</option>
-                <option>Bruno Lima</option>
+            <select class="entrada" id="filtro-responsavel" aria-label="Filtrar por responsável">
+                <option value="">Responsável</option>
             </select>
         </div>
 
@@ -106,53 +109,19 @@
                 <!-- cabeçalho da tabela: as colunas com ⇅ são as que terão ordenação (por enquanto só visual) -->
                 <thead>
                     <tr>
-                        <th><span class="demandas-cabecalho-ordenavel">Título <span class="seta-ordenar">⇅</span></span></th>
+                        <th><span class="demandas-cabecalho-ordenavel" data-campo="titulo">Título <span class="seta-ordenar">⇅</span></span></th>
                         <th>Tipo</th>
                         <th>Prioridade</th>
                         <th>Status</th>
                         <th>Projeto</th>
                         <th>Responsável</th>
-                        <th><span class="demandas-cabecalho-ordenavel">Criada em <span class="seta-ordenar">⇅</span></span></th>
-                        <th><span class="demandas-cabecalho-ordenavel">Prazo <span class="seta-ordenar">⇅</span></span></th>
+                        <th><span class="demandas-cabecalho-ordenavel" data-campo="dataCriacao">Criada em <span class="seta-ordenar">⇅</span></span></th>
+                        <th><span class="demandas-cabecalho-ordenavel" data-campo="prazoFinalizacao">Prazo <span class="seta-ordenar">⇅</span></span></th>
                     </tr>
                 </thead>
 
-                <!-- linhas de exemplo: quando houver backend, serão geradas a partir de GET /demandas -->
-                <tbody>
-                    <!-- demanda 1: o título é um link para a tela de detalhes, passando o id na URL (?id=) -->
-                    <tr>
-                        <td><a href="detalhes.html?id=1" class="demandas-link">Corrigir login expirando</a></td>
-                        <td>Defeito</td>
-                        <!-- etiqueta: as classes prioridade-* e status-* vêm do padrao.css e definem a cor -->
-                        <td><span class="etiqueta alinhamento-etiqueta prioridade-critica">Crítica</span></td>
-                        <td><span class="etiqueta alinhamento-etiqueta status-em-andamento">Em andamento</span></td>
-                        <td>Sistema PI-II</td>
-                        <td>Ana Souza</td>
-                        <td>12/08/2026</td>
-                        <td>02/09/2026</td>
-                    </tr>
-                    <tr>
-                        <td><a href="detalhes.html?id=2" class="demandas-link">Tela de dashboard</a></td>
-                        <td>Tarefa</td>
-                        <td><span class="etiqueta alinhamento-etiqueta prioridade-alta">Alta</span></td>
-                        <td><span class="etiqueta alinhamento-etiqueta status-em-revisao">Em revisão</span></td>
-                        <td>Sistema PI-II</td>
-                        <td>Bruno Lima</td>
-                        <td>10/08/2026</td>
-                        <td>28/08/2026</td>
-                    </tr>
-                    <!-- demanda sem responsável e sem prazo: mostra "Não atribuído" apagado (sem-valor) e "—" no prazo -->
-                    <tr>
-                        <td><a href="detalhes.html?id=3" class="demandas-link">Atualizar README</a></td>
-                        <td>Documentação</td>
-                        <td><span class="etiqueta alinhamento-etiqueta prioridade-baixa">Baixa</span></td>
-                        <td><span class="etiqueta alinhamento-etiqueta status-aberta">Aberta</span></td>
-                        <td>Sistema PI-II</td>
-                        <td class="sem-valor">Não atribuído</td>
-                        <td>15/08/2026</td>
-                        <td>—</td>
-                    </tr>
-                </tbody>
+                <!-- as linhas são geradas pelo listagem.js a partir de GET /demandas -->
+                <tbody id="corpo-tabela"></tbody>
             </table>
         </div>
     </main>
