@@ -19,6 +19,9 @@
     <link rel="stylesheet" href="../css/dashboard.css">
     <!-- confere quem esta logado, mostra o nome e faz o "Sair" funcionar -->
     <script src="../js/sessao.js" defer></script>
+    <!-- JS do Bootstrap: que usa "new bootstrap.Modal" (mesmo padrao do detalhes.html) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+
     <script src="../js/dashboard/apiDashboard.js" defer></script>
     <script src="../js/dashboard/dashboard.js" defer></script>
 </head>
@@ -66,32 +69,36 @@
             <div class="row g-3">
 
                 <div class="col-12 col-md-6 col-lg-3">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Total</dt>
-                        <dd class="numero-grande" id="dash-total">–</dd>
-                    </dl>
+                    <a href="listagem.html" class="card card-numero card-link">
+                        <span class="rotulo">Total</span>
+                        <span class="numero-grande" id="dash-total">—</span>
+                    </a>
+
                 </div>
 
                 <div class="col-12 col-md-6 col-lg-3">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Críticas em aberto</dt>
-                        <dd class="numero-grande numero-critico" id="dash-criticas-qtd">–</dd>
-                    </dl>
+                    <button type="button" class="card card-numero card-link card-botao" data-lista="criticasEmAberto"
+                        data-titulo="Críticas em aberto">
+                        <span class="rotulo">Críticas em aberto</span>
+                        <span class="numero-grande numero-critico" id="dash-criticas-qtd">—</span>
+                    </button>
                 </div>
 
                 <div class="col-12 col-md-6 col-lg-3">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Próximas do prazo</dt>
-                        <dd class="numero-grande numero-alerta" id="dash-proximas-qtd">–</dd>
-                        <dd class="nota-card">vencem nos próximos 7 dias</dd>
-                    </dl>
+                    <button type="button" class="card card-numero card-link card-botao" data-lista="proximasDoPrazo"
+                        data-titulo="Próximas do prazo (vencem nos próximos 7 dias)">
+                        <span class="rotulo">Próximas do prazo</span>
+                        <span class="numero-grande numero-alerta" id="dash-proximas-qtd">—</span>
+                        <span class="nota-card">vencem nos próximos 7 dias</span>
+                    </button>
                 </div>
 
                 <div class="col-12 col-md-6 col-lg-3">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Atrasadas</dt>
-                        <dd class="numero-grande numero-critico" id="dash-atrasadas-qtd">—</dd>
-                    </dl>
+                    <button type="button" class="card card-numero card-link card-botao" data-lista="atrasadas"
+                        data-titulo="Atrasadas">
+                        <span class="rotulo">Atrasadas</span>
+                        <span class="numero-grande numero-critico" id="dash-atrasadas-qtd">—</span>
+                    </button>
                 </div>
             </div>
         </section>
@@ -127,10 +134,12 @@
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="listagem.html?status=concluida" class="card card-numero card-link"
+                    <a href="listagem.html?status=concluida" class="card card-numero card-link card-com-dica"
                         data-categoria="Concluída">
                         <span class="rotulo">Concluída</span>
                         <span class="numero-grande">—</span>
+                        <!-- escondida; aparece so com o mouse em cima do card (ver .card-com-dica:hover no css) -->
+                        <span class="dica-card" id="dash-dica-concluidas"></span>
                     </a>
                 </div>
 
@@ -204,63 +213,43 @@
 
         </div>
 
-        <!-- Listas de detalhe, em largura total  -->
-
-        <!--
-        Colunas Prioridade e Status foram retiradas: nesta lista as
-        duas sao sempre Critica e Aberta, entao nao informam nada.
-        -->
-        <section class="bloco">
-            <h2>Críticas em aberto</h2>
-
-            <div class="table-responsive">
-                <table class="tabela-demandas">
-                    <thead>
-                        <tr>
-                            <th class="coluna-titulo">Título</th>
-                            <th>Tipo</th>
-                            <th>Projeto</th>
-                            <th>Responsável</th>
-                            <th>Criada em</th>
-                            <th>Prazo</th>
-                        </tr>
-                    </thead>
-                    <tbody id="dash-tabela-criticas">
-                        <tr>
-                            <td colspan="6" class="sem-valor">Carregando...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-
-        <section class="bloco">
-            <h2>Próximas do prazo</h2>
-
-            <div class="table-responsive">
-                <table class="tabela-demandas">
-                    <thead>
-                        <tr>
-                            <th class="coluna-titulo">Título</th>
-                            <th>Tipo</th>
-                            <th>Prioridade</th>
-                            <th>Status</th>
-                            <th>Projeto</th>
-                            <th>Responsável</th>
-                            <th>Prazo</th>
-                        </tr>
-                    </thead>
-                    <tbody id="dash-tabela-proximas">
-                        <tr>
-                            <td colspan="7" class="sem-valor">Carregando...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
     </main>
+
+    <!--
+Modal unico, reaproveitado pelos 3 cards do topo.
+Fica escondido ate o dashboard.js chamar modalListaDash.show();
+o titulo e as linhas da tabela sao trocados conforme o card clicado.
+-->
+    <div class="modal fade" id="modal-lista-dash" tabindex="-1" aria-labelledby="modal-lista-titulo" aria-hidden="true">
+        <!-- modal-xl: caixa larga para a tabela; modal-dialog-scrollable: lista grande rola dentro da caixa -->
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modal-lista-titulo">Demandas</h2>
+                    <!-- data-bs-dismiss="modal": o Bootstrap fecha sozinho ao clicar -->
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="tabela-demandas">
+                            <thead>
+                                <tr>
+                                    <th class="coluna-titulo">Título</th>
+                                    <th>Tipo</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>Projeto</th>
+                                    <th>Responsável</th>
+                                    <th>Prazo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-tabela-modal"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </body>
 
