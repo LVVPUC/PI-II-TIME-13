@@ -144,10 +144,6 @@ router.get("/dashboard", exigirLogin, async (req: Request, res: Response, next: 
             .filter(d => naoFinalizada(d) && d.prazoFinalizacao !== null && d.prazoFinalizacao < hoje)
             .sort(compararPorPrazo);
 
-        // secundario: nao finalizadas, sem prazo, com prioridade Critica ou Alta
-        const semPrazoPrioritarias = demandas.filter(d => naoFinalizada(d) && d.prazoFinalizacao === null
-            && (d.prioridade === "Crítica" || d.prioridade === "Alta"));
-
         // secundario: concluidas com prazo, separadas em dentro e fora do prazo
         const concluidasComPrazo = demandas.filter(d => d.status === "Concluída" && d.prazoFinalizacao !== null && d.dataConclusao !== null);
         const concluidasDentro = concluidasComPrazo.filter(concluidaNoPrazo);
@@ -162,7 +158,6 @@ router.get("/dashboard", exigirLogin, async (req: Request, res: Response, next: 
             criticasEmAberto: comQuantidade(criticasEmAberto),
             proximasDoPrazo: comQuantidade(proximasDoPrazo),
             atrasadas: comQuantidade(atrasadas),
-            semPrazoPrioritarias: comQuantidade(semPrazoPrioritarias),
             concluidas: {
                 dentroDoPrazo: comQuantidade(concluidasDentro),
                 foraDoPrazo: comQuantidade(concluidasFora)
