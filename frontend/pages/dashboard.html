@@ -19,6 +19,11 @@
     <link rel="stylesheet" href="../css/dashboard.css">
     <!-- confere quem esta logado, mostra o nome e faz o "Sair" funcionar -->
     <script src="../js/sessao.js" defer></script>
+    <!-- JS do Bootstrap: que usa "new bootstrap.Modal" (mesmo padrao do detalhes.html) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+
+    <script src="../js/dashboard/apiDashboard.js" defer></script>
+    <script src="../js/dashboard/dashboard.js" defer></script>
 </head>
 
 <body>
@@ -29,7 +34,8 @@
                 <div class="cabecalho">
                     <div class="marca">
                         <span class="marca-simbolo"></span>
-Farol                    </div>
+                        Farol
+                    </div>
 
                     <nav class="menu">
                         <a href="dashboard.html" class="ativo">Dashboard</a>
@@ -38,7 +44,7 @@ Farol                    </div>
 
                     <!--detais e summary criam um componente interativo para mostrar e ocultar conteúdos, sem precisar de JS-->
                     <details class="detalhes-usuario-menu">
-                        <summary class="detalhes-usuario-botao">Ana Souza</summary>
+                        <summary class="detalhes-usuario-botao">—</summary>
                         <ul class="detalhes-usuario-dropdown shadow">
                             <li><a href="../index.html">Sair</a></li>
                         </ul>
@@ -56,32 +62,44 @@ Farol                    </div>
 
         <h1>Visão geral</h1>
 
+        <p id="dash-erro" class="aviso-erro" role="alert" hidden></p>
+
         <!-- Numeros principais -->
         <section class="bloco">
             <div class="row g-3">
 
-                <div class="col-12 col-md-4">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Total</dt>
-                        <dd class="numero-grande">42</dd>
-                    </dl>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <a href="listagem.html" class="card card-numero card-link">
+                        <span class="rotulo">Total</span>
+                        <span class="numero-grande" id="dash-total">—</span>
+                    </a>
+
                 </div>
 
-                <div class="col-12 col-md-4">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Críticas em aberto</dt>
-                        <dd class="numero-grande numero-critico">3</dd>
-                    </dl>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <button type="button" class="card card-numero card-link card-botao" data-lista="criticasEmAberto"
+                        data-titulo="Críticas em aberto">
+                        <span class="rotulo">Críticas em aberto</span>
+                        <span class="numero-grande numero-critico" id="dash-criticas-qtd">—</span>
+                    </button>
                 </div>
 
-                <div class="col-12 col-md-4">
-                    <dl class="card card-numero">
-                        <dt class="rotulo">Próximas do prazo</dt>
-                        <dd class="numero-grande numero-alerta">5</dd>
-                        <dd class="nota-card">com menos de 7 dias do vencimento</dd>
-                    </dl>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <button type="button" class="card card-numero card-link card-botao" data-lista="proximasDoPrazo"
+                        data-titulo="Próximas do prazo (vencem nos próximos 7 dias)">
+                        <span class="rotulo">Próximas do prazo</span>
+                        <span class="numero-grande numero-alerta" id="dash-proximas-qtd">—</span>
+                        <span class="nota-card">vencem nos próximos 7 dias</span>
+                    </button>
                 </div>
 
+                <div class="col-12 col-md-6 col-lg-3">
+                    <button type="button" class="card card-numero card-link card-botao" data-lista="atrasadas"
+                        data-titulo="Atrasadas">
+                        <span class="rotulo">Atrasadas</span>
+                        <span class="numero-grande numero-critico" id="dash-atrasadas-qtd">—</span>
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -89,47 +107,47 @@ Farol                    </div>
         <section class="bloco">
             <h2>Por Status</h2>
 
-            <div class="row g-3">
+            <div class="row g-3" id="dash-por-status">
 
-                <!-- quando houver backend, o link leva a listagem ja filtrada -->
                 <div class="col-6 col-md">
-                    <a href="listagem.html?status=aberta"
-                        class="card card-numero card-link">
+                    <a href="listagem.html?status=aberta" class="card card-numero card-link" data-categoria="Aberta">
 
                         <span class="rotulo">Aberta</span>
-                        <span class="numero-grande">12</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="listagem.html?status=em-andamento"
-                        class="card card-numero card-link">
+                    <a href="listagem.html?status=em-andamento" class="card card-numero card-link"
+                        data-categoria="Em andamento">
                         <span class="rotulo">Em andamento</span>
-                        <span class="numero-grande">14</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="listagem.html?status=em-revisao"
-                        class="card card-numero card-link">
+                    <a href="listagem.html?status=em-revisao" class="card card-numero card-link"
+                        data-categoria="Em revisão">
                         <span class="rotulo">Em revisão</span>
-                        <span class="numero-grande">6</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="listagem.html?status=concluida"
-                        class="card card-numero card-link">
+                    <a href="listagem.html?status=concluida" class="card card-numero card-link card-com-dica"
+                        data-categoria="Concluída">
                         <span class="rotulo">Concluída</span>
-                        <span class="numero-grande">8</span>
+                        <span class="numero-grande">—</span>
+                        <!-- escondida; aparece so com o mouse em cima do card (ver .card-com-dica:hover no css) -->
+                        <span class="dica-card" id="dash-dica-concluidas"></span>
                     </a>
                 </div>
 
                 <div class="col-6 col-md">
-                    <a href="listagem.html?status=cancelada"
-                        class="card card-numero card-link">
+                    <a href="listagem.html?status=cancelada" class="card card-numero card-link"
+                        data-categoria="Cancelada">
                         <span class="rotulo">Cancelada</span>
-                        <span class="numero-grande">2</span>
+                        <span class="numero-grande">—</span>
                     </a>
                 </div>
 
@@ -141,195 +159,97 @@ Farol                    </div>
 
             <div class="col-12 col-md-6">
                 <h2>Por Prioridade</h2>
-                <ul class="lista-distribuicao">
-                    <li>
-                        <a href="listagem.html?prioridade=critica"
-                            class="lista-distribuicao-rotulo">Crítica</a>
+                <ul class="lista-distribuicao" id="dash-por-prioridade">
+                    <li data-categoria="Crítica">
+                        <a href="listagem.html?prioridade=critica" class="lista-distribuicao-rotulo">Crítica</a>
                         <span class="barra"><span class="barra-preenchida barra-critica"
-                                style="width: 18%;"></span></span>
-                        <span class="lista-distribuicao-valor">3</span>
+                                style="width: 0%;"></span></span>
+                        <span class="lista-distribuicao-valor">—</span>
                     </li>
-                    <li>
-                        <a href="listagem.html?prioridade=alta"
-                            class="lista-distribuicao-rotulo">Alta</a>
-                        <span class="barra"><span class="barra-preenchida barra-alta" style="width: 82%;"></span></span>
-                        <span class="lista-distribuicao-valor">14</span>
+                    <li data-categoria="Alta">
+                        <a href="listagem.html?prioridade=alta" class="lista-distribuicao-rotulo">Alta</a>
+                        <span class="barra"><span class="barra-preenchida barra-alta" style="width: 0%;"></span></span>
+                        <span class="lista-distribuicao-valor">—</span>
                     </li>
-                    <li>
-                        <a href="listagem.html?prioridade=media"
-                            class="lista-distribuicao-rotulo">Média</a>
-                        <span class="barra"><span class="barra-preenchida barra-media"
-                                style="width: 100%;"></span></span>
-                        <span class="lista-distribuicao-valor">17</span>
+                    <li data-categoria="Média">
+                        <a href="listagem.html?prioridade=media" class="lista-distribuicao-rotulo">Média</a>
+                        <span class="barra"><span class="barra-preenchida barra-media" style="width: 0%;"></span></span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
-                    <li>
-                        <a href="listagem.html?prioridade=baixa"
-                            class="lista-distribuicao-rotulo">Baixa</a>
-                        <span class="barra"><span class="barra-preenchida barra-baixa"
-                                style="width: 47%;"></span></span>
-                        <span class="lista-distribuicao-valor">8</span>
+                    <li data-categoria="Baixa">
+                        <a href="listagem.html?prioridade=baixa" class="lista-distribuicao-rotulo">Baixa</a>
+                        <span class="barra"><span class="barra-preenchida barra-baixa" style="width: 0%;"></span></span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
                 </ul>
             </div>
 
             <div class="col-12 col-md-6">
                 <h2>Por Tipo</h2>
-                <ul class="lista-distribuicao">
-                    <li>
-                        <a href="listagem.html?tipo=tarefa"
-                            class="lista-distribuicao-rotulo">Tarefa</a>
-                        <span class="barra"><span class="barra-preenchida barra-media"
-                                style="width: 100%;"></span></span>
-                        <span class="lista-distribuicao-valor">20</span>
+                <ul class="lista-distribuicao" id="dash-por-tipo">
+                    <li data-categoria="Tarefa">
+                        <a href="listagem.html?tipo=tarefa" class="lista-distribuicao-rotulo">Tarefa</a>
+                        <span class="barra"><span class="barra-preenchida barra-media" style="width: 0%;"></span></span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
-                    <li>
-                        <a href="listagem.html?tipo=defeito"
-                            class="lista-distribuicao-rotulo">Defeito</a>
+                    <li data-categoria="Defeito">
+                        <a href="listagem.html?tipo=defeito" class="lista-distribuicao-rotulo">Defeito</a>
                         <span class="barra"><span class="barra-preenchida barra-critica"
-                                style="width: 55%;"></span></span>
-                        <span class="lista-distribuicao-valor">11</span>
+                                style="width: 0%;"></span></span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
-                    <li>
-                        <a href="listagem.html?tipo=melhoria"
-                            class="lista-distribuicao-rotulo">Melhoria</a>
-                        <span class="barra"><span class="barra-preenchida barra-alta" style="width: 40%;"></span></span>
-                        <span class="lista-distribuicao-valor">8</span>
+                    <li data-categoria="Melhoria">
+                        <a href="listagem.html?tipo=melhoria" class="lista-distribuicao-rotulo">Melhoria</a>
+                        <span class="barra"><span class="barra-preenchida barra-alta" style="width: 0%;"></span></span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
-                    <li>
-                        <a href="listagem.html?tipo=documentacao"
-                            class="lista-distribuicao-rotulo">Documentação</a>
-                        <span class="barra"><span class="barra-preenchida barra-baixa"
-                                style="width: 15%;"></span></span>
-                        <span class="lista-distribuicao-valor">3</span>
+                    <li data-categoria="Documentação">
+                        <a href="listagem.html?tipo=documentacao" class="lista-distribuicao-rotulo">Documentação</a>
+                        <span class="barra"><span class="barra-preenchida barra-baixa" style="width: 0%;"></span></span>
+                        <span class="lista-distribuicao-valor">–</span>
                     </li>
                 </ul>
             </div>
 
         </div>
 
-        <!-- Listas de detalhe, em largura total  -->
-
-        <!--
-        Colunas Prioridade e Status foram retiradas: nesta lista as
-        duas sao sempre Critica e Aberta, entao nao informam nada.
-        -->
-        <section class="bloco">
-            <h2>Críticas em aberto</h2>
-
-            <div class="table-responsive">
-                <table class="tabela-demandas">
-                    <thead>
-                        <tr>
-                            <th class="coluna-titulo">Título</th>
-                            <th>Tipo</th>
-                            <th>Projeto</th>
-                            <th>Responsável</th>
-                            <th>Criada em</th>
-                            <th>Prazo</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><a href="detalhes.html">Falha ao salvar comentário</a></td>
-                            <td>Defeito</td>
-                            <td>Sistema PI-II</td>
-                            <td class="sem-valor">Não atribuído</td>
-                            <td>28/08/2026</td>
-                            <td>15/09/2026</td>
-                        </tr>
-                        <tr>
-                            <td><a href="detalhes.html">Erro ao gerar histórico de alterações</a></td>
-                            <td>Defeito</td>
-                            <td>Sistema PI-II</td>
-                            <td>Bruno Lima</td>
-                            <td>01/09/2026</td>
-                            <td>17/09/2026</td>
-                        </tr>
-                        <tr>
-                            <td><a href="detalhes.html">Validação de feriado bloqueando cadastro</a></td>
-                            <td>Defeito</td>
-                            <td>Sistema PI-II</td>
-                            <td>Ana Souza</td>
-                            <td>03/09/2026</td>
-                            <td>20/09/2026</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!--
-        Aqui nenhuma coluna e constante. Retirei "Criada em" e
-        "Projeto".
-        -->
-        <section class="bloco">
-            <h2>Próximas do prazo</h2>
-
-            <div class="table-responsive">
-                <table class="tabela-demandas">
-                    <thead>
-                        <tr>
-                            <th class="coluna-titulo">Título</th>
-                            <th>Tipo</th>
-                            <th>Prioridade</th>
-                            <th>Status</th>
-                            <th>Projeto</th>
-                            <th>Responsável</th>
-                            <th>Prazo</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><a href="detalhes.html">Corrigir login expirando</a></td>
-                            <td>Defeito</td>
-                            <td><span class="etiqueta alinhamento-etiqueta prioridade-alta">Alta</span></td>
-                            <td><span class="etiqueta alinhamento-etiqueta status-em-andamento">Em andamento</span></td>
-                            <td>Sistema PI-II</td>
-                            <td>Ana Souza</td>
-                            <td>12/09/2026</td>
-                        </tr>
-                        <tr>
-                            <td><a href="detalhes.html">Falha ao salvar comentário</a></td>
-                            <td>Defeito</td>
-                            <td><span class="etiqueta alinhamento-etiqueta prioridade-critica">Crítica</span></td>
-                            <td><span class="etiqueta alinhamento-etiqueta status-aberta">Aberta</span></td>
-                            <td>Sistema PI-II</td>
-                            <td class="sem-valor">Não atribuído</td>
-                            <td>15/09/2026</td>
-                        </tr>
-                        <tr>
-                            <td><a href="detalhes.html">Documentar rotas da API</a></td>
-                            <td>Documentação</td>
-                            <td><span class="etiqueta alinhamento-etiqueta prioridade-media">Média</span></td>
-                            <td><span class="etiqueta alinhamento-etiqueta status-em-revisao">Em revisão</span></td>
-                            <td>Sistema PI-II</td>
-                            <td>Carla Ferreira</td>
-                            <td>16/09/2026</td>
-                        </tr>
-                        <tr>
-                            <td><a href="detalhes.html">Erro ao gerar histórico de alterações</a></td>
-                            <td>Defeito</td>
-                            <td><span class="etiqueta alinhamento-etiqueta prioridade-critica">Crítica</span></td>
-                            <td><span class="etiqueta alinhamento-etiqueta status-aberta">Aberta</span></td>
-                            <td>Sistema PI-II</td>
-                            <td>Bruno Lima</td>
-                            <td>17/09/2026</td>
-                        </tr>
-                        <tr>
-                            <td><a href="detalhes.html">Exportar relatório de demandas</a></td>
-                            <td>Melhoria</td>
-                            <td><span class="etiqueta alinhamento-etiqueta prioridade-baixa">Baixa</span></td>
-                            <td><span class="etiqueta alinhamento-etiqueta status-em-andamento">Em andamento</span></td>
-                            <td>Sistema PI-II</td>
-                            <td>Carla Ferreira</td>
-                            <td>19/09/2026</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
     </main>
+
+    <!--
+Modal unico, reaproveitado pelos 3 cards do topo.
+Fica escondido ate o dashboard.js chamar modalListaDash.show();
+o titulo e as linhas da tabela sao trocados conforme o card clicado.
+-->
+    <div class="modal fade" id="modal-lista-dash" tabindex="-1" aria-labelledby="modal-lista-titulo" aria-hidden="true">
+        <!-- modal-xl: caixa larga para a tabela; modal-dialog-scrollable: lista grande rola dentro da caixa -->
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modal-lista-titulo">Demandas</h2>
+                    <!-- data-bs-dismiss="modal": o Bootstrap fecha sozinho ao clicar -->
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="tabela-demandas">
+                            <thead>
+                                <tr>
+                                    <th class="coluna-titulo">Título</th>
+                                    <th>Tipo</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>Projeto</th>
+                                    <th>Responsável</th>
+                                    <th>Prazo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-tabela-modal"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </body>
 

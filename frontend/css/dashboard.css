@@ -58,16 +58,7 @@ h1 {
 
 */
 
-/*
-.menu a {
-    transition: transform 0.15s;
-}
 
-.menu a:hover {
-    transform: translateY(-4px);
-    color: #2d5f8a;
-}
-*/
 
 /*
    Cards de numero (Visao geral e Por Status)
@@ -80,6 +71,7 @@ outros dois, porque cada card so cresce ate o proprio conteudo.
 O flex column + justify-content centraliza o conteudo na sobra.
 */
 .card-numero {
+    text-decoration: none;
     margin: 0;
     height: 100%;
     display: flex;
@@ -124,7 +116,7 @@ Forco o mesmo peso normal nos dois para ficarem iguais.
 }
 
 /*
-Cores de alerta dos dois cards do topo. 
+Cores de alerta dos tres cards do topo. 
 */
 .numero-critico {
     color: #c0504d;
@@ -215,7 +207,7 @@ vire uma fileira de linhas cinzas pesadas na leitura.
     overflow: hidden;
 }
 
-/* a largura de cada barra vem inline no HTML (style="width: X%") */
+/* a largura de cada barra vem do dashboard.js*/
 .barra-preenchida {
     display: block;
     height: 100%;
@@ -298,4 +290,64 @@ vire uma fileira de linhas cinzas pesadas na leitura.
 .sem-valor {
     color: #8b949e;
     font-style: italic;
+}
+
+/* mensagem de erro vinda da API (ex.: 401, 500) ou servidor desligado */
+.aviso-erro {
+    color: #dc3545;
+    background-color: #fff5f5;
+    border: 1px solid #dc3545;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+}
+
+/*
+Cards do topo que sao <button> (abrem o modal).
+O navegador da ao botao fonte, cor e fundo proprios; aqui ele fica igual aos cards que sao <a>.
+*/
+.card-botao {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* titulo do modal no mesmo tamanho dos titulos de bloco da tela */
+.modal-title {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/*
+Dica do card Concluida: escondida, aparece com o mouse em cima.
+position: absolute tira a dica do fluxo da pagina: ela aparece por cima, logo abaixo do card,
+sem empurrar nada. Se ficasse dentro do card, o card cresceria e a fileira inteira "pularia".
+O position: relative no card faz a dica se posicionar em relacao a ele (e nao a pagina toda).
+*/
+.card-com-dica {
+    position: relative;
+}
+
+.dica-card {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    /* centraliza a dica embaixo do card */
+    margin-top: 8px;
+    padding: 6px 10px;
+    background-color: #1e2530;
+    color: #ffffff;
+    font-size: 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    z-index: 10;
+    /* fica por cima dos blocos de baixo */
+}
+
+/* mesmo :hover que troca a cor da linha da tabela, aqui mostrando a dica */
+.card-com-dica:hover .dica-card {
+    display: block;
 }
