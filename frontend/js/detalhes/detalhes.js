@@ -27,45 +27,27 @@ const btnConfirmarCancelar = document.getElementById('btn-confirmar-cancelar');
 
 // Funções utilitárias 
 
-// "2026-08-10T14:20:00" ou "2026-09-14" -> "10/08/2026"
-// cortar o texto evita o new Date(), que leria "2026-09-14" como UTC e poderia mostrar o dia anterior
-function formatarData(texto) {
-    if (!texto) {
-        return "Não atribuído";
+// "2026-08-10T14:20:00" ou "2026-09-14" -> "10/08/2026" ou "14/09/2026"
+function formatarData(data, texto = "Não Atribuído") {
+    if (!data) {
+        return texto;
     }
-    
-    const dataObj = new Date(texto);
-    
-    // string que já vem formatada, utilizado aqui pois formata datas isoladas
-    const formatadorData = dataObj.toLocaleString('pt-BR', {
-        day: "2-digit",
-        month: "2-digit",
-        year: "2-digit"
-    });
-    
-    const data = formatadorData.replace(',', '');
-    return data;
+
+    // Pega apenas a parte da data ("2026-09-14") e separa em [ano, mes, dia]
+    const [ano, mes, dia] = data.slice(0, 10).split('-');
+
+    return `${dia}/${mes}/${ano}`;
 }
 
-function formatarDataHora(texto) {
-    if (!texto) {
-        return "-";
+function formatarDataHora(data, texto = "Sem horário registrado") {
+    if (!data) {
+        return texto;
     }
     
-    const dataHoraObj = new Date(texto);
-    
-    // objeto formatador, precisa do .format(), útil aqui pois é uma lista de comentários
-    const formatadorDataHora = new Intl.DateTimeFormat('pt-BR', {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-    });
-    
-    const dataHora = formatadorDataHora.format(dataHoraObj).replace(',', '');
-    return dataHora;
+    // Aqui o regex é necessário pois o split só aceita um separador por vez
+    const [ano, mes, dia, hora, minuto] = data.slice(0, 16).split(/[-T:]/);
+
+    return `${dia}/${mes}/${ano} ${hora}:${minuto}`
 }
 
 // "Em revisão" -> "em-revisao", "Crítica" -> "critica" (bate com as classes do padrao.css)
@@ -156,14 +138,14 @@ function preencherDemanda(demanda) {
     
     // 'prazoFinalizacao' é o elemento HTML, não o valor da data.
     // Por isso, passamos demanda.prazoFinalizacao (o dado real) para formatarData().
-    if (formatarData(demanda.prazoFinalizacao) === "Não atribuído") {
+    if (formatarData(demanda.prazoFinalizacao) === "Não Atribuído") {
         prazoFinalizacao.classList.add("sem-valor");
     }
 
     const responsavel = document.getElementById("responsavel-demanda");
     
     if (demanda.nome_responsavel === null) {
-        responsavel.textContent = "Não atribuído";
+        responsavel.textContent = "Não Atribuído";
         responsavel.classList.add("sem-valor");
     } else {
         responsavel.textContent = demanda.nome_responsavel;
@@ -291,8 +273,12 @@ async function carregarHistorico() {
             partes = [" atribuiu o responsável de ", negrito(anterior), " para ", negrito(novo)];
         } else if (alteracao.campo_alterado === "status") {
             partes = [" alterou o status de ", negrito(alteracao.valor_anterior), " para ", negrito(alteracao.valor_novo)];
-        } else {
+        } else if (alteracao.campo_alterado === "prioridade") {
             partes = [" alterou a prioridade de ", negrito(alteracao.valor_anterior), " para ", negrito(alteracao.valor_novo)];
+        } else if (alteracao.campo_alterado === "prazo") {
+            partes = [" alterou o prazo de ", negrito(formatarData(alteracao.valor_anterior, "Sem Prazo")), " para ", negrito(formatarData(alteracao.valor_novo, "Sem Prazo"))];
+        } else if (alteracao.campo_alterado === "tipo") {
+            partes = [" alterou o tipo de ", negrito(alteracao.valor_anterior), " para ", negrito(alteracao.valor_novo)];
         }
 
         // O "..." (spread) abre o array e passa cada item como argumento separado do append,
