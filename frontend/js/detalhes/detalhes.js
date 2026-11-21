@@ -391,3 +391,16 @@ btnConfirmarCancelar.addEventListener('click', async () => {
 carregarDemanda();
 carregarComentarios();
 carregarHistorico();
+// Botão voltar: retorna à listagem preservando a query (filtros/página) da URL anterior
+document.getElementById('btn-voltar').addEventListener('click', (e) => {
+    // Cancela o href fixo ("listagem.html"), que abriria a listagem sem a query
+    e.preventDefault();
+
+    // Volta uma entrada no histórico do navegador, mantendo a URL anterior com a query
+    // Se não há histórico (página aberta direto por link), usa a listagem sem filtros
+    if (history.length > 1) {
+        history.back();
+    } else {
+        window.location.href = 'listagem.html';
+    }
+});
