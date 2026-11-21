@@ -1,3 +1,6 @@
+// Autor: Arquivo pego da aula do professor José Guilherme Picolo
+
+
 import oracledb from "oracledb";
 import "dotenv/config";
 
