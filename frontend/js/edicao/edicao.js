@@ -15,6 +15,7 @@ const campoPrazo = document.querySelector("#prazo-finalizacao");
 const campoStatus = document.querySelector("#select-status");
 const statusFinal = document.querySelector("#status-final");
 const avisoEdicao = document.querySelector("#aviso-edicao");
+const avisoErroEdicao = document.querySelector("#erro-edicao");
 const confirmacaoEdicao = new bootstrap.Modal(document.querySelector("#confirmacao-edicao"));
 const botaoConfirmar = document.querySelector("#confirmar-edicao");
 const botaoSalvar = formulario.querySelector('button[type="submit"]');
@@ -34,15 +35,43 @@ let statusOriginal = "";
 // Um prazo que já venceu pode permanecer igual durante a edição de outros campos.
 let prazoOriginal = "";
 
-function mostrarErroEdicao(erro) {
+function mostrarErroEdicao(erro, erroDeFormulario = false) {
     if (erro.status === 401) {
         window.location.href = "../index.html";
         return;
     }
-    const mensagem = erro instanceof TypeError ? "Não foi possível conectar ao servidor. Tente novamente." : erro.message;
-    avisoEdicao.textContent = mensagem;
-    window.alert(mensagem);
-    window.location.href = "dashboard.html";
+    // Somente erros de gravação são associados aos campos; erros de carga ficam no topo.
+    if (erroDeFormulario && [400, 409].includes(erro.status)) {
+        const campos = [
+            [/^Título/i, campoTitulo, erroTitulo],
+            [/^Descrição/i, campoDescricao, erroDescricao],
+            [/^Tipo/i, campoTipo, erroTipo],
+            [/^Prioridade/i, campoPrioridade, erroPrioridade],
+            [/^Projeto/i, campoProjeto, erroProjeto],
+            [/^(Responsável|Atribua um responsável)/i, campoResponsavel, erroResponsavel],
+            [/^(Prazo|Informe um prazo)/i, campoPrazo, erroPrazo],
+            [/^(Status|Transição)/i, campoStatus, erroStatus]
+        ];
+        // Membro só altera status; a mensagem deve ficar junto do controle disponível.
+        const campo = permissaoEdicao === "status"
+            ? [/./, campoStatus, erroStatus]
+            : campos.find(([padrao]) => padrao.test(erro.message));
+        if (campo) {
+            mostrarErro(campo[1], campo[2], erro.message);
+            if (campo[1] === campoPrazo) dicaPrazo.classList.add("oculto");
+            campo[1].scrollIntoView({ behavior: "smooth", block: "nearest" });
+            return;
+        }
+    }
+    const erroDoCliente = [400, 403, 404, 409].includes(erro.status);
+    avisoErroEdicao.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
+    avisoErroEdicao.hidden = false;
+    avisoErroEdicao.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function limparErroEdicao() {
+    avisoErroEdicao.hidden = true;
+    avisoErroEdicao.textContent = "";
 }
 
 // Os campos começam desabilitados no HTML e só são liberados depois da resposta da API.
@@ -61,6 +90,7 @@ function ajustarPermissao(permissao) {
 
 // Quando o projeto muda, também mudam os usuários que podem ser atribuídos.
 async function carregarResponsaveisEdicao(responsavelSelecionado = "") {
+    limparErroEdicao();
     campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
     if (!campoProjeto.value || permissaoEdicao !== "completa") return;
     const projetoId = campoProjeto.value;
@@ -99,10 +129,11 @@ function limitarStatus(statusAtual, permissao) {
 // Carrega os dados atuais pelo GET /demandas/:id/edicao e preenche o formulário.
 // O backend acrescenta permissaoEdicao à demanda, calculada pelo perfil e pelo projeto.
 async function iniciarEdicao() {
+    limparErroEdicao();
     ajustarPermissao("nenhuma");
     avisoEdicao.textContent = "";
     if (!/^[1-9]\d*$/.test(idDaUrl || "") || !Number.isSafeInteger(demandaId)) {
-        mostrarErroEdicao(new Error("ID deve ser um número inteiro positivo"));
+        mostrarErroEdicao({ status: 400, message: "ID deve ser um número inteiro positivo" });
         return;
     }
     try {
@@ -192,6 +223,8 @@ const mensagensDeErro = [
 // ".invalid-feedback" que vem logo depois do campo ficar visível.
 function mostrarErro(campo, elementoErro, mensagem) {
     campo.classList.add("is-invalid");
+    elementoErro.classList.add("invalid-feedback");
+    elementoErro.classList.remove("form-text");
     elementoErro.innerText = mensagem;
 }
 // Reseta o estado visual antes de cada nova validação,
@@ -310,6 +343,7 @@ else {
 formulario.addEventListener("submit", async function (event) {
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
+    limparErroEdicao();
     if (permissaoEdicao === "nenhuma") return;
     limparErros();
     if (permissaoEdicao === "status") {
@@ -373,8 +407,7 @@ formulario.addEventListener("submit", async function (event) {
             }
         }
         catch (erro) {
-            mostrarErro(campoPrazo, erroPrazo, "Não foi possível verificar o feriado nacional. Tente novamente");
-            dicaPrazo.classList.add("oculto");
+            mostrarErroEdicao(erro);
             formValido = false;
         }
     }
@@ -403,6 +436,7 @@ formulario.addEventListener("submit", async function (event) {
 
 botaoConfirmar.addEventListener("click", async () => {
     if (!dadosPendentes) return;
+    limparErroEdicao();
     botaoConfirmar.disabled = true;
     botaoSalvar.disabled = true;
     try {
@@ -410,7 +444,7 @@ botaoConfirmar.addEventListener("click", async () => {
         window.location.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
     } catch (erro) {
         confirmacaoEdicao.hide();
-        mostrarErroEdicao(erro);
+        mostrarErroEdicao(erro, true);
         botaoConfirmar.disabled = false;
         botaoSalvar.disabled = false;
     }

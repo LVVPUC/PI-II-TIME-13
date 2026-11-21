@@ -13,6 +13,7 @@ const campoProjeto = document.querySelector("#select-projeto");
 const campoResponsavel = document.querySelector("#select-responsavel");
 const campoPrazo = document.querySelector("#prazo-finalizacao");
 const avisoCadastro = document.querySelector("#aviso-cadastro");
+const avisoErroCadastro = document.querySelector("#erro-cadastro");
 const confirmacaoCadastro = document.querySelector("#confirmacao-cadastro");
 document.querySelector("#ok-cadastro").addEventListener("click", () => {
     window.location.href = "dashboard.html";
@@ -22,19 +23,45 @@ const botaoCadastrar = formulario.querySelector('button[type="submit"]');
 // Evita o envio antes de confirmar o login e carregar os projetos permitidos.
 botaoCadastrar.disabled = true;
 
-function mostrarErroCadastro(erro) {
+function mostrarErroCadastro(erro, erroDeFormulario = false) {
     if (erro.status === 401) {
         window.location.href = "../index.html";
         return;
     }
-    const mensagem = erro instanceof TypeError ? "Não foi possível conectar ao servidor. Tente novamente." : erro.message;
-    avisoCadastro.textContent = mensagem;
-    window.alert(mensagem);
+    // No envio, erros de validação do backend aparecem junto do campo correspondente.
+    if (erroDeFormulario && [400, 409].includes(erro.status)) {
+        const campos = [
+            [/^Título/i, campoTitulo, erroTitulo],
+            [/^Descrição/i, campoDescricao, erroDescricao],
+            [/^Tipo/i, campoTipo, erroTipo],
+            [/^Prioridade/i, campoPrioridade, erroPrioridade],
+            [/^Projeto/i, campoProjeto, erroProjeto],
+            [/^Responsável/i, campoResponsavel, erroResponsavel],
+            [/^Prazo/i, campoPrazo, erroPrazo]
+        ];
+        const campo = campos.find(([padrao]) => padrao.test(erro.message));
+        if (campo) {
+            mostrarErro(campo[1], campo[2], erro.message);
+            if (campo[1] === campoPrazo) dicaPrazo.classList.add("oculto");
+            campo[1].scrollIntoView({ behavior: "smooth", block: "nearest" });
+            return;
+        }
+    }
+    const erroDoCliente = [400, 403, 404, 409].includes(erro.status);
+    avisoErroCadastro.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
+    avisoErroCadastro.hidden = false;
+    avisoErroCadastro.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function limparErroCadastro() {
+    avisoErroCadastro.hidden = true;
+    avisoErroCadastro.textContent = "";
 }
 
 // A lista depende do projeto selecionado: só participantes dele podem ser responsáveis.
 // A opção vazia continua disponível porque o responsável é opcional no cadastro.
 async function carregarResponsaveis() {
+    limparErroCadastro();
     campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
     if (!campoProjeto.value) return;
     const projetoId = campoProjeto.value;
@@ -51,6 +78,7 @@ async function carregarResponsaveis() {
 // Busca o perfil e os projetos em paralelo. O bloqueio aqui orienta a interface;
 // a autorização verdadeira também é conferida pelo backend no POST.
 async function iniciarCadastro() {
+    limparErroCadastro();
     try {
         const [usuario, projetos] = await Promise.all([
             usuarioAtualCadastro(),
@@ -76,10 +104,11 @@ const erroDescricao = document.querySelector("#erroDescricao");
 const erroTipo = document.querySelector("#erroTipo");
 const erroPrioridade = document.querySelector("#erroPrioridade");
 const erroProjeto = document.querySelector("#erroProjeto");
+const erroResponsavel = document.querySelector("#erroResponsavel");
 const erroPrazo = document.querySelector("#erroPrazo");
 const dicaPrazo = document.querySelector("#dica-prazo");
-// Responsável e status ficam de fora de propósito:
-// o responsável é opcional e o status é fixo ("Aberta", select desabilitado).
+// Responsável é opcional, mas pode receber erro de validação do backend.
+// O status é fixo ("Aberta", select desabilitado).
 // O prazo também é opcional, mas quando preenchido é validado (ver seção 4).
 // Arrays usados para limpar todos os erros de uma vez (ver limparErros).
 // Título e descrição NÃO estão aqui: eles têm contador próprio (ver seção 3),
@@ -88,12 +117,14 @@ const camposComErro = [
     campoTipo,
     campoPrioridade,
     campoProjeto,
+    campoResponsavel,
     campoPrazo,
 ];
 const mensagensDeErro = [
     erroTipo,
     erroPrioridade,
     erroProjeto,
+    erroResponsavel,
     erroPrazo,
 ];
 
@@ -104,6 +135,8 @@ const mensagensDeErro = [
 // ".invalid-feedback" que vem logo depois do campo ficar visível.
 function mostrarErro(campo, elementoErro, mensagem) {
     campo.classList.add("is-invalid");
+    elementoErro.classList.add("invalid-feedback");
+    elementoErro.classList.remove("form-text");
     elementoErro.innerText = mensagem;
 }
 // Reseta o estado visual antes de cada nova validação,
@@ -221,6 +254,7 @@ else {
 formulario.addEventListener("submit", async function (event) {
     // Impede o comportamento padrão (recarregar a página) para podermos validar antes
     event.preventDefault();
+    limparErroCadastro();
     limparErros();
     // trim() remove espaços das pontas, evitando que "     " passe como texto válido.
     const titulo = campoTitulo.value.trim();
@@ -271,8 +305,7 @@ formulario.addEventListener("submit", async function (event) {
             }
         }
         catch (erro) {
-            mostrarErro(campoPrazo, erroPrazo, "Não foi possível verificar o feriado nacional. Tente novamente");
-            dicaPrazo.classList.add("oculto");
+            mostrarErroCadastro(erro);
             formValido = false;
         }
     }
@@ -291,7 +324,7 @@ formulario.addEventListener("submit", async function (event) {
             confirmacaoCadastro.showModal();
         } catch (erro) {
             // A mensagem do backend aparece na própria página e permite tentar novamente.
-            mostrarErroCadastro(erro);
+            mostrarErroCadastro(erro, true);
             botaoCadastrar.disabled = false;
         }
     }
@@ -301,6 +334,7 @@ formulario.addEventListener("submit", async function (event) {
 // 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
 
 formulario.addEventListener("reset", function () {
+    limparErroCadastro();
     limparErros();
 
     // Aguarda o navegador restaurar os valores dos campos.
