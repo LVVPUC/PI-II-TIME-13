@@ -48,7 +48,7 @@ function mostrarErroEdicao(erro, erroDeFormulario = false) {
             [/^Tipo/i, campoTipo, erroTipo],
             [/^Prioridade/i, campoPrioridade, erroPrioridade],
             [/^Projeto/i, campoProjeto, erroProjeto],
-            [/^(Responsável|Atribua um responsável)/i, campoResponsavel, erroResponsavel],
+            [/^(Responsável|Atribua um responsável|Demandas em andamento ou em revisão precisam de responsável)/i, campoResponsavel, erroResponsavel],
             [/^(Prazo|Informe um prazo)/i, campoPrazo, erroPrazo],
             [/^(Status|Transição)/i, campoStatus, erroStatus]
         ];
@@ -98,6 +98,17 @@ async function carregarResponsaveisEdicao(responsavelSelecionado = "") {
     if (campoProjeto.value !== projetoId) return;
     usuarios.forEach(usuario => campoResponsavel.add(new Option(usuario.nome, String(usuario.id))));
     campoResponsavel.value = String(responsavelSelecionado || "");
+    // as opções foram recriadas: a "Sem responsável" volta habilitada e precisa ser ajustada
+    ajustarOpcaoSemResponsavel();
+}
+
+// Demanda em andamento ou em revisão precisa continuar com responsável:
+// nesses status, a opção "Sem responsável" fica desabilitada no select
+function ajustarOpcaoSemResponsavel() {
+    const opcaoSemResponsavel = campoResponsavel.querySelector('option[value=""]');
+    if (opcaoSemResponsavel) {
+        opcaoSemResponsavel.disabled = campoStatus.value === "Em andamento" || campoStatus.value === "Em revisão";
+    }
 }
 
 // Mostra o status atual e as transições permitidas. Avançar exige responsável.
@@ -124,6 +135,8 @@ function limitarStatus(statusAtual, permissao) {
     });
     campoStatus.value = [...campoStatus.options].some(opcao => opcao.value === selecionado && !opcao.disabled)
         ? selecionado : statusAtual;
+    // o status pode ter sido trocado aqui pelo código: confere de novo a opção "Sem responsável"
+    ajustarOpcaoSemResponsavel();
 }
 
 // Carrega os dados atuais pelo GET /demandas/:id/edicao e preenche o formulário.
@@ -184,6 +197,8 @@ campoProjeto.addEventListener("change", async () => {
     }
 });
 campoResponsavel.addEventListener("change", () => limitarStatus(statusOriginal, permissaoEdicao));
+// quando a pessoa troca o status, habilita ou desabilita a opção "Sem responsável"
+campoStatus.addEventListener("change", ajustarOpcaoSemResponsavel);
 iniciarEdicao();
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
@@ -416,8 +431,9 @@ formulario.addEventListener("submit", async function (event) {
         mostrarErro(campoStatus, erroStatus, "Selecione um status");
         formValido = false;
     }
-    if (status !== statusOriginal && (status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
-        mostrarErro(campoResponsavel, erroResponsavel, "Atribua um responsável antes de alterar o status");
+    // vale mesmo sem mudar o status: demanda em andamento ou em revisão não pode ficar sem responsável
+    if ((status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
+        mostrarErro(campoResponsavel, erroResponsavel, "Demandas em andamento ou em revisão precisam de responsável");
         formValido = false;
     }
     if (status !== statusOriginal && status === "Em andamento" && !prazo) {

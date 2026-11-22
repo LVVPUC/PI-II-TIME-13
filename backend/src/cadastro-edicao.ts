@@ -339,11 +339,11 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
             const validacao = validarEntrada(corpo, atual.prazoFinalizacao);
             if (!validacao.valor) return erroDeValidacao(res, 400, "Bad Request", validacao.mensagem!);
             dados = validacao.valor;
-            // Usa o responsável enviado: atribuir alguém e avançar o status na mesma
-            // requisição é permitido, mas avançar sem responsável não é.
-            if (status !== atual.status && (status === "Em andamento" || status === "Em revisão") &&
-                dados.responsavelId === null) {
-                return erroDeValidacao(res, 400, "Bad Request", "Atribua um responsável antes de avançar o status");
+            // Demanda em andamento ou em revisão precisa ter responsável, inclusive quando
+            // só outros campos são editados (sem mudar o status). Usa o responsável enviado:
+            // atribuir alguém e avançar o status na mesma requisição é permitido.
+            if ((status === "Em andamento" || status === "Em revisão") && dados.responsavelId === null) {
+                return erroDeValidacao(res, 400, "Bad Request", "Demandas em andamento ou em revisão precisam de responsável");
             }
             if (status !== atual.status && status === "Em andamento" && dados.prazoFinalizacao === null) {
                 return erroDeValidacao(res, 400, "Bad Request", "Informe um prazo antes de iniciar a demanda");
