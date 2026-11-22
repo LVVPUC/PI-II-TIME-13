@@ -108,14 +108,6 @@ a ordenacao em si nao esta implementada */
     text-decoration: underline;
 }
 
-/* quando nao tem responsavel atribuido, mostra "Nao atribuido" com
-uma cor mais apagada, pra deixar claro que e um campo vazio e nao
-um dado normal da linha. Mesmo nome e cor da tabela do dashboard. */
-.sem-valor {
-    color: #8b949e;
-    font-style: italic;
-}
-
 /* telas pequenas */
 @media (max-width: 640px) {
     .demandas-titulo {

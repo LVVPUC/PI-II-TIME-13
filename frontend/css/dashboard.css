@@ -286,12 +286,6 @@ vire uma fileira de linhas cinzas pesadas na leitura.
     text-decoration: underline;
 }
 
-/* campo sem valor preenchido, como responsavel ainda nao atribuido */
-.sem-valor {
-    color: #8b949e;
-    font-style: italic;
-}
-
 /*
 Cards do topo que sao <button> (abrem o modal).
 O navegador da ao botao fonte, cor e fundo proprios; aqui ele fica igual aos cards que sao <a>.
