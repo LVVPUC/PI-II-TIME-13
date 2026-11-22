@@ -1,7 +1,7 @@
 // Autor: Vinicius Hegues Baiocco
 
 // Rotas da tela:
-// GET /usuarios -> lista os usuarios sem a senha (200)
+// GET /usuarios -> lista os usuarios do banco sem a senha (200)
 // GET /usuarios?perfil=Administrador -> lista so os usuarios daquele perfil (200)
 // POST /login -> confere e-mail e senha no banco e cria a sessao: devolve o usuario sem a senha (200),
 // campos faltando (400) ou e-mail/senha incorretos (401)
@@ -10,7 +10,6 @@
 
 import { Router, Request, Response } from "express";
 import bcrypt from "bcryptjs";
-import { usuarios } from "./dados";
 import { getConn } from "./db";
 import { exigirLogin } from "./autenticacao";
 
@@ -34,20 +33,43 @@ function erroDeValidacao(res: Response, status: number, erro: string, mensagem: 
     });
 }
 
-router.get("/usuarios", exigirLogin, (req: Request, res: Response) => {
-    // monta cada usuario de novo só com os campos que podem sair do servidor (sem a senha)
-    const semsenha = usuarios.map((item) => ({
-        id: item.id,
-        nome: item.nome,
-        email: item.email,
-        perfil: item.perfil
-    }));
+router.get("/usuarios", exigirLogin, async (req: Request, res: Response) => {
     const perfil = req.query.perfil;
-    if (perfil) {
-        const filtrados = semsenha.filter((item) => item.perfil === perfil);
-        return res.status(200).json(filtrados);
+    let conn;
+    try {
+        conn = await getConn();
+        // com ?perfil=Administrador: so os usuarios daquele perfil
+        // String(perfil) transforma em texto para mandar ao banco (:perfil vai separado do SQL)
+        if (perfil) {
+            const resultado = await conn.execute(
+                `
+                SELECT u.id_usuario AS "id", u.nome_usuario AS "nome", u.email_usuario AS "email", p.tipo_perfil AS "perfil"
+                FROM Usuario u
+                JOIN Perfil p ON p.id_perfil = u.id_perfil
+                WHERE p.tipo_perfil = :perfil
+                ORDER BY u.id_usuario`
+                , { perfil: String(perfil) }
+            );
+            return res.status(200).json(resultado.rows);
+        }
+
+        // sem filtro: todos os usuarios (a senha nao entra no SELECT, entao nunca sai do servidor)
+        const resultado = await conn.execute(
+            `
+            SELECT u.id_usuario AS "id", u.nome_usuario AS "nome", u.email_usuario AS "email", p.tipo_perfil AS "perfil"
+            FROM Usuario u
+            JOIN Perfil p ON p.id_perfil = u.id_perfil
+            ORDER BY u.id_usuario
+            `);
+        return res.status(200).json(resultado.rows);
+    } catch (erro) {
+        // falha inesperada (ex.: banco fora do ar): mostra no terminal o que quebrou e responde 500
+        console.error(erro);
+        return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
+    } finally {
+        // roda sempre e devolve a conexao ao pool
+        if (conn) await conn.close();
     }
-    return res.status(200).json(semsenha);
 });
 
 router.post("/login", async (req: Request, res: Response) => {
