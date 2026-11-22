@@ -23,15 +23,13 @@ let campoOrdenado = "";
 let direcaoOrdenada = "asc";
 
 // "Em andamento" -> "em-andamento", "Crítica" -> "critica" (monta a classe da etiqueta: status-em-andamento)
-function virarClasse(texto) {
-    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ /g, "-");
+// mesma função que o Leonardo e o Guilherme usam nas telas deles
+function paraClasse(texto) {
+    return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replaceAll(" ", "-");
 }
 
 // "2026-10-12T09:30:00" ou "2026-10-12" -> "12/10/2026" (corta o texto em vez de usar Date, para o fuso não mudar o dia)
 function formatarData(texto) {
-    if (!texto) {
-        return "—";
-    }
     const [ano, mes, dia] = texto.slice(0, 10).split("-");
     return `${dia}/${mes}/${ano}`;
 }
@@ -50,7 +48,7 @@ function criarCelula(texto, classe) {
 function criarCelulaEtiqueta(texto, prefixo) {
     const celula = document.createElement("td");
     const etiqueta = document.createElement("span");
-    etiqueta.className = `etiqueta alinhamento-etiqueta ${prefixo}-${virarClasse(texto)}`;
+    etiqueta.className = `etiqueta alinhamento-etiqueta ${prefixo}-${paraClasse(texto)}`;
     etiqueta.textContent = texto;
     celula.appendChild(etiqueta);
     return celula;
@@ -66,12 +64,35 @@ function mostrarMensagem(mensagem) {
     corpoTabela.appendChild(linha);
 }
 
-// mesmo jeito do botão Editar no detalhes.js: o botão é um link, então tira o href e marca como desabilitado
+// padrão do grupo: desabilita pelo JS (.disabled) e o Bootstrap estiliza
 function bloquearBotaoNovaDemanda() {
-    botaoNovaDemanda.removeAttribute("href");
-    botaoNovaDemanda.setAttribute("aria-disabled", "true");
-    botaoNovaDemanda.classList.add("disabled");
-    botaoNovaDemanda.title = "Membros da equipe não podem cadastrar demandas";
+    botaoNovaDemanda.disabled = true;
+}
+
+// o botão é um <button> (e não um link) para aceitar o .disabled; ao clicar, vai para o cadastro
+botaoNovaDemanda.addEventListener("click", () => {
+    window.location.href = "cadastro.html";
+});
+
+// erros vindos da API ou do servidor (padrão do Guia de Padronização de Exibição de Erros)
+const avisoErro = document.getElementById("erro-listagem");
+
+function mostrarErroListagem(erro) {
+    // 401: sessão expirada, vai para o login (sem mensagem)
+    if (erro.status === 401) {
+        window.location.href = "../index.html";
+        return;
+    }
+    // 400, 403, 404 e 409 trazem mensagem útil do backend.
+    // Qualquer outro erro (500 ou fetch sem resposta, que não tem status) é servidor fora.
+    const erroDoCliente = [400, 403, 404, 409].includes(erro.status);
+    avisoErro.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
+    avisoErro.hidden = false;
+}
+
+function limparErroListagem() {
+    avisoErro.hidden = true;
+    avisoErro.textContent = "";
 }
 
 // monta a query string só com o que foi preenchido e pede a lista
@@ -86,8 +107,10 @@ async function buscarDemandas(filtros) {
     const resposta = await fetch(`${API}/demandas?${parametros.toString()}`, { credentials: "include" });
     const dados = await resposta.json();
     if (!resposta.ok) {
-        // a mensagem vem pronta do servidor
-        throw new Error(dados.mensagem);
+        // a mensagem vem pronta do servidor; o status deixa o mostrarErroListagem decidir o que fazer
+        const erro = new Error(dados.mensagem);
+        erro.status = resposta.status;
+        throw erro;
     }
     return dados;
 }
@@ -133,18 +156,25 @@ function desenharTabela(demandas) {
             linha.appendChild(criarCelula("Não atribuído", "sem-valor"));
         }
         linha.appendChild(criarCelula(formatarData(demanda.dataCriacao)));
-        linha.appendChild(criarCelula(formatarData(demanda.prazoFinalizacao)));
+        // sem prazo: "Sem prazo" apagado (classe sem-valor, do padrao.css)
+        if (demanda.prazoFinalizacao) {
+            linha.appendChild(criarCelula(formatarData(demanda.prazoFinalizacao)));
+        } else {
+            linha.appendChild(criarCelula("Sem prazo", "sem-valor"));
+        }
 
         corpoTabela.appendChild(linha);
     }
 }
 
 async function carregar() {
+    limparErroListagem();
     mostrarMensagem("Carregando...");
     try {
         desenharTabela(await buscarDemandas(lerFiltros()));
     } catch (erro) {
-        mostrarMensagem(erro.message || "Não foi possível conectar ao servidor.");
+        corpoTabela.innerHTML = "";
+        mostrarErroListagem(erro);
     }
 }
 
@@ -234,6 +264,7 @@ campoBusca.addEventListener("input", () => {
 });
 
 async function iniciar() {
+    limparErroListagem();
     // espera o sessao.js descobrir quem está logado (null = ninguém logado ou servidor desligado)
     const usuario = await sessaoAtual;
     if (usuario && usuario.perfil === "Membro da Equipe") {
@@ -244,7 +275,7 @@ async function iniciar() {
         preencherFiltrosDinamicos(await buscarDemandas({}));
         aplicarFiltrosDaUrl();
     } catch (erro) {
-        mostrarMensagem(erro.message || "Não foi possível conectar ao servidor.");
+        mostrarErroListagem(erro);
         return;
     }
     carregar();
