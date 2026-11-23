@@ -354,7 +354,12 @@ e nos blocos da tela de detalhes.
 
 /* classes padrões de status: uma cor por etapa, sem repetir as cores da prioridade
    (aberta azul, em andamento amarelo, em revisão roxo, concluída verde, cancelada cinza) */
-.status-aberta {
+
+
+/* O contorno das etiquetas usa box-shadow inset em vez de border: o border ocupa
+   espaço e aumentaria o tamanho de cada etiqueta (quebrando o .alinhamento-etiqueta),
+   enquanto o inset desenha a linha por dentro, sem mudar as dimensões. */
+   .status-aberta {
     background: #E8EEF7;
     color: #2D5F8A;
     box-shadow: inset 0 0 0 1px #8FB1D4;
