@@ -1,12 +1,11 @@
 // Autor: Arthur De Souza
 
-// Tela de listagem: busca as demandas no servidor (GET /demandas) e monta a tabela.
-// Filtros, busca e ordenação vão para o servidor pela query string; quem filtra é o backend.
+// Tela de listagem: monta a tabela, os filtros e a ordenação na tela.
+// A chamada ao servidor (GET /demandas) fica no apiListagem.js, que é carregado antes deste arquivo
+// e entrega a função buscarDemandas. Filtros, busca e ordenação vão pela query string; quem filtra é o backend.
 // O sessao.js (carregado antes) mostra o nome, faz o "Sair" e deixa a promessa "sessaoAtual".
 // cuidado: os scripts de uma pagina dividem as mesmas variaveis, entao nao repetir nomes do sessao.js
-// (nomeUsuario, linkSair, conferirSessao, sair, sessaoAtual)
-
-const API = `http://${location.hostname}:3000`;
+// (nomeUsuario, linkSair, conferirSessao, sair, sessaoAtual) nem os do apiListagem.js (API_BASE_URL, tratarRespostaApi, buscarDemandas)
 
 const botaoNovaDemanda = document.querySelector("#botao-nova-demanda");
 const campoBusca = document.querySelector("#filtro-busca");
@@ -93,26 +92,6 @@ function mostrarErroListagem(erro) {
 function limparErroListagem() {
     avisoErro.hidden = true;
     avisoErro.textContent = "";
-}
-
-// monta a query string só com o que foi preenchido e pede a lista
-async function buscarDemandas(filtros) {
-    const parametros = new URLSearchParams();
-    for (const nome in filtros) {
-        if (filtros[nome] !== "") {
-            parametros.set(nome, filtros[nome]);
-        }
-    }
-    // credentials: "include" manda o cookie do login junto (sem ele a rota responde 401)
-    const resposta = await fetch(`${API}/demandas?${parametros.toString()}`, { credentials: "include" });
-    const dados = await resposta.json();
-    if (!resposta.ok) {
-        // a mensagem vem pronta do servidor; o status deixa o mostrarErroListagem decidir o que fazer
-        const erro = new Error(dados.mensagem);
-        erro.status = resposta.status;
-        throw erro;
-    }
-    return dados;
 }
 
 function lerFiltros() {
