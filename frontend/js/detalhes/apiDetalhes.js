@@ -21,6 +21,9 @@ async function tratarRespostaApi(resposta) {
     return dados;
 }
 
+// Todas as rotas desta tela exigem login. O frontend e o backend ficam em portas diferentes,
+// e o fetch nao envia cookies para outra origem por padrao. Por isso cada chamada usa
+// credentials: "include", que manda o cookie da sessao; sem ele o backend responde 401.
 async function detalhesDemanda(id) {
     const resposta = await fetch(`${API_BASE_URL}/demandas/${encodeURIComponent(id)}`, {
         credentials: "include"
