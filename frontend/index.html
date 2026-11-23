@@ -9,7 +9,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="css/padrao.css">
     <link rel="stylesheet" href="css/login.css">
-    <!-- defer faz o script rodar so depois que a pagina inteira carregou -->
+    <!-- defer faz o script rodar so depois que a pagina inteira carregou.
+    o apiLogin.js vem antes porque o login.js usa a funcao loginApi dele (com defer, rodam na ordem) -->
+    <script src="js/login/apiLogin.js" defer></script>
     <script src="js/login/login.js" defer></script>
 </head>
 <body>
@@ -19,6 +21,8 @@
             <div class="marca-simbolo login-simbolo"></div>
             <h1 class="login-titulo">Farol</h1>
             <p class="login-subtitulo">Entre com sua conta</p>
+            <!-- erro vindo da API ou do servidor (padrao do guia de erros; a classe aviso-erro esta no padrao.css) -->
+            <p id="erro-login" class="aviso-erro" role="alert" hidden></p>
             <!-- novalidate desliga so os baloes de erro do navegador.
             As regras (required, type="email", pattern, minlength, maxlength) continuam valendo e o login.js le elas pelo validity -->
             <form id="form-login" novalidate>
