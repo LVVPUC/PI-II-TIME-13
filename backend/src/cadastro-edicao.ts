@@ -271,12 +271,12 @@ router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Respon
         if (!await podeAcessarDemanda(conn, usuario, id)) {
             return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
-        const membroResponsavel = usuario.perfil === "Membro da Equipe" && demanda.responsavelId === usuario.id;
+        const membro = usuario.perfil === "Membro da Equipe";
         let permissao = "nenhuma";
         if (demanda.status !== "Concluída" && demanda.status !== "Cancelada") {
             // O acesso ao projeto já foi conferido por podeAcessarDemanda.
             if (usuario.perfil === "Administrador" || usuario.perfil === "Líder de Projeto") permissao = "completa";
-            else if (membroResponsavel &&
+            else if (membro &&
                 (demanda.status === "Aberta" || demanda.status === "Em andamento")) permissao = "status";
         }
         return res.status(200).json({ ...demanda, permissaoEdicao: permissao });
@@ -288,7 +288,7 @@ router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Respon
 });
 
 // PUT /demandas/:id: atualiza a demanda indicada pelo ID da URL, sem criar outra.
-// Administrador e líder podem editar os campos completos; o membro responsável
+// Administrador e líder podem editar os campos completos; o membro participante do projeto
 // só pode enviar { "status": "..." }. O servidor aplica as permissões mesmo que
 // alguém altere os controles desabilitados no navegador.
 router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
@@ -320,8 +320,8 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         }
         const membro = usuario.perfil === "Membro da Equipe";
         // Um membro não pode enviar campos extras, mesmo que altere o HTML no navegador.
-        if (membro && (atual.responsavelId !== usuario.id || Object.keys(corpo).some(chave => chave !== "status"))) {
-            return erroDeValidacao(res, 403, "Forbidden", "Membro pode alterar apenas o status de demandas atribuídas a ele");
+        if (membro && Object.keys(corpo).some(chave => chave !== "status")) {
+            return erroDeValidacao(res, 403, "Forbidden", "Membro pode alterar apenas o status de demandas do projeto em que participa");
         }
         if (!membro && usuario.perfil !== "Administrador" && usuario.perfil !== "Líder de Projeto") {
             return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para editar demandas");
@@ -330,20 +330,21 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         if (!transicaoValida(atual.status, status, membro)) {
             return erroDeValidacao(res, 400, "Bad Request", "Transição de status não permitida");
         }
-        if (status !== atual.status && status === "Em andamento" && membro &&
-            (atual.responsavelId === null || atual.prazoFinalizacao === null)) {
-            return erroDeValidacao(res, 400, "Bad Request", "Atribua um responsável e informe um prazo antes de iniciar a demanda");
+        if (membro && (status === "Em andamento" || status === "Em revisão") && atual.responsavelId === null) {
+            return erroDeValidacao(res, 400, "Bad Request", "Demandas em andamento ou em revisão precisam de responsável");
+        }
+        if (status !== atual.status && status === "Em andamento" && membro && atual.prazoFinalizacao === null) {
+            return erroDeValidacao(res, 400, "Bad Request", "Informe um prazo antes de iniciar a demanda");
         }
         let dados: Entrada | undefined;
         if (!membro) {
             const validacao = validarEntrada(corpo, atual.prazoFinalizacao);
             if (!validacao.valor) return erroDeValidacao(res, 400, "Bad Request", validacao.mensagem!);
             dados = validacao.valor;
-            // Usa o responsável enviado: atribuir alguém e avançar o status na mesma
-            // requisição é permitido, mas avançar sem responsável não é.
-            if (status !== atual.status && (status === "Em andamento" || status === "Em revisão") &&
-                dados.responsavelId === null) {
-                return erroDeValidacao(res, 400, "Bad Request", "Atribua um responsável antes de avançar o status");
+            // O responsável é obrigatório nesses estados, mesmo sem mudar o status.
+            // Atribuir alguém e avançar no mesmo envio continua permitido.
+            if ((status === "Em andamento" || status === "Em revisão") && dados.responsavelId === null) {
+                return erroDeValidacao(res, 400, "Bad Request", "Demandas em andamento ou em revisão precisam de responsável");
             }
             if (status !== atual.status && status === "Em andamento" && dados.prazoFinalizacao === null) {
                 return erroDeValidacao(res, 400, "Bad Request", "Informe um prazo antes de iniciar a demanda");
