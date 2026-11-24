@@ -8,7 +8,7 @@
 // Valor inválido em algum parâmetro -> 400
 // Sem login -> 401. Cada perfil só enxerga o que pode: Administrador vê todas; Líder e Membro só as dos projetos em que participam
 
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import { StatusDemanda, PrioridadeDemanda, TipoDemanda } from "./dados"; // so os tipos: os dados agora vem do banco
 import { exigirLogin, podeAcessarDemanda, UsuarioLogado } from "./autenticacao";
 import { getConn } from "./db";
@@ -75,7 +75,7 @@ function lerId(valor: string): number | null {
     return Number.isInteger(numero) && numero > 0 ? numero : null;
 }
 
-router.get("/demandas", exigirLogin, async (req: Request, res: Response) => {
+router.get("/demandas", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     // Cada parâmetro precisa ser um texto único: "?status=A&status=B" chegaria como lista e é recusado.
     const nomes = ["status", "prioridade", "tipo", "projetoId", "responsavelId", "busca", "ordenar", "direcao"];
     for (const nome of nomes) {
@@ -230,9 +230,8 @@ router.get("/demandas", exigirLogin, async (req: Request, res: Response) => {
         // Lista vazia também é sucesso: nenhuma demanda bateu com os filtros.
         return res.status(200).json(permitidas);
     } catch (erro) {
-        // falha inesperada (ex.: banco fora do ar): mostra no terminal o que quebrou e responde 500
-        console.error(erro);
-        return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
+        // falha inesperada (ex.: banco fora do ar): o tratador de erros do index.ts mostra no terminal e responde 500
+        return next(erro);
     } finally {
         // roda sempre e devolve a conexao ao pool
         if (conn) await conn.close();
