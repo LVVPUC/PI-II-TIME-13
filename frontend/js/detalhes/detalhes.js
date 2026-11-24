@@ -6,6 +6,7 @@ const MAXIMO = 300;
 
 const form = document.getElementById('form-comentario');
 const campoComentario = document.getElementById('campo-comentario');
+const botaoComentar = document.getElementById('btn-comentar');
 const aviso = document.getElementById('aviso');
 const botaoConcluir = document.getElementById('botao-concluir');
 const botaoCancelar = document.getElementById('botao-cancelar');
@@ -124,9 +125,10 @@ function mostrarErroDetalhes(erro) {
     avisoErro.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
     avisoErro.hidden = false;
 
-    // Servidor fora: não dá para concluir, cancelar nem editar nada
+    // Servidor fora: não dá para concluir, cancelar, editar nem comentar
     if (!erroDoCliente) {
         desabilitarBotoesAcao();
+        desabilitarComentario();
     }
     
     avisoErro.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -152,6 +154,14 @@ function desabilitarBotoesAcao() {
     botaoConcluir.disabled = true;
     botaoCancelar.disabled = true;
     desabilitarEditar();
+}
+
+// Servidor fora: não dá para enviar comentário (o campo e o botão ficam desabilitados).
+// Fica separada do desabilitarBotoesAcao porque aquela também roda em demanda finalizada,
+// e comentar em demanda concluída ou cancelada continua permitido
+function desabilitarComentario() {
+    campoComentario.disabled = true;
+    botaoComentar.disabled = true;
 }
 
 function atualizarBotoes(status, prazo, perfil) {
