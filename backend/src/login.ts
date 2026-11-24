@@ -8,7 +8,7 @@
 // GET /usuarios/eu -> devolve quem esta logado (200) ou pede login (401)
 // POST /logout -> encerra a sessao (200)
 
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 import { getConn } from "./db";
 import { exigirLogin } from "./autenticacao";
@@ -33,7 +33,7 @@ function erroDeValidacao(res: Response, status: number, erro: string, mensagem: 
     });
 }
 
-router.get("/usuarios", exigirLogin, async (req: Request, res: Response) => {
+router.get("/usuarios", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const perfil = req.query.perfil;
     let conn;
     try {
@@ -63,16 +63,15 @@ router.get("/usuarios", exigirLogin, async (req: Request, res: Response) => {
             `);
         return res.status(200).json(resultado.rows);
     } catch (erro) {
-        // falha inesperada (ex.: banco fora do ar): mostra no terminal o que quebrou e responde 500
-        console.error(erro);
-        return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
+        // falha inesperada (ex.: banco fora do ar): o tratador de erros do index.ts mostra no terminal e responde 500
+        return next(erro);
     } finally {
         // roda sempre e devolve a conexao ao pool
         if (conn) await conn.close();
     }
 });
 
-router.post("/login", async (req: Request, res: Response) => {
+router.post("/login", async (req: Request, res: Response, next: NextFunction) => {
     // no express o req.body fica undefined quando a requisição chega sem corpo:
     // o || {} troca por um objeto vazio, faz ele cair no 400 abaixo em vez de derrubar a rota com 500
     const { email, senha } = req.body || {};
@@ -136,9 +135,8 @@ router.post("/login", async (req: Request, res: Response) => {
             perfil: usuario.perfil
         });
     } catch (erro) {
-        // falha inesperada (ex.: banco fora do ar): mostra no terminal o que quebrou e responde 500
-        console.error(erro);
-        return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
+        // falha inesperada (ex.: banco fora do ar): o tratador de erros do index.ts mostra no terminal e responde 500
+        return next(erro);
     } finally {
         // roda sempre e devolve a conexao ao pool; sem isso o pool esgota e o servidor trava
         if (conn) await conn.close();
@@ -151,14 +149,14 @@ router.get("/usuarios/eu", exigirLogin, (req: Request, res: Response) => {
 });
 
 // POST e nao GET: sair muda algo no servidor, e um GET pode ser disparado sem querer (link, imagem, outro site)
-router.post("/logout", (req: Request, res: Response) => {
+router.post("/logout", (req: Request, res: Response, next: NextFunction) => {
     // destroy risca a sessao na memoria do servidor: o cookie que o navegador tem deixa de valer.
     // a funcao entregue para o destroy (callback) so roda quando ele terminar de apagar,
     // por isso a resposta fica dentro dela
     req.session.destroy((erro) => {
+        // nao conseguiu apagar a sessao: o tratador de erros do index.ts mostra no terminal e responde 500
         if (erro) {
-            console.error(erro);
-            return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
+            return next(erro);
         }
         // pede ao navegador para apagar o cookie (connect.sid e o nome padrao do express-session)
         res.clearCookie("connect.sid");
