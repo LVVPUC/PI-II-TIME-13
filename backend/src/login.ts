@@ -125,15 +125,27 @@ router.post("/login", async (req: Request, res: Response, next: NextFunction) =>
             return erroDeValidacao(res, 401, "Unauthorized", "E-mail e/ou senha incorretos.");
         }
 
-        // esta linha cria o login: o express-session guarda o id na memoria do servidor
-        // e manda para o navegador o cookie com o numero da sessao
-        req.session.usuarioId = usuario.id;
-        return res.status(200).json({
-            id: usuario.id,
-            nome: usuario.nome,
-            email: usuario.email,
-            perfil: usuario.perfil
+        // regenerate troca o numero da sessao no momento do login: o cookie que o navegador
+        // tinha antes deixa de valer. Assim ninguem consegue "plantar" um numero de sessao
+        // conhecido e esperar a pessoa entrar com ele (session fixation).
+        // a funcao entregue (callback) so roda quando a sessao nova estiver pronta
+        req.session.regenerate((erro) => {
+            // nao conseguiu criar a sessao nova: o tratador de erros do index.ts responde 500
+            if (erro) {
+                return next(erro);
+            }
+            // esta linha cria o login: o express-session guarda o id na memoria do servidor
+            // e manda para o navegador o cookie com o numero da sessao nova
+            req.session.usuarioId = usuario.id;
+            return res.status(200).json({
+                id: usuario.id,
+                nome: usuario.nome,
+                email: usuario.email,
+                perfil: usuario.perfil
+            });
         });
+        // a resposta sai de dentro do callback acima
+        return;
     } catch (erro) {
         // falha inesperada (ex.: banco fora do ar): o tratador de erros do index.ts mostra no terminal e responde 500
         return next(erro);
