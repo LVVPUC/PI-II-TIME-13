@@ -57,20 +57,12 @@ fica centralizado, entao margin auto nas laterais. */
     margin-bottom: 14px;
 }
 
-.login-esqueci {
-    text-align: right;
-    font-size: 14px;
-    margin: 0 0 14px 0;
-}
-
-.login-esqueci a {
-    color: #2d5f8a;
-}
-
-/* O botao da base e inline-block; aqui ele ocupa a largura toda */
+/* O botao da base e inline-block; aqui ele ocupa a largura toda.
+   O margin-top separa o botao do campo de senha */
 .login .btn {
     display: block;
     width: 100%;
+    margin-top: 14px;
 }
 
 .login-aviso {
