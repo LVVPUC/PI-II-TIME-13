@@ -22,8 +22,8 @@ const app = express();
 // porta vem do .env (PORT); se nao estiver definida, usa 3000
 const porta = Number(process.env.PORT) || 3000;
 
-// libera qualquer origem (Live Server em qualquer porta, outras ferramentas) a chamar esta API,
-// combinado com o professor para a fase de desenvolvimento
+// libera qualquer origem (Live Server em qualquer porta, outras ferramentas) a chamar esta API
+// durante o desenvolvimento
 // origin: true repete na resposta a origem que fez o pedido: com cookie o navegador nao aceita "*"
 // credentials: true deixa o navegador enviar e receber o cookie do login
 // um site de fora ate consegue chamar, mas o navegador nao manda o cookie de outro site (SameSite=Lax),

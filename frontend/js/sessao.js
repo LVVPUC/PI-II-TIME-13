@@ -22,17 +22,16 @@ async function conferirSessao() {
 
         // 3. 401: ninguem logado (nunca entrou, saiu, ou o servidor reiniciou)
         if (!resposta.ok) {
-            console.warn("Ninguém logado: a página continua aberta (modo desenvolvimento).");
-            // ANTES DA ENTREGA: descomentar a linha abaixo para mandar quem nao logou para o login
+            // manda para a tela de login quem não entrou ou teve a sessão encerrada
             window.location.href = "../index.html";
             return null;
         }
 
-        // 4. tem alguem logado: troca o nome fixo do HTML pelo nome de quem entrou
+        // 4. tem alguem logado: troca o "—" do cabecalho pelo nome de quem entrou
         nomeUsuario.innerText = dados.nome;
         return dados;
     } catch (erro) {
-        // 5. servidor desligado: a pagina continua aberta, bom para mexer so no visual
+        // 5. servidor desligado: nao da para saber quem esta logado; cada tela mostra o aviso de servidor fora
         console.warn("Servidor desligado: não foi possível conferir quem está logado.");
         return null;
     }

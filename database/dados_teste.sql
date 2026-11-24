@@ -14,8 +14,6 @@
 --   e o "prazo" guarda AAAA-MM-DD
 --   Senhas guardadas com hash bcrypt (custo 10); as senhas em texto, para fazer login, estao no README
 --   As datas sao de outubro/2026 (data de referencia dos testes: 16/10/2026)
---   As demandas, usuarios e senhas sao os mesmos usados hoje pelo backend, para os testes darem
---     o mesmo resultado quando as rotas passarem a ler do banco
 
 
 -- LIMPAR: apaga os dados de teste e reinicia os ids em 1

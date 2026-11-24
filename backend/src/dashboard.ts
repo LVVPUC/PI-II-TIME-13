@@ -124,7 +124,7 @@ router.get("/dashboard", exigirLogin, async (req: Request, res: Response, next: 
             usuarioId: usuario.id
         });
 
-        // rows vem [] quando o usuario nao enxerga nenhuma demanda (ex.: Helena): o dashboard sai zerado
+        // rows vem [] quando o usuario nao enxerga nenhuma demanda (ex.: membro de projeto sem demandas): o dashboard sai zerado
         const demandas = resultado.rows ?? [];
 
         const hoje = formatarData(new Date());

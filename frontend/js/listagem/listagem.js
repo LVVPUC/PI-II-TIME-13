@@ -22,7 +22,7 @@ let campoOrdenado = "";
 let direcaoOrdenada = "asc";
 
 // "Em andamento" -> "em-andamento", "Crítica" -> "critica" (monta a classe da etiqueta: status-em-andamento)
-// mesma função que o Leonardo e o Guilherme usam nas telas deles
+// mesma funcao usada no dashboard.js e no detalhes.js, para as classes baterem com o padrao.css
 function paraClasse(texto) {
     return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replaceAll(" ", "-");
 }
@@ -63,7 +63,7 @@ function mostrarMensagem(mensagem) {
     corpoTabela.appendChild(linha);
 }
 
-// padrão do grupo: desabilita pelo JS (.disabled) e o Bootstrap estiliza
+// desabilita pelo JS (.disabled); o Bootstrap deixa o botao com aparencia de desabilitado
 function bloquearBotaoNovaDemanda() {
     botaoNovaDemanda.disabled = true;
 }
@@ -73,7 +73,7 @@ botaoNovaDemanda.addEventListener("click", () => {
     window.location.href = "cadastro.html";
 });
 
-// erros vindos da API ou do servidor (padrão do Guia de Padronização de Exibição de Erros)
+// erros vindos da API ou do servidor aparecem no aviso do topo da pagina (#erro-listagem)
 const avisoErro = document.getElementById("erro-listagem");
 
 function mostrarErroListagem(erro) {
