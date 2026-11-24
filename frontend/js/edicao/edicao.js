@@ -460,6 +460,8 @@ botaoConfirmar.addEventListener("click", async () => {
     botaoSalvar.disabled = true;
     try {
         await atualizarDemanda(demandaId, dadosPendentes);
+        // o botão voltar dos detalhes não usa o histórico (lê a query da listagem no sessionStorage),
+        // então aqui pode ser uma navegação comum
         window.location.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
     } catch (erro) {
         confirmacaoEdicao.hide();

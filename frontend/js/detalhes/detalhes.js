@@ -391,16 +391,18 @@ btnConfirmarCancelar.addEventListener('click', async () => {
 carregarDemanda();
 carregarComentarios();
 carregarHistorico();
-// Botão voltar: retorna à listagem preservando a query (filtros/página) da URL anterior
+// Botão voltar: leva à listagem com os filtros, busca e ordenação que ela tinha antes.
+// A listagem grava essa query no sessionStorage (chave "queryListagem"). Não usamos history.back()
+// porque ele só volta uma entrada: depois de passar pela edição, essa entrada seria outra tela de detalhes ou a edição.
 document.getElementById('btn-voltar').addEventListener('click', (e) => {
     // Cancela o href fixo ("listagem.html"), que abriria a listagem sem a query
     e.preventDefault();
 
-    // Volta uma entrada no histórico do navegador, mantendo a URL anterior com a query
-    // Se não há histórico (página aberta direto por link), usa a listagem sem filtros
-    if (history.length > 1) {
-        history.back();
-    } else {
-        window.location.href = 'listagem.html';
+    let query = '';
+    try {
+        query = sessionStorage.getItem('queryListagem') || '';
+    } catch (erro) {
+        // sessionStorage bloqueado: abre a listagem sem filtros
     }
+    window.location.href = 'listagem.html' + query;
 });

@@ -146,7 +146,28 @@ function desenharTabela(demandas) {
     }
 }
 
+// guarda filtros, busca e ordenação atuais (ex.: "status=Aberta&ordenar=prazo&direcao=desc") na URL e no
+// sessionStorage: a tela de detalhes lê essa chave para o botão voltar devolver a listagem como estava
+function salvarEstadoListagem() {
+    const parametros = new URLSearchParams();
+    const filtros = lerFiltros();
+    for (const nome in filtros) {
+        if (filtros[nome] !== "") {
+            parametros.set(nome, filtros[nome]);
+        }
+    }
+    const consulta = parametros.toString();
+    try {
+        sessionStorage.setItem("queryListagem", consulta ? `?${consulta}` : "");
+    } catch (erro) {
+        // sessionStorage bloqueado: o voltar só cai na listagem sem filtros
+    }
+    // replaceState troca a URL sem criar entrada no histórico
+    history.replaceState(null, "", consulta ? `?${consulta}` : location.pathname);
+}
+
 async function carregar() {
+    salvarEstadoListagem();
     limparErroListagem();
     mostrarMensagem("Carregando...");
     try {
@@ -192,6 +213,14 @@ function aplicarFiltrosDaUrl() {
         projetoId: selectProjeto,
         responsavelId: selectResponsavel
     };
+    // busca e ordenação também voltam da URL (o campo precisa ser um cabeçalho ordenável existente)
+    campoBusca.value = parametros.get("busca") || "";
+    const campo = parametros.get("ordenar");
+    if (campo && [...cabecalhosOrdenaveis].some((cabecalho) => cabecalho.dataset.campo === campo)) {
+        campoOrdenado = campo;
+        direcaoOrdenada = parametros.get("direcao") === "desc" ? "desc" : "asc";
+        atualizarSetas();
+    }
     for (const nome in selects) {
         const valor = parametros.get(nome);
         if (!valor) {
