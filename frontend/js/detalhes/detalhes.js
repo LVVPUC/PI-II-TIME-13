@@ -123,6 +123,9 @@ function mostrarErroDetalhes(erro) {
     const erroDoCliente = [400, 403, 404, 409].includes(erro.status);
     avisoErro.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
     avisoErro.hidden = false;
+
+    // Servidor fora: não dá para concluir, cancelar nem editar nada
+    if (!erroDoCliente) desabilitarBotoesAcao();
     avisoErro.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -135,20 +138,33 @@ function limparErroDetalhes() {
 
 // Funções de tela
 
+// O Editar é um <a>, que não tem "disabled": tira o href e usa a classe do Bootstrap
+function desabilitarEditar() {
+    botaoEditar.removeAttribute('href');
+    botaoEditar.setAttribute('aria-disabled', 'true');
+    botaoEditar.classList.add('disabled');
+}
+
+function desabilitarBotoesAcao() {
+    botaoConcluir.disabled = true;
+    botaoCancelar.disabled = true;
+    desabilitarEditar();
+}
+
 function atualizarBotoes(status, prazo, perfil) {
     const finalizada = status === "Concluída" || status === "Cancelada";
     const temPrazo = prazo != null
     const podeGerenciar = perfil === "Administrador" || perfil === "Líder de Projeto";
-    
-    botaoConcluir.disabled = !podeGerenciar || status !== "Em revisão" || !temPrazo;
-    botaoCancelar.disabled = !podeGerenciar || finalizada;
-    
-    // Editar: sem checagem de perfil, só bloqueia se já finalizada
+
+    // Finalizada: nenhuma ação é permitida
     if (finalizada) {
-        botaoEditar.removeAttribute('href');
-        botaoEditar.setAttribute('aria-disabled', 'true');
-        botaoEditar.classList.add('disabled');
+        desabilitarBotoesAcao();
+        return;
     }
+
+    // Editar: sem checagem de perfil, fica habilitado enquanto não finalizada
+    botaoConcluir.disabled = !podeGerenciar || status !== "Em revisão" || !temPrazo;
+    botaoCancelar.disabled = !podeGerenciar;
 }
 
 function preencherDemanda(demanda) {
