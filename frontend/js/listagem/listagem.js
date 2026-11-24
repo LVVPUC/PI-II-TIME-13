@@ -87,6 +87,11 @@ function mostrarErroListagem(erro) {
     const erroDoCliente = [400, 403, 404, 409].includes(erro.status);
     avisoErro.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
     avisoErro.hidden = false;
+
+    // Servidor fora: não dá para cadastrar, então o botão de nova demanda fica desabilitado
+    if (!erroDoCliente) {
+        bloquearBotaoNovaDemanda();
+    }
 }
 
 function limparErroListagem() {
