@@ -18,7 +18,8 @@
     <link rel="stylesheet" href="../css/listagem.css">
     <!-- confere quem esta logado, mostra o nome e faz o "Sair" funcionar -->
     <script src="../js/sessao.js" defer></script>
-    <!-- carrega as demandas do servidor; vem DEPOIS do sessao.js porque usa a sessaoAtual dele -->
+    <!-- a ordem importa (defer roda na ordem da página): apiListagem.js (fala com o servidor), depois listagem.js (monta a tela e usa os dois acima) -->
+    <script src="../js/listagem/apiListagem.js" defer></script>
     <script src="../js/listagem/listagem.js" defer></script>
 </head>
  
