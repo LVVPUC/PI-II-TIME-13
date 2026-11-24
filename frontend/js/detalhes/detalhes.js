@@ -128,6 +128,7 @@ function mostrarErroDetalhes(erro) {
     if (!erroDoCliente) {
         desabilitarBotoesAcao();
     }
+    
     avisoErro.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
