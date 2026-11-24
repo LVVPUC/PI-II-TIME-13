@@ -65,9 +65,9 @@ export async function exigirLogin(req: Request, res: Response, next: NextFunctio
         // sem ele a requisicao ficaria parada aqui, sem resposta
         return next();
     } catch (erro) {
-        // falha inesperada (ex.: banco fora do ar): mostra no terminal o que quebrou e responde 500
-        console.error(erro);
-        return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
+        // falha inesperada (ex.: banco fora do ar): next com o erro dentro pula as rotas
+        // e vai direto para o tratador de erros do index.ts, que mostra no terminal e responde 500
+        return next(erro);
     } finally {
         // roda sempre e devolve a conexao ao pool
         if (conn) await conn.close();
