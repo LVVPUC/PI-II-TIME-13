@@ -12,7 +12,7 @@
 // - Confirmar a matriz de permissões de cadastro e edição. Se algum perfil puder
 //   cadastrar sem poder editar, manter as regras distintas no POST e no PUT.
 // - Confirmar como o cabeçalho deve mostrar o usuário logado. O frontend já usa
-//   GET /usuarios/eu em sessao.js, mas os HTMLs ainda têm "Ana Souza" como texto inicial.
+//   GET /usuarios/eu em sessao.js, e os HTMLs começam com "—" até a resposta chegar.
 // - Após sucesso no cadastro ou na edição, a interface deverá mostrar um aviso
 //   de confirmação; o redirecionamento para o dashboard ocorrerá após clicar em OK.
 import { Router, Request, Response, NextFunction } from "express";
