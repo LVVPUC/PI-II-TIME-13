@@ -125,7 +125,9 @@ function mostrarErroDetalhes(erro) {
     avisoErro.hidden = false;
 
     // Servidor fora: não dá para concluir, cancelar nem editar nada
-    if (!erroDoCliente) desabilitarBotoesAcao();
+    if (!erroDoCliente) {
+        desabilitarBotoesAcao();
+    }
     avisoErro.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
