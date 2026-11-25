@@ -35,6 +35,8 @@ O sistema organiza o fluxo de trabalho por meio de diferentes níveis de acesso 
 
 Em todas as telas, erros vindos do servidor aparecem num aviso no topo da página. Se o servidor estiver fora do ar, a tela avisa "Não foi possível conectar ao servidor." e os botões de ação ficam desabilitados.
 
+Usuários, projetos e equipes não são cadastrados pelo sistema: eles vêm do `database/dados_teste.sql`, e as contas e senhas são gerenciadas pelo administrador (não há recuperação de senha).
+
 
 ## Perfis e permissões
 As permissões são conferidas **no servidor**, em todas as rotas: esconder um botão na tela é só conforto, a proteção está no backend.
@@ -48,11 +50,6 @@ As permissões são conferidas **no servidor**, em todas as rotas: esconder um b
 | Concluir e cancelar | sim | nos seus projetos | não |
 
 "Participar" de um projeto é estar na tabela `Participa` do banco.
-
-
-## Situação atual
-- **Pronto:** as seis telas (login, dashboard, listagem, cadastro, edição e detalhes) integradas ao banco Oracle; login com sessão; permissões por perfil no backend; mensagens de erro padronizadas em todas as telas.
-- **Não implementado:** cadastro de usuários, de projetos e de equipes (esses dados vêm do `database/dados_teste.sql`) e a recuperação de senha ("Esqueci minha senha").
 
 
 ## Estrutura do projeto
@@ -84,9 +81,16 @@ database/
 
 
 ## Como rodar o projeto
-Precisa do **Node.js 24 (LTS)** (confira com `node --version`) e de acesso a um banco **Oracle**. O cadastro e a edição com prazo consultam a BrasilAPI, então é preciso estar com internet.
+Precisa do **Git**, do **Node.js 24 (LTS)** (confira com `node --version`) e de acesso a um banco **Oracle**. O cadastro e a edição com prazo consultam a BrasilAPI, então é preciso estar com internet.
 
-### 1. Banco de dados
+### 1. Baixar o projeto
+```bash
+git clone https://github.com/LVVPUC/PI-II-TIME-13.git
+cd PI-II-TIME-13
+```
+Quem já tem o projeto só atualiza com `git pull` (na branch `main`).
+
+### 2. Banco de dados
 No banco Oracle (ex.: pelo SQL Developer), rode os dois scripts nesta ordem:
 1. `database/script.sql`: cria as tabelas e os 3 perfis
 2. `database/dados_teste.sql`: insere os dados de teste
@@ -95,7 +99,7 @@ As senhas dos usuários ficam guardadas com hash (bcrypt), nunca em texto.
 
 Para recomeçar do zero, use o bloco **LIMPAR** que está comentado no início do `dados_teste.sql`.
 
-### 2. Configuração (.env)
+### 3. Configuração (.env)
 Dentro de `backend/`, copie o `exemplo.env` para um arquivo chamado `.env` e preencha com os dados do seu banco:
 ```
 ORACLE_HOST=localhost
@@ -113,7 +117,7 @@ Sem o `SESSION_SECRET` ou alguma variável do Oracle, o servidor não liga e a m
 
 O `.env` tem senha, então **não vai para o GitHub** (está no `.gitignore`). Cada um cria o seu.
 
-### 3. Servidor (backend)
+### 4. Servidor (backend)
 ```bash
 cd backend       # rode sempre dentro da pasta backend do código
 npm install      # na primeira vez e sempre que o package.json mudar depois de um git pull
@@ -121,7 +125,7 @@ npm start        # compila o TypeScript (src/ -> lib/) e liga o servidor; recomp
 ```
 Ao ligar, aparecem *Conectado ao banco Oracle* e *Servidor rodando em http://localhost:3000*. Para desligar, aperte `Ctrl + C`.
 
-### 4. Telas (frontend)
+### 5. Telas (frontend)
 Abra o `frontend/index.html` com o **Live Server** do VS Code. A primeira tela é o login; depois de entrar, o sistema vai para o dashboard.
 
 A sessão fica na memória do servidor: quando ele reinicia, é preciso entrar de novo. Quem tenta abrir uma página interna sem ter entrado é mandado para o login.
