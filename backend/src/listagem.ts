@@ -8,9 +8,9 @@
 // Valor inválido em algum parâmetro -> 400
 // Sem login -> 401. Cada perfil só enxerga o que pode: Administrador vê todas; Líder e Membro só as dos projetos em que participam
 
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import { StatusDemanda, PrioridadeDemanda, TipoDemanda } from "./dados"; // so os tipos: os dados agora vem do banco
-import { exigirLogin, podeAcessarDemanda, UsuarioLogado } from "./autenticacao";
+import { exigirLogin, UsuarioLogado } from "./autenticacao";
 import { getConn } from "./db";
 
 const router = Router();
@@ -75,7 +75,7 @@ function lerId(valor: string): number | null {
     return Number.isInteger(numero) && numero > 0 ? numero : null;
 }
 
-router.get("/demandas", exigirLogin, async (req: Request, res: Response) => {
+router.get("/demandas", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     // Cada parâmetro precisa ser um texto único: "?status=A&status=B" chegaria como lista e é recusado.
     const nomes = ["status", "prioridade", "tipo", "projetoId", "responsavelId", "busca", "ordenar", "direcao"];
     for (const nome of nomes) {
@@ -159,6 +159,14 @@ router.get("/demandas", exigirLogin, async (req: Request, res: Response) => {
         binds.busca = semAcento(busca);
     }
 
+    // Filtro por perfil, no próprio SQL (como no dashboard): Administrador vê todas;
+    // Líder e Membro só as dos projetos em que participam (tabela Participa)
+    const usuario = res.locals.usuario as UsuarioLogado;
+    if (usuario.perfil !== "Administrador") {
+        condicoes.push("d.id_projeto IN (SELECT pa.id_projeto FROM Participa pa WHERE pa.id_usuario = :usuarioId)");
+        binds.usuarioId = usuario.id;
+    }
+
     // Ordenação: sem "ordenar" mantém a ordem original (por id).
     // O texto do ORDER BY sai de opções fixas daqui, nunca do que o navegador mandou.
     let ordem = "d.id_demanda ASC";
@@ -214,25 +222,11 @@ router.get("/demandas", exigirLogin, async (req: Request, res: Response) => {
             ORDER BY ${ordem}
             `, binds
         );
-        const linhas = resultado.rows ?? [];
-
-        // Filtro por perfil, com a função do autenticacao.ts: ela devolve true sempre para o Administrador
-        // e, para Líder e Membro, só se participam do projeto da demanda.
-        // O for mantém a ordem do ORDER BY (e usa a mesma conexão, sem abrir outra por demanda).
-        const usuario = res.locals.usuario as UsuarioLogado;
-        const permitidas: DemandaLista[] = [];
-        for (const linha of linhas) {
-            if (await podeAcessarDemanda(conn, usuario, linha.id)) {
-                permitidas.push(linha);
-            }
-        }
-
-        // Lista vazia também é sucesso: nenhuma demanda bateu com os filtros.
-        return res.status(200).json(permitidas);
+        // Lista vazia também é sucesso: nenhuma demanda bateu com os filtros (o perfil já foi filtrado no SQL).
+        return res.status(200).json(resultado.rows ?? []);
     } catch (erro) {
-        // falha inesperada (ex.: banco fora do ar): mostra no terminal o que quebrou e responde 500
-        console.error(erro);
-        return erroDeValidacao(res, 500, "Internal Server Error", "Erro interno do servidor");
+        // falha inesperada (ex.: banco fora do ar): o tratador de erros do index.ts mostra no terminal e responde 500
+        return next(erro);
     } finally {
         // roda sempre e devolve a conexao ao pool
         if (conn) await conn.close();

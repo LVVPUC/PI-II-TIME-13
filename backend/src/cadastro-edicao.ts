@@ -8,13 +8,6 @@
 // PUT /demandas/:id -> Edita a demanda, aplica as regras de status e registra o histórico (200); retorna 400 para dados ou transição inválidos, 403 sem permissão e 404 se não existir.
 // Todas as rotas retornam 401 quando o usuário não está autenticado.
 
-// PRÓXIMOS PASSOS (alinhar com a equipe):
-// - Confirmar a matriz de permissões de cadastro e edição. Se algum perfil puder
-//   cadastrar sem poder editar, manter as regras distintas no POST e no PUT.
-// - Confirmar como o cabeçalho deve mostrar o usuário logado. O frontend já usa
-//   GET /usuarios/eu em sessao.js, mas os HTMLs ainda têm "Ana Souza" como texto inicial.
-// - Após sucesso no cadastro ou na edição, a interface deverá mostrar um aviso
-//   de confirmação; o redirecionamento para o dashboard ocorrerá após clicar em OK.
 import { Router, Request, Response, NextFunction } from "express";
 import oracledb from "oracledb";
 import { getConn } from "./db";
@@ -65,7 +58,9 @@ function usuarioLogado(res: Response): UsuarioLogado {
 // Aceita apenas datas reais no formato AAAA-MM-DD; não verifica feriados.
 function dataValida(valor: string): boolean {
     // A expressão confere o formato; a conversão detecta datas impossíveis, como 31/02.
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+        return false;
+    }
     const data = new Date(valor + "T00:00:00.000Z");
     return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor;
 }
@@ -81,9 +76,13 @@ async function ehFeriadoNacional(data: string): Promise<boolean> {
     const resposta = await fetch(`https://brasilapi.com.br/api/feriados/v1/${ano}`, {
         signal: AbortSignal.timeout(5000)
     });
-    if (!resposta.ok) throw new Error("Falha na consulta dos feriados nacionais");
+    if (!resposta.ok) {
+        throw new Error("Falha na consulta dos feriados nacionais");
+    }
     const feriados: unknown = await resposta.json();
-    if (!Array.isArray(feriados)) throw new Error("Resposta inválida da API de feriados");
+    if (!Array.isArray(feriados)) {
+        throw new Error("Resposta inválida da API de feriados");
+    }
     return feriados.some((feriado: unknown) =>
         feriado !== null && typeof feriado === "object" && "date" in feriado && feriado.date === data
     );
@@ -92,7 +91,9 @@ async function ehFeriadoNacional(data: string): Promise<boolean> {
 // Prazo vazio é permitido. Para feriado ou falha na consulta, envia o erro HTTP
 // e devolve false para impedir que o POST ou PUT continue até a gravação.
 async function validarFeriado(res: Response, prazo: string | null): Promise<boolean> {
-    if (prazo === null) return true;
+    if (prazo === null) {
+        return true;
+    }
     try {
         if (await ehFeriadoNacional(prazo)) {
             erroDeValidacao(res, 400, "Bad Request", "Prazo de finalização não pode ser feriado nacional");
@@ -109,33 +110,72 @@ async function validarFeriado(res: Response, prazo: string | null): Promise<bool
 // O corpo é tratado como desconhecido porque uma chamada direta à API pode ignorar o formulário.
 // A verificação de feriado ocorre depois, em validarFeriado.
 function validarEntrada(corpo: unknown, prazoAnterior: string | null = null): { valor?: Entrada; mensagem?: string } {
-    const entrada: Record<string, unknown> = corpo !== null && typeof corpo === "object" && !Array.isArray(corpo)
-        ? corpo as Record<string, unknown> : {};
+    // o corpo pode vir de qualquer lugar (Postman, F12): se não for um objeto, trata como vazio
+    let entrada: Record<string, unknown> = {};
+    if (corpo !== null && typeof corpo === "object" && !Array.isArray(corpo)) {
+        entrada = corpo as Record<string, unknown>;
+    }
     const { titulo, descricao, tipo, prioridade, projetoId, responsavelId, prazoFinalizacao } = entrada;
-    if (typeof titulo !== "string" || !titulo.trim()) return { mensagem: "Título é um campo obrigatório" };
-    if (titulo.trim().length < 5 || titulo.trim().length > 50) return { mensagem: "Título deve ter entre 5 e 50 caracteres" };
-    if (typeof descricao !== "string" || !descricao.trim()) return { mensagem: "Descrição é um campo obrigatório" };
-    if (descricao.trim().length < 10 || descricao.trim().length > 200) return { mensagem: "Descrição deve ter entre 10 e 200 caracteres" };
-    if (typeof tipo !== "string" || !tiposValidos.includes(tipo)) return { mensagem: "Tipo deve ser Tarefa, Defeito, Melhoria ou Documentação" };
-    if (typeof prioridade !== "string" || !prioridadesValidas.includes(prioridade)) return { mensagem: "Prioridade deve ser Crítica, Alta, Média ou Baixa" };
-    if (!idValido(projetoId)) return { mensagem: "Projeto não encontrado ou inválido" };
+
+    // título: obrigatório, de 5 a 50 caracteres
+    if (typeof titulo !== "string" || !titulo.trim()) {
+        return { mensagem: "Título é um campo obrigatório" };
+    }
+    if (titulo.trim().length < 5 || titulo.trim().length > 50) {
+        return { mensagem: "Título deve ter entre 5 e 50 caracteres" };
+    }
+
+    // descrição: obrigatória, de 10 a 200 caracteres
+    if (typeof descricao !== "string" || !descricao.trim()) {
+        return { mensagem: "Descrição é um campo obrigatório" };
+    }
+    if (descricao.trim().length < 10 || descricao.trim().length > 200) {
+        return { mensagem: "Descrição deve ter entre 10 e 200 caracteres" };
+    }
+
+    // tipo e prioridade: só os valores das listas do topo do arquivo
+    if (typeof tipo !== "string" || !tiposValidos.includes(tipo)) {
+        return { mensagem: "Tipo deve ser Tarefa, Defeito, Melhoria ou Documentação" };
+    }
+    if (typeof prioridade !== "string" || !prioridadesValidas.includes(prioridade)) {
+        return { mensagem: "Prioridade deve ser Crítica, Alta, Média ou Baixa" };
+    }
+
+    // projeto é obrigatório; responsável é opcional, mas se vier precisa ser um id válido
+    if (!idValido(projetoId)) {
+        return { mensagem: "Projeto não encontrado ou inválido" };
+    }
     if (responsavelId !== undefined && responsavelId !== null && responsavelId !== "" && !idValido(responsavelId)) {
         return { mensagem: "Responsável não encontrado ou inválido" };
     }
+
+    // prazo: opcional; se vier, precisa ser uma data real no formato AAAA-MM-DD
     let prazo: string | null = null;
     if (prazoFinalizacao !== undefined && prazoFinalizacao !== null && prazoFinalizacao !== "") {
         if (typeof prazoFinalizacao !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(prazoFinalizacao)) {
             return { mensagem: "Prazo de finalização deve estar no formato AAAA-MM-DD" };
         }
-        if (!dataValida(prazoFinalizacao)) return { mensagem: "Prazo de finalização deve ser uma data válida" };
+        if (!dataValida(prazoFinalizacao)) {
+            return { mensagem: "Prazo de finalização deve ser uma data válida" };
+        }
         // Na edição, um prazo já vencido pode continuar igual; um novo prazo não pode estar no passado.
         if (prazoFinalizacao !== prazoAnterior && prazoFinalizacao < hojeEmSaoPaulo()) {
             return { mensagem: "Prazo de finalização não pode estar no passado" };
         }
         prazo = prazoFinalizacao;
     }
-    return { valor: { titulo: titulo.trim(), descricao: descricao.trim(), tipo, prioridade, projetoId,
-        responsavelId: idValido(responsavelId) ? responsavelId : null, prazoFinalizacao: prazo } };
+    // tudo certo: devolve os dados já limpos (sem espaços nas pontas e responsável vazio como null)
+    return {
+        valor: {
+            titulo: titulo.trim(),
+            descricao: descricao.trim(),
+            tipo,
+            prioridade,
+            projetoId,
+            responsavelId: idValido(responsavelId) ? responsavelId : null,
+            prazoFinalizacao: prazo
+        }
+    };
 }
 
 // Confere na tabela Participa se o usuário está vinculado ao projeto informado.
@@ -158,9 +198,16 @@ async function buscarDemanda(conn: oracledb.Connection, id: number): Promise<Dem
 // A edição só permite avançar até revisão. Conclusão e cancelamento não são ações desta rota.
 // Manter o mesmo status permite editar outros campos sem forçar uma transição.
 function transicaoValida(atual: string, proximo: string, membro: boolean): boolean {
-    if (atual === proximo) return true;
-    if (atual === "Aberta" && proximo === "Em andamento") return true;
-    if (atual === "Em andamento" && proximo === "Em revisão") return true;
+    if (atual === proximo) {
+        return true;
+    }
+    if (atual === "Aberta" && proximo === "Em andamento") {
+        return true;
+    }
+    if (atual === "Em andamento" && proximo === "Em revisão") {
+        return true;
+    }
+    // voltar de revisão para andamento: só administrador e líder
     return !membro && atual === "Em revisão" && proximo === "Em andamento";
 }
 
@@ -188,12 +235,16 @@ router.get("/projetos", exigirLogin, async (_req: Request, res: Response, next: 
 // Alimenta o select "Responsável". Apenas quem pode atribuir demandas recebe os participantes.
 router.get("/projetos/:id/usuarios", exigirLogin, exigirAdminOuLider, async (req: Request, res: Response, next: NextFunction) => {
     const projetoId = Number(req.params.id);
-    if (!idValido(projetoId)) return erroDeValidacao(res, 400, "Bad Request", "ID do projeto inválido");
+    if (!idValido(projetoId)) {
+        return erroDeValidacao(res, 400, "Bad Request", "ID do projeto inválido");
+    }
     const usuario = usuarioLogado(res);
     let conn;
     try {
         conn = await getConn();
-        if (!await projetoExiste(conn, projetoId)) return erroDeValidacao(res, 404, "Not Found", "Projeto não encontrado");
+        if (!await projetoExiste(conn, projetoId)) {
+            return erroDeValidacao(res, 404, "Not Found", "Projeto não encontrado");
+        }
         if (usuario.perfil === "Líder de Projeto" && !await participa(conn, usuario.id, projetoId)) {
             return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para este projeto");
         }
@@ -216,14 +267,21 @@ router.post("/demandas", exigirLogin, exigirAdminOuLider, async (req: Request, r
     const usuario = usuarioLogado(res);
     // A API valida novamente o formulário: uma requisição direta pode ignorar o JavaScript da tela.
     const validacao = validarEntrada(req.body);
-    if (!validacao.valor) return erroDeValidacao(res, 400, "Bad Request", validacao.mensagem!);
+    if (!validacao.valor) {
+        return erroDeValidacao(res, 400, "Bad Request", validacao.mensagem!);
+    }
     const dados = validacao.valor;
     // Prazo é opcional; quando informado, consulta a API externa antes de gravar.
-    if (!await validarFeriado(res, dados.prazoFinalizacao)) return;
+    // Se for feriado ou a consulta falhar, o validarFeriado já respondeu o erro.
+    if (!await validarFeriado(res, dados.prazoFinalizacao)) {
+        return;
+    }
     let conn;
     try {
         conn = await getConn();
-        if (!await projetoExiste(conn, dados.projetoId)) return erroDeValidacao(res, 400, "Bad Request", "Projeto não encontrado ou inválido");
+        if (!await projetoExiste(conn, dados.projetoId)) {
+            return erroDeValidacao(res, 400, "Bad Request", "Projeto não encontrado ou inválido");
+        }
         if (usuario.perfil === "Líder de Projeto" && !await participa(conn, usuario.id, dados.projetoId)) {
             return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para este projeto");
         }
@@ -261,23 +319,31 @@ router.post("/demandas", exigirLogin, exigirAdminOuLider, async (req: Request, r
 // "nenhuma" = leitura, "status" = somente status, "completa" = todos os campos.
 router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const id = Number(req.params.id);
-    if (!/^[1-9]\d*$/.test(req.params.id as string) || !idValido(id)) return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    // a regex aceita só dígitos sem zero na frente: "1.5", "01" e "1e3" caem no 400
+    if (!/^[1-9]\d*$/.test(req.params.id as string) || !idValido(id)) {
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    }
     const usuario = usuarioLogado(res);
     let conn;
     try {
         conn = await getConn();
         const demanda = await buscarDemanda(conn, id);
-        if (!demanda) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        if (!demanda) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
         if (!await podeAcessarDemanda(conn, usuario, id)) {
             return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
         }
-        const membroResponsavel = usuario.perfil === "Membro da Equipe" && demanda.responsavelId === usuario.id;
+        const membro = usuario.perfil === "Membro da Equipe";
         let permissao = "nenhuma";
         if (demanda.status !== "Concluída" && demanda.status !== "Cancelada") {
             // O acesso ao projeto já foi conferido por podeAcessarDemanda.
-            if (usuario.perfil === "Administrador" || usuario.perfil === "Líder de Projeto") permissao = "completa";
-            else if (membroResponsavel &&
-                (demanda.status === "Aberta" || demanda.status === "Em andamento")) permissao = "status";
+            if (usuario.perfil === "Administrador" || usuario.perfil === "Líder de Projeto") {
+                permissao = "completa";
+            } else if (membro && (demanda.status === "Aberta" || demanda.status === "Em andamento")) {
+                // o membro só muda o status, e só enquanto a demanda está aberta ou em andamento
+                permissao = "status";
+            }
         }
         return res.status(200).json({ ...demanda, permissaoEdicao: permissao });
     } catch (erro) {
@@ -288,12 +354,15 @@ router.get("/demandas/:id/edicao", exigirLogin, async (req: Request, res: Respon
 });
 
 // PUT /demandas/:id: atualiza a demanda indicada pelo ID da URL, sem criar outra.
-// Administrador e líder podem editar os campos completos; o membro responsável
+// Administrador e líder podem editar os campos completos; o membro participante do projeto
 // só pode enviar { "status": "..." }. O servidor aplica as permissões mesmo que
 // alguém altere os controles desabilitados no navegador.
 router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, next: NextFunction) => {
     const id = Number(req.params.id);
-    if (!/^[1-9]\d*$/.test(req.params.id as string) || !idValido(id)) return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    // mesma conferência de id do GET /demandas/:id/edicao
+    if (!/^[1-9]\d*$/.test(req.params.id as string) || !idValido(id)) {
+        return erroDeValidacao(res, 400, "Bad Request", "ID deve ser um número inteiro positivo");
+    }
     const usuario = usuarioLogado(res);
     let conn;
     try {
@@ -302,9 +371,13 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         // edições simultâneas calcularem permissões e alterações sobre dados antigos.
         const bloqueio = await conn.execute(
             'SELECT id_demanda FROM Demanda WHERE id_demanda = :id FOR UPDATE', { id });
-        if (!bloqueio.rows?.length) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        if (!bloqueio.rows?.length) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
         const atual = await buscarDemanda(conn, id);
-        if (!atual) return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        if (!atual) {
+            return erroDeValidacao(res, 404, "Not Found", "Demanda não encontrada");
+        }
         // Primeiro verifica o projeto atual: não basta conhecer o ID de outra demanda.
         if (!await podeAcessarDemanda(conn, usuario, id)) {
             return erroDeValidacao(res, 403, "Forbidden", "Você não tem acesso a essa demanda");
@@ -312,16 +385,19 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         if (atual.status === "Concluída" || atual.status === "Cancelada") {
             return erroDeValidacao(res, 403, "Forbidden", "Demanda finalizada não pode ser editada");
         }
-        const corpo = req.body !== null && typeof req.body === "object" && !Array.isArray(req.body)
-            ? req.body as Record<string, unknown> : {};
+        // mesma ideia do validarEntrada: corpo que não é objeto vira vazio (e cai no "Status inválido")
+        let corpo: Record<string, unknown> = {};
+        if (req.body !== null && typeof req.body === "object" && !Array.isArray(req.body)) {
+            corpo = req.body as Record<string, unknown>;
+        }
         const status = corpo.status;
         if (typeof status !== "string" || !statusEditaveis.includes(status)) {
             return erroDeValidacao(res, 400, "Bad Request", "Status inválido");
         }
         const membro = usuario.perfil === "Membro da Equipe";
         // Um membro não pode enviar campos extras, mesmo que altere o HTML no navegador.
-        if (membro && (atual.responsavelId !== usuario.id || Object.keys(corpo).some(chave => chave !== "status"))) {
-            return erroDeValidacao(res, 403, "Forbidden", "Membro pode alterar apenas o status de demandas atribuídas a ele");
+        if (membro && Object.keys(corpo).some(chave => chave !== "status")) {
+            return erroDeValidacao(res, 403, "Forbidden", "Membro pode alterar apenas o status de demandas do projeto em que participa");
         }
         if (!membro && usuario.perfil !== "Administrador" && usuario.perfil !== "Líder de Projeto") {
             return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para editar demandas");
@@ -330,37 +406,47 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         if (!transicaoValida(atual.status, status, membro)) {
             return erroDeValidacao(res, 400, "Bad Request", "Transição de status não permitida");
         }
-        if (status !== atual.status && status === "Em andamento" && membro &&
-            (atual.responsavelId === null || atual.prazoFinalizacao === null)) {
-            return erroDeValidacao(res, 400, "Bad Request", "Atribua um responsável e informe um prazo antes de iniciar a demanda");
+        if (membro && (status === "Em andamento" || status === "Em revisão") && atual.responsavelId === null) {
+            return erroDeValidacao(res, 400, "Bad Request", "Demandas em andamento ou em revisão precisam de responsável");
+        }
+        if (status !== atual.status && status === "Em andamento" && membro && atual.prazoFinalizacao === null) {
+            return erroDeValidacao(res, 400, "Bad Request", "Informe um prazo antes de iniciar a demanda");
         }
         let dados: Entrada | undefined;
         if (!membro) {
             const validacao = validarEntrada(corpo, atual.prazoFinalizacao);
-            if (!validacao.valor) return erroDeValidacao(res, 400, "Bad Request", validacao.mensagem!);
+            if (!validacao.valor) {
+                return erroDeValidacao(res, 400, "Bad Request", validacao.mensagem!);
+            }
             dados = validacao.valor;
-            // Usa o responsável enviado: atribuir alguém e avançar o status na mesma
-            // requisição é permitido, mas avançar sem responsável não é.
-            if (status !== atual.status && (status === "Em andamento" || status === "Em revisão") &&
-                dados.responsavelId === null) {
-                return erroDeValidacao(res, 400, "Bad Request", "Atribua um responsável antes de avançar o status");
+            // O responsável é obrigatório nesses estados, mesmo sem mudar o status.
+            // Atribuir alguém e avançar no mesmo envio continua permitido.
+            if ((status === "Em andamento" || status === "Em revisão") && dados.responsavelId === null) {
+                return erroDeValidacao(res, 400, "Bad Request", "Demandas em andamento ou em revisão precisam de responsável");
             }
             if (status !== atual.status && status === "Em andamento" && dados.prazoFinalizacao === null) {
                 return erroDeValidacao(res, 400, "Bad Request", "Informe um prazo antes de iniciar a demanda");
             }
-            if (!await projetoExiste(conn, dados.projetoId)) return erroDeValidacao(res, 400, "Bad Request", "Projeto não encontrado ou inválido");
+            if (!await projetoExiste(conn, dados.projetoId)) {
+                return erroDeValidacao(res, 400, "Bad Request", "Projeto não encontrado ou inválido");
+            }
             if (usuario.perfil === "Líder de Projeto" && !await participa(conn, usuario.id, dados.projetoId)) {
                 return erroDeValidacao(res, 403, "Forbidden", "Sem permissão para o novo projeto");
             }
             if (dados.responsavelId !== null && !await participa(conn, dados.responsavelId, dados.projetoId)) {
                 return erroDeValidacao(res, 400, "Bad Request", "Responsável deve participar do projeto");
             }
-            if (dados.prazoFinalizacao !== atual.prazoFinalizacao &&
-                !await validarFeriado(res, dados.prazoFinalizacao)) return;
+            // só consulta os feriados se o prazo mudou (o validarFeriado já responde o erro)
+            if (dados.prazoFinalizacao !== atual.prazoFinalizacao && !await validarFeriado(res, dados.prazoFinalizacao)) {
+                return;
+            }
         }
         // O membro altera só o status; os demais enviam os campos do formulário completo.
         if (membro) {
-            if (status === atual.status) return res.status(200).json(atual);
+            // status igual ao atual: não há nada para gravar
+            if (status === atual.status) {
+                return res.status(200).json(atual);
+            }
             await conn.execute('UPDATE Demanda SET status_demanda = :status WHERE id_demanda = :id', { status, id });
         } else {
             // O trigger do script.sql atualiza data_ultima_atualizacao.
@@ -382,7 +468,10 @@ router.put("/demandas/:id", exigirLogin, async (req: Request, res: Response, nex
         // Historico aceita estes cinco campos no script.sql. Só gravamos os que mudaram.
         // UPDATE e INSERTs do histórico pertencem à mesma transação.
         for (const [campo, anterior, novo] of alteracoes) {
-            if (novo === undefined || anterior === novo) continue;
+            // undefined = o membro não enviou esse campo; igual = não mudou
+            if (novo === undefined || anterior === novo) {
+                continue;
+            }
             await conn.execute(
                 'INSERT INTO Historico (campo_alterado, valor_anterior, valor_novo, id_demanda, id_usuario) ' +
                 'VALUES (:campo, :anterior, :novo, :id, :usuarioId)',

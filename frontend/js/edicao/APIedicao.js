@@ -18,6 +18,13 @@ async function tratarRespostaEdicao(resposta) {
     return dados;
 }
 
+// Confere a conexão mesmo quando a URL de edição está sem um ID válido.
+// A rota raiz não exige login nem consulta o banco.
+async function verificarServidorEdicao() {
+    const resposta = await fetch(`${API_EDICAO_URL}/`);
+    if (!resposta.ok) throw new Error("Não foi possível conectar ao servidor.");
+}
+
 // Lista os projetos que podem aparecer no formulário de edição.
 async function projetosEdicao() {
     const resposta = await fetch(`${API_EDICAO_URL}/projetos`, {
@@ -43,7 +50,7 @@ async function buscarDemandaEdicao(id) {
     return tratarRespostaEdicao(resposta);
 }
 
-// Salva os dados editados; para membros responsáveis, o corpo contém só o status.
+// Salva os dados editados; para membros participantes do projeto, o corpo contém só o status.
 async function atualizarDemanda(id, dados) {
     const resposta = await fetch(`${API_EDICAO_URL}/demandas/${encodeURIComponent(id)}`, {
         method: "PUT",

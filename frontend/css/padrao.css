@@ -352,59 +352,75 @@ e nos blocos da tela de detalhes.
     text-align: center;
 }
 
-/* classes padrões de status */
-.status-aberta {
-    background: #EEF0F2;
-    color: #5B6572;
+/* classes padrões de status: uma cor por etapa, sem repetir as cores da prioridade
+   (aberta azul, em andamento amarelo, em revisão roxo, concluída verde, cancelada cinza) */
+
+
+/* O contorno das etiquetas usa box-shadow inset em vez de border: o border ocupa
+   espaço e aumentaria o tamanho de cada etiqueta (quebrando o .alinhamento-etiqueta),
+   enquanto o inset desenha a linha por dentro, sem mudar as dimensões. */
+   .status-aberta {
+    background: #E8EEF7;
+    color: #2D5F8A;
+    box-shadow: inset 0 0 0 1px #8FB1D4;
     border-radius: 8px;
 }
 
 .status-em-andamento {
-    background: #FDF1E1;
-    color: #9A6412;
+    background: #FFF4D1;
+    color: #7A5C00;
+    box-shadow: inset 0 0 0 1px #E0C25A;
     border-radius: 8px;
 }
 
 .status-em-revisao {
-    background: #E9F5EC;
-    color: #1F7A3D;
+    background: #F0EAFB;
+    color: #5B3A99;
+    box-shadow: inset 0 0 0 1px #B9A3E0;
     border-radius: 8px;
 }
 
 .status-concluida {
-    background: #E8EEF7;
-    color: #2D5F8A;
+    background: #E6F4EA;
+    color: #1E6E3A;
+    box-shadow: inset 0 0 0 1px #8CCBA1;
     border-radius: 8px;
 }
 
 .status-cancelada {
-    background: #E4E6E9;
-    color: #495057;
+    background: #D5D9DD;
+    color: #343A40;
+    box-shadow: inset 0 0 0 1px #6C757D;
     border-radius: 8px;
 }
 
-/* classes padrões de prioridade */
+/* classes padrões de prioridade: escala de "calor", da mais urgente para a menos
+   (crítica vermelho, alta laranja, média azul-esverdeado, baixa cinza claro com borda) */
 .prioridade-critica {
     background: #FBEAEA;
     color: #A3312B;
+    box-shadow: inset 0 0 0 1px #E3A09C;
     border-radius: 8px;
 }
 
 .prioridade-alta {
-    background: #FDF1E1;
-    color: #9A6412;
+    background: #FDE8D7;
+    color: #9C4214;
+    box-shadow: inset 0 0 0 1px #EDB48C;
     border-radius: 8px;
 }
 
 .prioridade-media {
-    background: #E8EEF7;
-    color: #2D5F8A;
+    background: #E0F2F1;
+    color: #1F6660;
+    box-shadow: inset 0 0 0 1px #8CCBC6;
     border-radius: 8px;
 }
 
 .prioridade-baixa {
-    background: #E4E6E9;
-    color: #495057;
+    background: #F6F7F8;
+    color: #5B6572;
+    box-shadow: inset 0 0 0 1px #CED4DA;
     border-radius: 8px;
 }
 

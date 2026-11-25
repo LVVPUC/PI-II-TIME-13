@@ -29,7 +29,7 @@ let dadosPendentes = null;
 if (/^[1-9]\d*$/.test(idDaUrl || "") && Number.isSafeInteger(demandaId)) {
     botaoVoltar.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
 }
-// "completa": administrador/líder; "status": membro responsável; "nenhuma": só leitura.
+// "completa": administrador/líder; "status": membro do projeto; "nenhuma": só leitura.
 let permissaoEdicao = "nenhuma";
 let statusOriginal = "";
 // Um prazo que já venceu pode permanecer igual durante a edição de outros campos.
@@ -48,7 +48,7 @@ function mostrarErroEdicao(erro, erroDeFormulario = false) {
             [/^Tipo/i, campoTipo, erroTipo],
             [/^Prioridade/i, campoPrioridade, erroPrioridade],
             [/^Projeto/i, campoProjeto, erroProjeto],
-            [/^(Responsável|Atribua um responsável)/i, campoResponsavel, erroResponsavel],
+            [/^(Responsável|Atribua um responsável|Demandas em andamento ou em revisão precisam de responsável)/i, campoResponsavel, erroResponsavel],
             [/^(Prazo|Informe um prazo)/i, campoPrazo, erroPrazo],
             [/^(Status|Transição)/i, campoStatus, erroStatus]
         ];
@@ -84,6 +84,7 @@ function ajustarPermissao(permissao) {
     campoStatus.disabled = permissao === "nenhuma";
     botaoSalvar.disabled = permissao === "nenhuma";
     botaoLimpar.disabled = permissao !== "completa";
+    avisoEdicao.textContent = "";
     if (permissao === "nenhuma") avisoEdicao.textContent = "Você pode consultar esta demanda, mas não tem permissão para editá-la.";
     if (permissao === "status") avisoEdicao.textContent = "Você pode alterar apenas o status desta demanda.";
 }
@@ -98,6 +99,15 @@ async function carregarResponsaveisEdicao(responsavelSelecionado = "") {
     if (campoProjeto.value !== projetoId) return;
     usuarios.forEach(usuario => campoResponsavel.add(new Option(usuario.nome, String(usuario.id))));
     campoResponsavel.value = String(responsavelSelecionado || "");
+    ajustarOpcaoSemResponsavel();
+}
+
+// Em andamento e em revisão, a demanda não pode ficar sem responsável.
+function ajustarOpcaoSemResponsavel() {
+    const opcaoSemResponsavel = campoResponsavel.querySelector('option[value=""]');
+    if (opcaoSemResponsavel) {
+        opcaoSemResponsavel.disabled = campoStatus.value === "Em andamento" || campoStatus.value === "Em revisão";
+    }
 }
 
 // Mostra o status atual e as transições permitidas. Avançar exige responsável.
@@ -124,6 +134,7 @@ function limitarStatus(statusAtual, permissao) {
     });
     campoStatus.value = [...campoStatus.options].some(opcao => opcao.value === selecionado && !opcao.disabled)
         ? selecionado : statusAtual;
+    ajustarOpcaoSemResponsavel();
 }
 
 // Carrega os dados atuais pelo GET /demandas/:id/edicao e preenche o formulário.
@@ -132,11 +143,13 @@ async function iniciarEdicao() {
     limparErroEdicao();
     ajustarPermissao("nenhuma");
     avisoEdicao.textContent = "";
-    if (!/^[1-9]\d*$/.test(idDaUrl || "") || !Number.isSafeInteger(demandaId)) {
-        mostrarErroEdicao({ status: 400, message: "ID deve ser um número inteiro positivo" });
-        return;
-    }
     try {
+        if (!/^[1-9]\d*$/.test(idDaUrl || "") || !Number.isSafeInteger(demandaId)) {
+            // Se estiver fora, a falha de conexão tem prioridade sobre o ID ausente/inválido.
+            await verificarServidorEdicao();
+            mostrarErroEdicao({ status: 400, message: "ID deve ser um número inteiro positivo" });
+            return;
+        }
         const demanda = await buscarDemandaEdicao(demandaId);
         const permissao = demanda.permissaoEdicao;
         statusOriginal = demanda.status;
@@ -172,6 +185,7 @@ async function iniciarEdicao() {
         atualizarAvisoDescricao();
     } catch (erro) {
         ajustarPermissao("nenhuma");
+        avisoEdicao.textContent = "";
         mostrarErroEdicao(erro);
     }
 }
@@ -184,6 +198,7 @@ campoProjeto.addEventListener("change", async () => {
     }
 });
 campoResponsavel.addEventListener("change", () => limitarStatus(statusOriginal, permissaoEdicao));
+campoStatus.addEventListener("change", ajustarOpcaoSemResponsavel);
 iniciarEdicao();
 // Divs vazias do HTML onde as mensagens de erro serão escritas
 const erroTitulo = document.querySelector("#erroTitulo");
@@ -347,11 +362,15 @@ formulario.addEventListener("submit", async function (event) {
     if (permissaoEdicao === "nenhuma") return;
     limparErros();
     if (permissaoEdicao === "status") {
+        if ((campoStatus.value === "Em andamento" || campoStatus.value === "Em revisão") && !campoResponsavel.value) {
+            mostrarErro(campoStatus, erroStatus, "Demandas em andamento ou em revisão precisam de responsável");
+            return;
+        }
         if (campoStatus.value !== statusOriginal && campoStatus.value === "Em andamento" && !campoPrazo.value) {
             mostrarErro(campoStatus, erroStatus, "A demanda precisa de responsável e prazo para ficar em andamento");
             return;
         }
-        // Membro responsável envia somente o status. Enviar outros campos seria recusado pelo PUT.
+        // Membro do projeto envia somente o status. Enviar outros campos seria recusado pelo PUT.
         dadosPendentes = { status: campoStatus.value };
         confirmacaoEdicao.show();
         return;
@@ -416,8 +435,8 @@ formulario.addEventListener("submit", async function (event) {
         mostrarErro(campoStatus, erroStatus, "Selecione um status");
         formValido = false;
     }
-    if (status !== statusOriginal && (status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
-        mostrarErro(campoResponsavel, erroResponsavel, "Atribua um responsável antes de alterar o status");
+    if ((status === "Em andamento" || status === "Em revisão") && !campoResponsavel.value) {
+        mostrarErro(campoResponsavel, erroResponsavel, "Demandas em andamento ou em revisão precisam de responsável");
         formValido = false;
     }
     if (status !== statusOriginal && status === "Em andamento" && !prazo) {
@@ -441,6 +460,8 @@ botaoConfirmar.addEventListener("click", async () => {
     botaoSalvar.disabled = true;
     try {
         await atualizarDemanda(demandaId, dadosPendentes);
+        // o botão voltar dos detalhes não usa o histórico (lê a query da listagem no sessionStorage),
+        // então aqui pode ser uma navegação comum
         window.location.href = "detalhes.html?id=" + encodeURIComponent(demandaId);
     } catch (erro) {
         confirmacaoEdicao.hide();
@@ -454,8 +475,15 @@ botaoConfirmar.addEventListener("click", async () => {
 // 5) VALIDAÇÃO NO RESET DO FORMULÁRIO
 
 formulario.addEventListener("reset", function (event) {
-    // Recarrega do banco em vez de voltar aos campos vazios originais do HTML.
+    // Limpa só o formulário; o ID e o estado original continuam orientando as validações.
     event.preventDefault();
+    if (permissaoEdicao !== "completa") return;
+    limparErroEdicao();
     limparErros();
-    iniciarEdicao();
+    formulario.querySelectorAll("input, select").forEach(campo => campo.value = "");
+    campoResponsavel.replaceChildren(new Option("Sem responsável", ""));
+    ajustarOpcaoSemResponsavel();
+    dadosPendentes = null;
+    mostrarContadorInicial(campoTitulo, erroTitulo, MAXIMO_TITULO);
+    mostrarContadorInicial(campoDescricao, erroDescricao, MAXIMO_DESCRICAO);
 });

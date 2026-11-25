@@ -6,6 +6,7 @@ const MAXIMO = 300;
 
 const form = document.getElementById('form-comentario');
 const campoComentario = document.getElementById('campo-comentario');
+const botaoComentar = document.getElementById('btn-comentar');
 const aviso = document.getElementById('aviso');
 const botaoConcluir = document.getElementById('botao-concluir');
 const botaoCancelar = document.getElementById('botao-cancelar');
@@ -123,6 +124,13 @@ function mostrarErroDetalhes(erro) {
     const erroDoCliente = [400, 403, 404, 409].includes(erro.status);
     avisoErro.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
     avisoErro.hidden = false;
+
+    // Servidor fora: não dá para concluir, cancelar, editar nem comentar
+    if (!erroDoCliente) {
+        desabilitarBotoesAcao();
+        desabilitarComentario();
+    }
+    
     avisoErro.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -135,20 +143,41 @@ function limparErroDetalhes() {
 
 // Funções de tela
 
+// O Editar é um <a>, que não tem "disabled": tira o href e usa a classe do Bootstrap
+function desabilitarEditar() {
+    botaoEditar.removeAttribute('href');
+    botaoEditar.setAttribute('aria-disabled', 'true');
+    botaoEditar.classList.add('disabled');
+}
+
+function desabilitarBotoesAcao() {
+    botaoConcluir.disabled = true;
+    botaoCancelar.disabled = true;
+    desabilitarEditar();
+}
+
+// Servidor fora: não dá para enviar comentário (o campo e o botão ficam desabilitados).
+// Fica separada do desabilitarBotoesAcao porque aquela também roda em demanda finalizada,
+// e comentar em demanda concluída ou cancelada continua permitido
+function desabilitarComentario() {
+    campoComentario.disabled = true;
+    botaoComentar.disabled = true;
+}
+
 function atualizarBotoes(status, prazo, perfil) {
     const finalizada = status === "Concluída" || status === "Cancelada";
     const temPrazo = prazo != null
     const podeGerenciar = perfil === "Administrador" || perfil === "Líder de Projeto";
-    
-    botaoConcluir.disabled = !podeGerenciar || status !== "Em revisão" || !temPrazo;
-    botaoCancelar.disabled = !podeGerenciar || finalizada;
-    
-    // Editar: sem checagem de perfil, só bloqueia se já finalizada
+
+    // Finalizada: nenhuma ação é permitida
     if (finalizada) {
-        botaoEditar.removeAttribute('href');
-        botaoEditar.setAttribute('aria-disabled', 'true');
-        botaoEditar.classList.add('disabled');
+        desabilitarBotoesAcao();
+        return;
     }
+
+    // Editar: sem checagem de perfil, fica habilitado enquanto não finalizada
+    botaoConcluir.disabled = !podeGerenciar || status !== "Em revisão" || !temPrazo;
+    botaoCancelar.disabled = !podeGerenciar;
 }
 
 function preencherDemanda(demanda) {
@@ -391,16 +420,18 @@ btnConfirmarCancelar.addEventListener('click', async () => {
 carregarDemanda();
 carregarComentarios();
 carregarHistorico();
-// Botão voltar: retorna à listagem preservando a query (filtros/página) da URL anterior
+// Botão voltar: leva à listagem com os filtros, busca e ordenação que ela tinha antes.
+// A listagem grava essa query no sessionStorage (chave "queryListagem"). Não usamos history.back()
+// porque ele só volta uma entrada: depois de passar pela edição, essa entrada seria outra tela de detalhes ou a edição.
 document.getElementById('btn-voltar').addEventListener('click', (e) => {
     // Cancela o href fixo ("listagem.html"), que abriria a listagem sem a query
     e.preventDefault();
 
-    // Volta uma entrada no histórico do navegador, mantendo a URL anterior com a query
-    // Se não há histórico (página aberta direto por link), usa a listagem sem filtros
-    if (history.length > 1) {
-        history.back();
-    } else {
-        window.location.href = 'listagem.html';
+    let query = '';
+    try {
+        query = sessionStorage.getItem('queryListagem') || '';
+    } catch (erro) {
+        // sessionStorage bloqueado: abre a listagem sem filtros
     }
+    window.location.href = 'listagem.html' + query;
 });

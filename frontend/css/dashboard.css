@@ -214,16 +214,18 @@ vire uma fileira de linhas cinzas pesadas na leitura.
     border-radius: 4px;
 }
 
+/* barras de prioridade: mesmas cores das etiquetas de prioridade do padrao.css,
+   em tom mais forte para aparecer como barra */
 .barra-critica {
     background-color: #c0504d;
 }
 
 .barra-alta {
-    background-color: #d9a441;
+    background-color: #e07b39;
 }
 
 .barra-media {
-    background-color: #2d5f8a;
+    background-color: #2a9d8f;
 }
 
 .barra-baixa {
@@ -284,12 +286,6 @@ vire uma fileira de linhas cinzas pesadas na leitura.
 
 .tabela-demandas a:hover {
     text-decoration: underline;
-}
-
-/* campo sem valor preenchido, como responsavel ainda nao atribuido */
-.sem-valor {
-    color: #8b949e;
-    font-style: italic;
 }
 
 /*

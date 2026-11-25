@@ -1,12 +1,11 @@
 // Autor: Arthur De Souza
 
-// Tela de listagem: busca as demandas no servidor (GET /demandas) e monta a tabela.
-// Filtros, busca e ordenação vão para o servidor pela query string; quem filtra é o backend.
+// Tela de listagem: monta a tabela, os filtros e a ordenação na tela.
+// A chamada ao servidor (GET /demandas) fica no apiListagem.js, que é carregado antes deste arquivo
+// e entrega a função buscarDemandas. Filtros, busca e ordenação vão pela query string; quem filtra é o backend.
 // O sessao.js (carregado antes) mostra o nome, faz o "Sair" e deixa a promessa "sessaoAtual".
 // cuidado: os scripts de uma pagina dividem as mesmas variaveis, entao nao repetir nomes do sessao.js
-// (nomeUsuario, linkSair, conferirSessao, sair, sessaoAtual)
-
-const API = `http://${location.hostname}:3000`;
+// (nomeUsuario, linkSair, conferirSessao, sair, sessaoAtual) nem os do apiListagem.js (API_BASE_URL, tratarRespostaApi, buscarDemandas)
 
 const botaoNovaDemanda = document.querySelector("#botao-nova-demanda");
 const campoBusca = document.querySelector("#filtro-busca");
@@ -23,7 +22,7 @@ let campoOrdenado = "";
 let direcaoOrdenada = "asc";
 
 // "Em andamento" -> "em-andamento", "Crítica" -> "critica" (monta a classe da etiqueta: status-em-andamento)
-// mesma função que o Leonardo e o Guilherme usam nas telas deles
+// mesma funcao usada no dashboard.js e no detalhes.js, para as classes baterem com o padrao.css
 function paraClasse(texto) {
     return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replaceAll(" ", "-");
 }
@@ -64,7 +63,7 @@ function mostrarMensagem(mensagem) {
     corpoTabela.appendChild(linha);
 }
 
-// padrão do grupo: desabilita pelo JS (.disabled) e o Bootstrap estiliza
+// desabilita pelo JS (.disabled); o Bootstrap deixa o botao com aparencia de desabilitado
 function bloquearBotaoNovaDemanda() {
     botaoNovaDemanda.disabled = true;
 }
@@ -74,7 +73,7 @@ botaoNovaDemanda.addEventListener("click", () => {
     window.location.href = "cadastro.html";
 });
 
-// erros vindos da API ou do servidor (padrão do Guia de Padronização de Exibição de Erros)
+// erros vindos da API ou do servidor aparecem no aviso do topo da pagina (#erro-listagem)
 const avisoErro = document.getElementById("erro-listagem");
 
 function mostrarErroListagem(erro) {
@@ -88,31 +87,16 @@ function mostrarErroListagem(erro) {
     const erroDoCliente = [400, 403, 404, 409].includes(erro.status);
     avisoErro.textContent = erroDoCliente ? erro.message : "Não foi possível conectar ao servidor.";
     avisoErro.hidden = false;
+
+    // Servidor fora: não dá para cadastrar, então o botão de nova demanda fica desabilitado
+    if (!erroDoCliente) {
+        bloquearBotaoNovaDemanda();
+    }
 }
 
 function limparErroListagem() {
     avisoErro.hidden = true;
     avisoErro.textContent = "";
-}
-
-// monta a query string só com o que foi preenchido e pede a lista
-async function buscarDemandas(filtros) {
-    const parametros = new URLSearchParams();
-    for (const nome in filtros) {
-        if (filtros[nome] !== "") {
-            parametros.set(nome, filtros[nome]);
-        }
-    }
-    // credentials: "include" manda o cookie do login junto (sem ele a rota responde 401)
-    const resposta = await fetch(`${API}/demandas?${parametros.toString()}`, { credentials: "include" });
-    const dados = await resposta.json();
-    if (!resposta.ok) {
-        // a mensagem vem pronta do servidor; o status deixa o mostrarErroListagem decidir o que fazer
-        const erro = new Error(dados.mensagem);
-        erro.status = resposta.status;
-        throw erro;
-    }
-    return dados;
 }
 
 function lerFiltros() {
@@ -167,7 +151,28 @@ function desenharTabela(demandas) {
     }
 }
 
+// guarda filtros, busca e ordenação atuais (ex.: "status=Aberta&ordenar=prazo&direcao=desc") na URL e no
+// sessionStorage: a tela de detalhes lê essa chave para o botão voltar devolver a listagem como estava
+function salvarEstadoListagem() {
+    const parametros = new URLSearchParams();
+    const filtros = lerFiltros();
+    for (const nome in filtros) {
+        if (filtros[nome] !== "") {
+            parametros.set(nome, filtros[nome]);
+        }
+    }
+    const consulta = parametros.toString();
+    try {
+        sessionStorage.setItem("queryListagem", consulta ? `?${consulta}` : "");
+    } catch (erro) {
+        // sessionStorage bloqueado: o voltar só cai na listagem sem filtros
+    }
+    // replaceState troca a URL sem criar entrada no histórico
+    history.replaceState(null, "", consulta ? `?${consulta}` : location.pathname);
+}
+
 async function carregar() {
+    salvarEstadoListagem();
     limparErroListagem();
     mostrarMensagem("Carregando...");
     try {
@@ -213,6 +218,14 @@ function aplicarFiltrosDaUrl() {
         projetoId: selectProjeto,
         responsavelId: selectResponsavel
     };
+    // busca e ordenação também voltam da URL (o campo precisa ser um cabeçalho ordenável existente)
+    campoBusca.value = parametros.get("busca") || "";
+    const campo = parametros.get("ordenar");
+    if (campo && [...cabecalhosOrdenaveis].some((cabecalho) => cabecalho.dataset.campo === campo)) {
+        campoOrdenado = campo;
+        direcaoOrdenada = parametros.get("direcao") === "desc" ? "desc" : "asc";
+        atualizarSetas();
+    }
     for (const nome in selects) {
         const valor = parametros.get(nome);
         if (!valor) {

@@ -18,7 +18,8 @@
     <link rel="stylesheet" href="../css/listagem.css">
     <!-- confere quem esta logado, mostra o nome e faz o "Sair" funcionar -->
     <script src="../js/sessao.js" defer></script>
-    <!-- carrega as demandas do servidor; vem DEPOIS do sessao.js porque usa a sessaoAtual dele -->
+    <!-- a ordem importa (defer roda na ordem da página): apiListagem.js (fala com o servidor), depois listagem.js (monta a tela e usa os dois acima) -->
+    <script src="../js/listagem/apiListagem.js" defer></script>
     <script src="../js/listagem/listagem.js" defer></script>
 </head>
  
@@ -42,7 +43,7 @@
  
                     <!-- details e summary criam um menu que abre e fecha sem precisar de JS -->
                     <details class="detalhes-usuario-menu">
-                        <summary class="detalhes-usuario-botao">Ana Souza</summary>
+                        <summary class="detalhes-usuario-botao">—</summary>
                         <ul class="detalhes-usuario-dropdown shadow">
                             <li><a href="../index.html">Sair</a></li>
                         </ul>
@@ -55,7 +56,7 @@
     <!-- conteúdo principal da página -->
     <main class="container">
  
-        <!-- erro vindo da API ou do servidor (padrão do guia de erros; a classe aviso-erro está no padrao.css) -->
+        <!-- aviso de erro da API ou do servidor: fica escondido (hidden) ate o JS preencher; a classe aviso-erro esta no padrao.css -->
         <p id="erro-listagem" class="aviso-erro" role="alert" hidden></p>
  
         <!-- topo: título à esquerda e botão de nova demanda à direita -->

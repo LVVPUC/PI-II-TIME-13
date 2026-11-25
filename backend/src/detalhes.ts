@@ -208,13 +208,13 @@ router.get("/demandas/:id/historico", exigirLogin, async (req:Request, res:Respo
             WHERE h.id_demanda = :id
             ORDER BY h.data_hora_alteracao DESC`
 
-        const resultadoComentario = await conn.execute(sqlBuscarHistorico, { id: demandaId } );
+        const resultadoHistorico = await conn.execute(sqlBuscarHistorico, { id: demandaId } );
 
         // execute() devolve um objeto de resultado, não só os dados: além das linhas ele traz
         // metadados da execução (metaData com o nome das colunas, rowsAffected etc.).
-        // Por isso envia apenas .rows, que é o array com os comentários. Se a demanda não tiver
-        // nenhum, rows é [] e a resposta é 200 com lista vazia (a demanda existe, só não tem comentários).
-        return res.status(200).json(resultadoComentario.rows);
+        // Por isso envia apenas .rows, que é o array com as alterações. Se a demanda não tiver
+        // nenhuma, rows é [] e a resposta é 200 com lista vazia (a demanda existe, só não tem histórico).
+        return res.status(200).json(resultadoHistorico.rows);
 
     } catch (erro) {
         return next (erro);
@@ -349,9 +349,9 @@ router.put("/demandas/:id/concluir", exigirLogin, exigirAdminOuLider, async (req
         // O <{ id_responsavel: number | null }> diz ao TypeScript o formato de cada linha de rows.
         // O "| null" é porque a coluna aceita NULL (demanda sem responsável). A tipagem só vale na
         // compilação, quem garante o nome da chave em execução é o alias entre aspas.
-        const resuladoVerificarResponsavel = await conn.execute<{ id_responsavel: number | null}>(sqlVerificarResponsavel, { id: demandaId} );
+        const resultadoVerificarResponsavel = await conn.execute<{ id_responsavel: number | null}>(sqlVerificarResponsavel, { id: demandaId} );
 
-        if (resuladoVerificarResponsavel.rows![0].id_responsavel === null) {
+        if (resultadoVerificarResponsavel.rows![0].id_responsavel === null) {
             return erroDeValidacao(res, 409, "Conflict", "Uma demanda sem responsável não pode ser concluída");
         }
 
@@ -363,9 +363,9 @@ router.put("/demandas/:id/concluir", exigirLogin, exigirAdminOuLider, async (req
         // O <{ prazo_demanda: Date | null }> diz ao TypeScript o formato de cada linha de rows.
         // O "| null" é porque a coluna aceita NULL (demanda sem prazo). A tipagem só vale na
         // compilação, quem garante o nome da chave em execução é o alias entre aspas.
-        const resuladoVerificarPrazo = await conn.execute<{ prazo_finalizacao: Date | null}>(sqlPrazoDemanda, { id: demandaId} );
+        const resultadoVerificarPrazo = await conn.execute<{ prazo_finalizacao: Date | null}>(sqlPrazoDemanda, { id: demandaId} );
 
-        if (resuladoVerificarPrazo.rows![0].prazo_finalizacao === null) {
+        if (resultadoVerificarPrazo.rows![0].prazo_finalizacao === null) {
             return erroDeValidacao(res, 409, "Conflict", "Uma demanda sem prazo de finalização não pode ser concluída");
         }
             
@@ -381,19 +381,19 @@ router.put("/demandas/:id/concluir", exigirLogin, exigirAdminOuLider, async (req
                 
         const statusAtual = resultadoStatusDemanda.rows![0].status;
 
-        if (statusAtual == "Aberta") {
+        if (statusAtual === "Aberta") {
             return erroDeValidacao(res, 409, "Conflict", "Uma demanda em aberto não pode ser concluída");
         }
                 
-        if (statusAtual == "Em andamento") {
+        if (statusAtual === "Em andamento") {
             return erroDeValidacao(res, 409, "Conflict", "Uma demanda em andamento não pode ser concluída");
         }
                 
-        if (statusAtual == "Cancelada") {
+        if (statusAtual === "Cancelada") {
             return erroDeValidacao(res, 409, "Conflict", "Uma demanda cancelada não pode ser concluída");
         }
                 
-        if (statusAtual == "Concluída") {
+        if (statusAtual === "Concluída") {
             return erroDeValidacao(res, 409, "Conflict", "Demanda já está concluída");
         }
 
@@ -471,11 +471,11 @@ router.put("/demandas/:id/cancelar", exigirLogin, exigirAdminOuLider, async (req
                 
         const statusAtual = resultadoStatusDemanda.rows![0].status;
 
-        if (statusAtual == "Concluída") {
+        if (statusAtual === "Concluída") {
             return erroDeValidacao(res, 409, "Conflict", "Uma demanda concluída não pode ser cancelada");
         }
 
-        if (statusAtual == "Cancelada") {
+        if (statusAtual === "Cancelada") {
             return erroDeValidacao(res, 409, "Conflict", "Demanda já está cancelada");
         }
                 
